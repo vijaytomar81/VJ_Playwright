@@ -5,8 +5,8 @@ Create new branch:
 git status
 
 git fetch origin &&
-git switch -c evidence_factory_fix origin/develop &&
-git push -u origin evidence_factory_fix
+git switch -c evidenceFactory_schemaImprovement origin/develop &&
+git push -u origin evidenceFactory_schemaImprovement
 
 =====
 
@@ -17,7 +17,7 @@ git status
 git add .
 git diff --cached --stat
 git commit -m "Fix evidence factory issues"
-git push -u origin evidence_factory_fix
+git push -u origin evidenceFactory_schemaImprovement
 
 =====
 
