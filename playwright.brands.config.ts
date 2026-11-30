@@ -128,7 +128,10 @@ export default defineConfig({
     ['html', { open: 'never', outputFolder: reportPaths.playwrightHtml }],
     ['json', { outputFile: reportPaths.json }],
     ['junit', { outputFile: reportPaths.junit }],
-    ['./reportingLayer/reporters/brand-allure-reporter.ts', { resultsDir: reportPaths.allureResults }],
+    [
+      './reportingLayer/reporters/brand-allure-reporter.ts',
+      { resultsDir: reportPaths.allureResults },
+    ],
     ['./reportingLayer/reporters/evidenceReporter.ts'],
   ],
   // Per-test timeout comes from the shared fixtures (10 min, as in Selenium).
