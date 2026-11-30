@@ -1,2 +1,23 @@
-git restore -- automationLayer/athena/carInsurance/britannia/utils/pageUtils.ts reportingLayer/excel/excelGenerator.ts reportingLayer/schema/evidence-schema.ts
-git status
+clear
+
+echo "========== REPOSITORY =========="
+git rev-parse --show-toplevel
+git branch --show-current
+
+echo "========== VALIDATION FILES =========="
+git ls-files | grep -Ei '(validat|schema|guard|assert|preflight)' | grep -Ev 'package-lock.json$'
+
+echo "========== VALIDATION FUNCTIONS =========="
+git grep -nE '(function|const|static)[[:space:]]+(validate|ensure|assert|verify|check)[A-Z][a-zA-Z0-9_]*' -- '*.ts' '*.cjs' '*.js' ':!*.spec.ts' ':!*.test.ts' ':!*.test.cjs' ':!*.test.js'
+
+echo "========== SCHEMA VALIDATION LIBRARIES =========="
+git grep -nE 'ajv|Ajv|zod|joi|yup|safeParse' -- '*.ts' '*.cjs' '*.js'
+
+echo "========== DATA LAYER =========="
+git ls-files dataLayer
+
+echo "========== DATA LAYER VALIDATION =========="
+git grep -nEi 'validat|schema|throw new Error|assert|safeParse' -- dataLayer
+
+echo "========== GIT STATUS =========="
+git status --short

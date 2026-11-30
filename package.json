@@ -7,7 +7,8 @@
     "pom-generate": "npm run pom-generate:build && node dist/tools/pom-generator/cli/pom-generate.cli.js",
     "edge:cdp:start": "node tools/pom-generator/scripts/launch-edge-cdp.cjs",
     "edge:cdp:stop": "node tools/pom-generator/scripts/stop-edge-cdp.cjs",
-    "evidence:generate": "ts-node reportingLayer/evidenceFactory.ts"
+    "evidence:generate": "ts-node reportingLayer/evidenceFactory.ts",
+    "evidenceSchema:validate": "node -r ts-node/register -e \"require('./reportingLayer/schema/schemaValidator').validateReportingSchemas();\""
   },
   "keywords": [],
   "author": "",

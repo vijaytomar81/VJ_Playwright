@@ -10,12 +10,14 @@ import {
 } from './configLayer/execution/timeouts';
 
 import { validateReportPaths } from './configLayer/execution/validateReportPaths.cjs';
+import { validateReportingSchemas } from './reportingLayer/schema/schemaValidator';
 
 /**
  * @see https://playwright.dev/docs/test-configuration
  */
 export function createConfig(project: string | undefined) {
   validateReportPaths();
+  validateReportingSchemas();
 
   const { testDir } = getProjectConfig(project);
   loadEnvironment(project);
@@ -37,7 +39,6 @@ export function createConfig(project: string | undefined) {
     /* Reporter to use. See https://playwright.dev/docs/test-reporters */
     reporter: [
       ['list'],
-      // ['./reportingLayer/custom-html-reporter.js'],
       ['html', { open: 'never', outputFolder: reportPaths.playwrightHtml }],
       ['json', { outputFile: reportPaths.json }],
       ['junit', { outputFile: reportPaths.junit }],

@@ -145,7 +145,7 @@ function argsFor(p, list) {
   const allure =
     p.framework === 'insurance' ? './reportingLayer/reporters/brand-allure-reporter.ts' : 'allure-playwright';
   args.push(
-    `--reporter=${list ? `list,${audit}` : `list,html,json,junit,${allure},./reportingLayer/custom-html-reporter.js,${audit}`}`
+    `--reporter=${list ? `list,${audit}` : `list,html,json,junit,${allure},${audit}`}`
   );
   if (list) args.push('--list');
   // Playwright treats file filters as regexes: escape user paths so +, [, etc. stay literal.
@@ -204,6 +204,11 @@ function evaluate(summary, exitCode) {
 function main(command) {
   validateReportPaths();
 
+  if (['prepare', 'list', 'execute'].includes(command)) {
+    require('ts-node/register');
+    require('../../../reportingLayer/schema/schemaValidator').validateReportingSchemas();
+  }
+
   if (command === 'prepare') {
     const p = plan(process.env);
     // Only generated outputs, relative to the Jenkins checkout; no parameter controls deletion.
@@ -214,7 +219,6 @@ function main(command) {
       reportPaths.playwrightHtml,
       reportPaths.testResults,
       reportPaths.allureResults,
-      'custom-test-reports',
     ]) {
       fs.rmSync(path.resolve(output), { recursive: true, force: true });
     }

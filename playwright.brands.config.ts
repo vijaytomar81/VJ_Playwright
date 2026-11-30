@@ -9,6 +9,7 @@ import {
   NAVIGATION_TIMEOUT,
 } from './configLayer/execution/timeouts';
 import { validateReportPaths } from './configLayer/execution/validateReportPaths.cjs';
+import { validateReportingSchemas } from './reportingLayer/schema/schemaValidator';
 
 /**
  * Brand-agnostic suite: the same specs under automationLayer/insurance run once per brand,
@@ -23,6 +24,7 @@ import { validateReportPaths } from './configLayer/execution/validateReportPaths
  */
 
 validateReportPaths();
+validateReportingSchemas();
 
 process.env.ENV ??= 'test';
 const env = process.env.ENV;
@@ -124,7 +126,6 @@ export default defineConfig({
   outputDir: reportPaths.testResults,
   reporter: [
     ['list'],
-    // ['./reportingLayer/custom-html-reporter.js'],
     ['html', { open: 'never', outputFolder: reportPaths.playwrightHtml }],
     ['json', { outputFile: reportPaths.json }],
     ['junit', { outputFile: reportPaths.junit }],
@@ -140,7 +141,7 @@ export default defineConfig({
     ignoreHTTPSErrors: env === 'localhost',
     trace: 'retain-on-failure',
     screenshot: { mode: 'only-on-failure', fullPage: true },
-    // VIDEO_MODE: off (default), on, retain-on-failure, on-first-retry. See docs/Reporting.md.
+    // VIDEO_MODE: off (default), on, retain-on-failure or on-first-retry. See docs/Reporting.md.
     video: videoOption(retries),
     actionTimeout: ACTION_TIMEOUT,
     navigationTimeout: NAVIGATION_TIMEOUT,
