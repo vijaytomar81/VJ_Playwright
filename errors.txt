@@ -1,16 +1,2 @@
-tp70707@AVD-HEX-73 MINGW64 ~/OneDrive - Allianz/My Documents/Automation/Athena_Automation/integration-tests (evidence_factory_fix)
-$ git status
-On branch evidence_factory_fix
-Your branch is up to date with 'origin/evidence_factory_fix'.
-
-Changes not staged for commit:
-  (use "git add <file>..." to update what will be committed)
-  (use "git restore <file>..." to discard changes in working directory)
-        modified:   automationLayer/athena/carInsurance/britannia/utils/pageUtils.ts
-        modified:   reportingLayer/excel/excelGenerator.ts
-        modified:   reportingLayer/schema/evidence-schema.ts
-
-no changes added to commit (use "git add" and/or "git commit -a")
-
-tp70707@AVD-HEX-73 MINGW64 ~/OneDrive - Allianz/My Documents/Automation/Athena_Automation/integration-tests (evidence_factory_fix)
-$ 
+git restore -- automationLayer/athena/carInsurance/britannia/utils/pageUtils.ts reportingLayer/excel/excelGenerator.ts reportingLayer/schema/evidence-schema.ts
+git status
