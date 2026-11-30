@@ -1,3 +1,16 @@
-EvidenceFactory: Excel report generated: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\evidence-reports\Britannia-run-2026-11-27T11-00-10-735\Britannia-run-2026-11-27T11-00-10-735.xlsx
-EvidenceFactory: 0 passed, 1 failed, 0 not executed
-EvidenceFactory: Excel report: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\evidence-reports\Britannia-run-2026-11-27T11-00-10-735\Britannia-run-2026-11-27T11-00-10-735.xlsx
+tp70707@AVD-HEX-73 MINGW64 ~/OneDrive - Allianz/My Documents/Automation/Athena_Automation/integration-tests (evidence_factory_fix)
+$ git status
+On branch evidence_factory_fix
+Your branch is up to date with 'origin/evidence_factory_fix'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   automationLayer/athena/carInsurance/britannia/utils/pageUtils.ts
+        modified:   reportingLayer/excel/excelGenerator.ts
+        modified:   reportingLayer/schema/evidence-schema.ts
+
+no changes added to commit (use "git add" and/or "git commit -a")
+
+tp70707@AVD-HEX-73 MINGW64 ~/OneDrive - Allianz/My Documents/Automation/Athena_Automation/integration-tests (evidence_factory_fix)
+$ 
