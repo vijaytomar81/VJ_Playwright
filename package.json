@@ -8,7 +8,7 @@
     "edge:cdp:start": "node tools/pom-generator/scripts/launch-edge-cdp.cjs",
     "edge:cdp:stop": "node tools/pom-generator/scripts/stop-edge-cdp.cjs",
     "evidence:generate": "ts-node reportingLayer/evidenceFactory.ts",
-    "evidenceSchema:validate": "node -r ts-node/register -e \"require('./reportingLayer/schema/schemaValidator').validateReportingSchemas();\""
+    "evidenceSchema:validate": "ts-node reportingLayer/validator/validateEvidenceSchemas.ts"
   },
   "keywords": [],
   "author": "",

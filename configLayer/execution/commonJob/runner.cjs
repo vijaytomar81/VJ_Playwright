@@ -204,11 +204,6 @@ function evaluate(summary, exitCode) {
 function main(command) {
   validateReportPaths();
 
-  if (['prepare', 'list', 'execute'].includes(command)) {
-    require('ts-node/register');
-    require('../../../reportingLayer/schema/schemaValidator').validateReportingSchemas();
-  }
-
   if (command === 'prepare') {
     const p = plan(process.env);
     // Only generated outputs, relative to the Jenkins checkout; no parameter controls deletion.

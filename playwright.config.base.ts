@@ -10,14 +10,12 @@ import {
 } from './configLayer/execution/timeouts';
 
 import { validateReportPaths } from './configLayer/execution/validateReportPaths.cjs';
-import { validateReportingSchemas } from './reportingLayer/schema/schemaValidator';
 
 /**
  * @see https://playwright.dev/docs/test-configuration
  */
 export function createConfig(project: string | undefined) {
   validateReportPaths();
-  validateReportingSchemas();
 
   const { testDir } = getProjectConfig(project);
   loadEnvironment(project);

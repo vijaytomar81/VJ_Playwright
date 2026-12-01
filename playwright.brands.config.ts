@@ -9,7 +9,6 @@ import {
   NAVIGATION_TIMEOUT,
 } from './configLayer/execution/timeouts';
 import { validateReportPaths } from './configLayer/execution/validateReportPaths.cjs';
-import { validateReportingSchemas } from './reportingLayer/schema/schemaValidator';
 
 /**
  * Brand-agnostic suite: the same specs under automationLayer/insurance run once per brand,
@@ -24,7 +23,6 @@ import { validateReportingSchemas } from './reportingLayer/schema/schemaValidato
  */
 
 validateReportPaths();
-validateReportingSchemas();
 
 process.env.ENV ??= 'test';
 const env = process.env.ENV;
