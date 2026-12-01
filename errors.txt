@@ -1,20 +1,21 @@
-tp70707@AVD-HEX-73 MINGW64 ~/OneDrive - Allianz/My Documents/Automation/Athena_Automation/integration-tests (evidenceFactory_schemaImprovement)
-$ git status
-On branch evidenceFactory_schemaImprovement
-Your branch is up to date with 'origin/evidenceFactory_schemaImprovement'.
-
-Changes not staged for commit:
-  (use "git add <file>..." to update what will be committed)
-  (use "git restore <file>..." to discard changes in working directory)
-        modified:   JenkinsfileQualityGate
-        modified:   package.json
-        modified:   reportingLayer/excel/excelGenerator.ts
-        modified:   reportingLayer/schema/evidence-schema.ts
-
-Untracked files:
-  (use "git add <file>..." to include in what will be committed)
-        reportingLayer/validator/
-
-no changes added to commit (use "git add" and/or "git commit -a")
-
-tp70707@AVD-HEX-73 MINGW64 ~/OneDrive - Allianz/My Documents/Automation/Athena_Automation/integration-tests (evidenceFactory_schemaImprovement)
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "types": ["node"],
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": false,
+    "baseUrl": "./",
+    "paths": {
+      "@pages/*": ["automationLayer/ferry/pages/*"],
+      "@shared/*": ["automationLayer/insurance/shared/*"],
+      "@lv/*": ["automationLayer/insurance/lv/*"],
+      "@ferry/*": ["automationLayer/insurance/ferry/*"]
+    },
+    "noEmit": true
+  },
+  "include": ["**/*.ts", "**/*.js"]
+}
