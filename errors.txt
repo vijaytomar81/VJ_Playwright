@@ -1,30 +1,61 @@
-node --version
-npm --version
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\VJ_Playwright> npm ls esbuild typescript ts-node --depth=0
+allianz-automation@1.0.0 C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\VJ_Playwright
+├── esbuild@0.28.2
+├── ts-node@10.9.2
+└── typescript@5.9.3
 
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\VJ_Playwright> npx tsc -p tools/pom-generator/tsconfig.build.json
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\VJ_Playwright> npm run pom-generate -- --help
 
-npm ls esbuild typescript ts-node --depth=0
+> allianz-automation@1.0.0 pom-generate
+> node tools/pom-generator/scripts/run.cjs --help
 
+Playwright POM Generator V2
 
+Usage:
+  npm run pom-generate -- \
+    --brand AZO --channel DJ --product Motor \
+    --page car-details --mode create
 
+Required options:
+  --brand <brand>         Configured brand
+  --channel <channel>     Channel supported by the brand
+  --product <product>     Product supported by brand/channel
+  --page <name>           Safe page name
+  --mode <mode>           create | update | dry-run
 
+Optional:
+  --dry-run               Preview explicit CREATE or UPDATE
+  --output <directory>    Generated POM root directory
+  --cdp <endpoint>        Edge CDP endpoint
+  --tab <index>           Zero-based Edge tab index
+  --url-contains <text>   Select Edge tab by URL substring
+  --title-contains <text> Select Edge tab by title substring
+  --verbose               Show detailed changes and DOM diagnostics
+  --help, -h              Show help
 
-npx tsc -p tools/pom-generator/tsconfig.build.json
+Defaults:
+  Output: automationLayer/pomObjects
+  CDP:    http://127.0.0.1:9222
 
-npm run pom-generate -- --help
-
-
-
-
-
-
-Test-Path tools/pom-generator/cli/cli-arguments.ts
-
-Test-Path tools/pom-generator/core/radio-group-namer.ts
-
-Test-Path tools/pom-generator/scripts/run.cjs
-
-Test-Path dist
-
-Get-ChildItem tools/pom-generator -Directory -Force -Filter ".pom-run-*"
-
-
+Rules:
+  - Every required option must be supplied.
+  - Brand, Channel, Product and Mode are case-insensitive.
+  - Canonical configured values are used for output paths.
+  - CREATE must not overwrite existing generated files.
+  - UPDATE requires existing generated files and metadata.
+  - Dry-run does not write generated files.
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\VJ_Playwright> Test-Path tools/pom-generator/cli/cli-arguments.ts
+>> 
+>> Test-Path tools/pom-generator/core/radio-group-namer.ts
+>> 
+>> Test-Path tools/pom-generator/scripts/run.cjs
+>> 
+>> Test-Path dist
+>> 
+>> Get-ChildItem tools/pom-generator -Directory -Force -Filter ".pom-run-*"
+True
+True
+True
+False
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\VJ_Playwright> 
