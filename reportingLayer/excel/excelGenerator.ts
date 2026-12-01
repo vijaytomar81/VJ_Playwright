@@ -50,9 +50,43 @@ export interface ExcelGenerationOptions {
 
 const UNKNOWN = '';
 const SENSITIVE = /card.?number|card.?no|cvv|cvc|security.?code|password|secret|token|authorization|api.?key|access.?key|private.?key/i;
+const EXCEL_CELL_MAX_LENGTH = 32767;
+const EXCEL_TRUNCATION_SUFFIX = '\n[Truncated for Excel; see native reports for full details]';
 
 const ordered = (fields: readonly SchemaField[]): SchemaField[] =>
     [...fields].sort((a, b) => a.order - b.order);
+
+/**
+ * Limits Excel cell text without splitting Unicode surrogate pairs.
+ * The truncation suffix is included within the Excel character limit.
+ */
+function limitExcelText(value: string): string {
+    if (value.length <= EXCEL_CELL_MAX_LENGTH) return value;
+
+    const text = value.slice(0, EXCEL_CELL_MAX_LENGTH - EXCEL_TRUNCATION_SUFFIX.length);
+
+    return text.replace(/[\uD800-\uDBFF]$/, '') + EXCEL_TRUNCATION_SUFFIX;
+}
+
+/**
+ * Protects text cells and hyperlink display text across all worksheets.
+ * Original reporting data and hyperlink destinations remain unchanged.
+ */
+function protectExcelCellLengths(workbook: ExcelJS.Workbook): void {
+    workbook.eachSheet(sheet => {
+        sheet.eachRow(row => {
+            row.eachCell(cell => {
+                const value = cell.value;
+
+                if (typeof value === 'string' && value.length > EXCEL_CELL_MAX_LENGTH) {
+                    cell.value = limitExcelText(value);
+                } else if (value && typeof value === 'object' && 'hyperlink' in value && value.text.length > EXCEL_CELL_MAX_LENGTH) {
+                    cell.value = { ...value, text: limitExcelText(value.text) };
+                }
+            });
+        });
+    });
+}
 
 function cellValue(value: unknown): ExcelJS.CellValue {
     if (value === null || value === undefined || value === '') {
@@ -357,6 +391,8 @@ export async function generateEvidenceExcel(
     }
 
     createMissingFields(workbook, options.tests, options.evidenceSchema);
+
+    protectExcelCellLengths(workbook);
 
     await workbook.xlsx.writeFile(options.outputFile);
 
