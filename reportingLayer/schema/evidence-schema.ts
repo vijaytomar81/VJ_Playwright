@@ -1,4 +1,3 @@
-
 /**
  * Consumer-owned evidence field configuration.
  *
@@ -8,6 +7,13 @@
  * - Report column order
  *
  * EvidenceFactory must not define report columns.
+ *
+ * Recommended order ranges:
+ * - Common fields:             1-99
+ * - Motor fields:           100-199
+ * - Home fields:            200-299
+ * - Future product fields:  300-899
+ * - Metadata fields:        900-999
  */
 
 /**
@@ -20,30 +26,12 @@ export const commonEvidenceFields = [
     { field: 'status', label: 'Status', order: 3 },
 
     // Business fields
-    { field: 'Email', label: 'Email', order: 5 },
-    { field: 'InteractionID', label: 'Interaction ID', order: 6 },
-    { field: 'AnnualCoverPolicyNumber', label: 'Policy Number', order: 7 },
-    { field: 'AnnualCoverStartDate', label: 'Cover Start Date', order: 8 },
-    { field: 'NBStartTime', label: 'NB Start Time', order: 9 },
-    { field: 'CardNumber', label: 'Card Number', order: 11 },
-
-    // Execution metadata
-    { field: 'retry', label: 'Retry', order: 12 },
-    { field: 'workerId', label: 'Worker ID', order: 13 },
-    { field: 'startTime', label: 'Start Time', order: 14 },
-    { field: 'endTime', label: 'End Time', order: 15 },
-    { field: 'duration', label: 'Duration', order: 16 },
-    { field: 'error', label: 'Error', order: 17 },
-    { field: 'screenshot', label: 'Screenshot', order: 18, type: 'hyperlink', linkText: 'View Screenshot' },
-
-    // Execution environment
-    { field: 'executionMode', label: 'Execution Mode', order: 19 },
-    { field: 'device', label: 'Device', order: 20 },
-    { field: 'browser', label: 'Browser', order: 21 },
-    { field: 'browserChannel', label: 'Browser Channel', order: 22 },
-    { field: 'browserVersion', label: 'Browser Version', order: 23 },
-    { field: 'viewport', label: 'Viewport', order: 24 },
-    { field: 'headless', label: 'Headless', order: 25 },
+    { field: 'Email', label: 'Email', order: 4 },
+    { field: 'InteractionID', label: 'Interaction ID', order: 5 },
+    { field: 'AnnualCoverPolicyNumber', label: 'Policy Number', order: 6 },
+    { field: 'AnnualCoverStartDate', label: 'Cover Start Date', order: 7 },
+    { field: 'NBStartTime', label: 'NB Start Time', order: 8 },
+    { field: 'CardNumber', label: 'Card Number', order: 9 },
 ] as const;
 
 /**
@@ -51,8 +39,8 @@ export const commonEvidenceFields = [
  */
 export const motorEvidenceFields = [
     // Business fields
-    { field: 'VRN', label: 'VRN', order: 4 },
-    { field: 'Bripremium', label: 'Bri Premium', order: 10 },
+    { field: 'VRN', label: 'VRN', order: 100 },
+    { field: 'Bripremium', label: 'Bri Premium', order: 101 },
 ] as const;
 
 /**
@@ -60,6 +48,29 @@ export const motorEvidenceFields = [
  */
 export const homeEvidenceFields = [
     // Business fields
+] as const;
+
+/**
+ * Execution metadata applicable to all products.
+ */
+export const metadataEvidenceFields = [
+    // Execution metadata
+    { field: 'retry', label: 'Retry', order: 900 },
+    { field: 'workerId', label: 'Worker ID', order: 901 },
+    { field: 'startTime', label: 'Start Time', order: 902 },
+    { field: 'endTime', label: 'End Time', order: 903 },
+    { field: 'duration', label: 'Duration', order: 904 },
+    { field: 'error', label: 'Error', order: 905 },
+    { field: 'screenshot', label: 'Screenshot', order: 906, type: 'hyperlink', linkText: 'View Screenshot' },
+
+    // Execution environment
+    { field: 'executionMode', label: 'Execution Mode', order: 907 },
+    { field: 'device', label: 'Device', order: 908 },
+    { field: 'browser', label: 'Browser', order: 909 },
+    { field: 'browserChannel', label: 'Browser Channel', order: 910 },
+    { field: 'browserVersion', label: 'Browser Version', order: 911 },
+    { field: 'viewport', label: 'Viewport', order: 912 },
+    { field: 'headless', label: 'Headless', order: 913 },
 ] as const;
 
 /**
@@ -72,10 +83,12 @@ export const evidenceFields = [
     ...commonEvidenceFields,
     ...motorEvidenceFields,
     ...homeEvidenceFields,
+    ...metadataEvidenceFields,
 ].sort((a, b) => a.order - b.order) as ReadonlyArray<
     | (typeof commonEvidenceFields)[number]
     | (typeof motorEvidenceFields)[number]
     | (typeof homeEvidenceFields)[number]
+    | (typeof metadataEvidenceFields)[number]
 >;
 
 /**
@@ -101,10 +114,10 @@ export type EvidenceData = Partial<
  * Field names are defined only once.
  *
  * Examples:
- * EvidenceData.scenarioId    -> 'scenarioId'
- * EvidenceData.policyNumber  -> 'policyNumber'
- * EvidenceData.duration      -> 'duration'
- * EvidenceData.browser       -> 'browser'
+ * EvidenceData.scenarioId              -> 'scenarioId'
+ * EvidenceData.AnnualCoverPolicyNumber  -> 'AnnualCoverPolicyNumber'
+ * EvidenceData.duration                -> 'duration'
+ * EvidenceData.browser                 -> 'browser'
  */
 export const EvidenceData = Object.fromEntries(
     evidenceFields.map(({ field }) => [field, field]),
