@@ -17,8 +17,6 @@
     "node": "^20.19.0 || ^22.13.0 || >=24"
   },
   "devDependencies": {
-    "@babel/parser": "7.29.14",
-    "@babel/types": "7.29.14",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "1.62.1",
     "@types/node": "^25.2.0",

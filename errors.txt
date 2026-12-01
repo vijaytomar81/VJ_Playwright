@@ -1,6 +1,12 @@
 node --version
-
 npm --version
+
+
+npm ls esbuild typescript ts-node --depth=0
+
+
+
+
 
 npx tsc -p tools/pom-generator/tsconfig.build.json
 
@@ -17,9 +23,8 @@ Test-Path tools/pom-generator/core/radio-group-namer.ts
 
 Test-Path tools/pom-generator/scripts/run.cjs
 
-
-
 Test-Path dist
 
-Get-ChildItem tools/pom-generator -Directory -Filter ".pom-run-*"
+Get-ChildItem tools/pom-generator -Directory -Force -Filter ".pom-run-*"
+
 

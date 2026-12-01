@@ -1,10 +1,4 @@
-
-import { parse } from '@babel/parser';
-import type {
-    ClassDeclaration,
-    ClassMethod,
-    File,
-} from '@babel/types';
+import ts from 'typescript';
 import type {
     PageMetadata,
     StoredAction,
@@ -32,48 +26,72 @@ interface ParsedMethod {
 }
 
 interface ParsedClass {
-    node: ClassDeclaration;
+    node: ts.ClassDeclaration;
     methods: ParsedMethod[];
 }
 
 const ACTION_TAG = /@pom-action-id\s+(act_[\w-]+)/g;
 const ELEMENT_TAG = /@pom-element-id\s+(el_[\w-]+)/g;
 
-function parseSource(source: string, label: string): File {
-    try {
-        return parse(source, {
-            sourceType: 'module',
-            plugins: ['typescript', 'decorators-legacy'],
-            attachComment: true,
-        });
-    } catch (error) {
-        throw new Error(`Cannot parse ${label}: ${String(error)}`);
+function parseSource(source: string, label: string): ts.SourceFile {
+    const fileName = 'actions.ts';
+    const result = ts.transpileModule(source, {
+        fileName,
+        compilerOptions: {
+            target: ts.ScriptTarget.ES2022,
+            module: ts.ModuleKind.CommonJS,
+            experimentalDecorators: true,
+        },
+        reportDiagnostics: true,
+    });
+
+    const errors = (result.diagnostics ?? []).filter(
+        (item) => item.category === ts.DiagnosticCategory.Error,
+    );
+
+    if (errors.length) {
+        const message = errors.map((item) =>
+            ts.flattenDiagnosticMessageText(item.messageText, '\n'),
+        ).join('\n');
+
+        throw new Error(`Cannot parse ${label}: ${message}`);
     }
+
+    return ts.createSourceFile(
+        fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS,
+    );
 }
 
-function getMethodName(method: ClassMethod): string {
-    if (method.computed) {
+function getMethodName(method: ts.MethodDeclaration): string {
+    const name = method.name;
+
+    if (ts.isComputedPropertyName(name)) {
         throw new Error('Computed action methods are unsupported.');
     }
-    if (method.key.type === 'Identifier') {
-        return method.key.name;
+
+    if (ts.isIdentifier(name) || ts.isStringLiteral(name)) {
+        return name.text;
     }
-    if (method.key.type === 'StringLiteral') {
-        return method.key.value;
-    }
+
     throw new Error('Unsupported action method name.');
 }
 
 function getTag(
-    method: ClassMethod,
+    method: ts.MethodDeclaration,
     pattern: RegExp,
 ): string | undefined {
     const values: string[] = [];
+    const source = method.getSourceFile().text;
+    const comments = ts.getLeadingCommentRanges(
+        source, method.getFullStart(),
+    ) ?? [];
 
-    for (const comment of method.leadingComments ?? []) {
+    for (const comment of comments) {
         const regex = new RegExp(pattern.source, 'g');
+        const text = source.slice(comment.pos, comment.end);
         let match: RegExpExecArray | null;
-        while ((match = regex.exec(comment.value)) !== null) {
+
+        while ((match = regex.exec(text)) !== null) {
             values.push(match[1]);
         }
     }
@@ -81,6 +99,7 @@ function getTag(
     if (values.length > 1) {
         throw new Error('Duplicate generator ID comments.');
     }
+
     return values[0];
 }
 
@@ -90,29 +109,14 @@ function findClass(
     requestedName?: string,
 ): ParsedClass {
     const ast = parseSource(source, label);
-    const classes: ClassDeclaration[] = [];
 
-    for (const statement of ast.program.body) {
-        if (statement.type === 'ClassDeclaration') {
-            classes.push(statement);
-        } else if (
-            statement.type === 'ExportNamedDeclaration' &&
-            statement.declaration?.type === 'ClassDeclaration'
-        ) {
-            classes.push(statement.declaration);
-        } else if (
-            statement.type === 'ExportDefaultDeclaration' &&
-            statement.declaration.type === 'ClassDeclaration'
-        ) {
-            classes.push(statement.declaration);
-        }
-    }
-
-    const candidates = classes.filter((node) =>
-        requestedName
-            ? node.id?.name === requestedName
-            : node.id?.name.endsWith('Actions'),
-    );
+    const candidates = ast.statements
+        .filter(ts.isClassDeclaration)
+        .filter((node) =>
+            requestedName
+                ? node.name?.text === requestedName
+                : node.name?.text.endsWith('Actions'),
+        );
 
     if (candidates.length !== 1) {
         throw new Error(
@@ -123,25 +127,21 @@ function findClass(
     const node = candidates[0];
     const methods: ParsedMethod[] = [];
 
-    for (const member of node.body.body) {
-        if (member.type !== 'ClassMethod') {
-            if (member.type !== 'ClassProperty') {
-                throw new Error(
-                    `Unsupported class member in ${label}.`,
-                );
-            }
+    for (const member of node.members) {
+        if (ts.isConstructorDeclaration(member) ||
+            ts.isPropertyDeclaration(member)) {
             continue;
         }
 
-        if (member.kind === 'constructor') continue;
-
-        if (member.start == null || member.end == null) {
-            throw new Error(`Missing source offsets in ${label}.`);
+        if (!ts.isMethodDeclaration(member) || !member.body) {
+            throw new Error(
+                `Unsupported class member in ${label}.`,
+            );
         }
 
         methods.push({
             name: getMethodName(member),
-            source: source.slice(member.start, member.end),
+            source: source.slice(member.getStart(ast), member.getEnd()),
             actionId: getTag(member, ACTION_TAG),
             elementId: getTag(member, ELEMENT_TAG),
         });
@@ -192,6 +192,7 @@ function mapActions(
                 `Duplicate action ID or method in ${label}.`,
             );
         }
+
         result.set(action.stableKey, action);
         names.add(action.methodName);
     }
@@ -246,7 +247,7 @@ export function mergeActionFiles(
         options.className,
     );
 
-    if (existing.node.id?.name !== generated.node.id?.name) {
+    if (existing.node.name?.text !== generated.node.name?.text) {
         throw new Error('Action class names differ.');
     }
 
@@ -361,11 +362,7 @@ export function mergeActionFiles(
         additions.push(generatedMethod);
     }
 
-    if (existing.node.body.end == null) {
-        throw new Error('Cannot locate action class closing brace.');
-    }
-
-    const insertionPoint = existing.node.body.end - 1;
+    const insertionPoint = existing.node.getEnd() - 1;
 
     if (existingSource[insertionPoint] !== '}') {
         throw new Error('Unexpected action class boundary.');
