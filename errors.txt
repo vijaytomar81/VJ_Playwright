@@ -1,62 +1,20 @@
-========== REPOSITORY ==========
-C:/Users/tp70707/OneDrive - Allianz/My Documents/Automation/Athena_Automation/integration-tests
-evidenceFactory_schemaImprovement
-========== VALIDATION FILES ==========
-configLayer/execution/validateReportPaths.cjs
-reportingLayer/schema/evidence-schema.ts
-reportingLayer/schema/summary-schema.ts
-========== VALIDATION FUNCTIONS ==========
-apiIntegration/directDebitDelinquency/delinquencyService.ts:80:export async function validateMandate(
-automationLayer/athena/carInsurance/britannia/utils/pageUtils.ts:497:export async function validateDeclineMessage(
-automationLayer/athena/carInsurance/britannia/utils/pageUtils.ts:504:export async function verifyDeclineMessage(
-automationLayer/athena/carInsurance/britannia/utils/pageUtils.ts:513:export async function verifyDeclineUWID(
-automationLayer/athena/carInsurance/britannia/utils/pageUtils.ts:520:export async function verifyDeclineUWWMessage(
-automationLayer/athena/carInsurance/britannia/utils/pageUtils.ts:560:export function verifyAthenaUWID(ExpectedUwid: string, ActualUwid: string[]): string {
-automationLayer/athena/carInsurance/britannia/utils/pageUtils.ts:569:export function verifyAthenaUWMessage(
-automationLayer/insurance/lv/automatedTests/checks/payment/checkPayment.ts:29:export async function checkAnnualNewBusinessPayment(session: Session, expectedPremium: string) {
-automationLayer/insurance/lv/automatedTests/checks/payment/checkPayment.ts:44:export async function checkMonthlyNewBusinessPayment(
-automationLayer/insurance/lv/automatedTests/checks/payment/checkPayment.ts:84:export async function checkDepositInInstalmentPlan(
-automationLayer/insurance/lv/automatedTests/checks/payment/checkPayment.ts:95:async function assertInstalmentPlanDeposit(paymentHistory: PaymentHistoryPage, deposit: string) {
-automationLayer/insurance/lv/automatedTests/checks/policy/checkSavedPolicy.ts:11:export async function checkSavedCarRegistration(pages: PageRegistry, registration: string) {
-automationLayer/insurance/lv/automatedTests/checks/policy/checkSavedPolicy.ts:22:export async function checkSavedAddress(
-automationLayer/insurance/lv/automatedTests/checks/price/checkPriceConsistency.ts:12:export async function checkPriceConsistencyQuotePage(pages: PageRegistry): Promise<void> {
-automationLayer/insurance/lv/automatedTests/checks/price/checkPriceConsistency.ts:25:async function checkBreakdownCover(quotePage: QuotePage, original: number[]): Promise<void> {
-automationLayer/insurance/lv/automatedTests/checks/price/checkPriceConsistency.ts:43:async function checkMotorLegalExpenses(quotePage: QuotePage, original: number[]): Promise<void> {
-automationLayer/insurance/shared/navigation/journeys/purchase.ts:29:export function assertPortal(journey: string, channel: Channel) {
-automationLayer/insurance/unitTests/navigationInventory.ts:37:export function assertNavigationInventory(indexed: IndexedRoute[]) {
-configLayer/execution/validateReportPaths.cjs:31:function validateApprovedReportPaths(configuration) {
-configLayer/execution/validateReportPaths.cjs:128:function validateExistingPath(key, value, repositoryRoot) {
-configLayer/execution/validateReportPaths.cjs:293:function validateReportPaths(
-dataLayer/dataGenerator/excelToJson.ts:13:function ensureOutputFolder(outputFolder: string): void {
-========== SCHEMA VALIDATION LIBRARIES ==========
-apiIntegration/directDebitDelinquency/DDICA/ddicaService.ts:25:  ].join('-');
-apiIntegration/directDebitDelinquency/DDICA/ddicaService.ts:77:  ].join('-');
-automationLayer/PCW/CTM/pages/CTM_YourPolicyPage.ts:712:    ].join('-');
-automationLayer/athena/carInsurance/az_motor/utils/agentPortalUtils.ts:6:  const regex = new RegExp(String.raw`\b(${policyPrefixes.join('|')})\d+\b`);
-automationLayer/athena/carInsurance/britannia/utils/agentPortalUtils.ts:6:  const regex = new RegExp(String.raw`\b(${policyPrefixes.join('|')})\d+\b`);
-automationLayer/athena/homeInsurance/az_home/pages/CustomerPortal/NB-Journey/PolicyHolderDetailsPage.ts:54:  readonly jointPolicyHolderNo: Locator;
-automationLayer/athena/homeInsurance/az_home/pages/CustomerPortal/NB-Journey/PolicyHolderDetailsPage.ts:55:  readonly jointPolicyHolderYes: Locator;
-automationLayer/athena/homeInsurance/az_home/pages/CustomerPortal/NB-Journey/PolicyHolderDetailsPage.ts:56:  readonly jointPolicyHolderTitle: Locator;
-automationLayer/athena/homeInsurance/az_home/pages/CustomerPortal/NB-Journey/PolicyHolderDetailsPage.ts:57:  readonly jointPolicyHolderFirstName: Locator;
-automationLayer/athena/homeInsurance/az_home/pages/CustomerPortal/NB-Journey/PolicyHolderDetailsPage.ts:58:  readonly jointPolicyHolderLastName: Locator;
-automationLayer/athena/homeInsurance/az_home/pages/CustomerPortal/NB-Journey/PolicyHolderDetailsPage.ts:59:  readonly jointPolicyHolderdateOfBirthDayTextbox: Locator;
-automationLayer/athena/homeInsurance/az_home/pages/CustomerPortal/NB-Journey/PolicyHolderDetailsPage.ts:60:  readonly jointPolicyHolderdateOfBirthMonthTextbox: Locator;
-automationLayer/athena/homeInsurance/az_home/pages/CustomerPortal/NB-Journey/PolicyHolderDetailsPage.ts:61:  readonly jointPolicyHolderdateOfBirthYearTextbox: Locator;
-automationLayer/athena/homeInsurance/az_home/pages/CustomerPortal/NB-Journey/PolicyHolderDetailsPage.ts:62:  readonly jointPolicyHolderemploymentStatusDropdown: Locator;
-automationLayer/athena/homeInsurance/az_home/pages/CustomerPortal/NB-Journey/PolicyHolderDetailsPage.ts:63:  readonly jointPolicyHolderoccupationDropdown: Locator;
-automationLayer/athena/homeInsurance/az_home/pages/CustomerPortal/NB-Journey/PolicyHolderDetailsPage.ts:64:  readonly jointPolicyHolderindustryDropdown: Locator;
-automationLayer/athena/homeInsurance/az_home/pages/CustomerPortal/NB-Journey/PolicyHolderDetailsPage.ts:65:  readonly jointPolicyHoldersecondaryOccupationbutton: Locator;
-automationLayer/athena/homeInsurance/az_home/pages/CustomerPortal/NB-Journey/PolicyHolderDetailsPage.ts:66:  readonly jointPolicyHolderSecondaryoccupationDropdown: Locator;
-automationLayer/athena/homeInsurance/az_home/pages/CustomerPortal/NB-Journey/PolicyHolderDetailsPage.ts:67:  readonly jointPolicyHolderSecondaryindustryDropdown: Locator;
-automationLayer/athena/homeInsurance/az_home/pages/CustomerPortal/NB-Journey/PolicyHolderDetailsPage.ts:104:    this.jointPolicyHolderNo = page.locator('label[for="hasJointPolicyHolderQuestionfalse"]');
-automationLayer/athena/homeInsurance/az_home/pages/CustomerPortal/NB-Journey/PolicyHolderDetailsPage.ts:105:    this.jointPolicyHolderYes = page.locator('label[for="hasJointPolicyHolderQuestiontrue"]');
-========== DATA LAYER ==========
-dataLayer/dataGenerator/excelToJson.ts
-========== DATA LAYER VALIDATION ==========
-dataLayer/dataGenerator/excelToJson.ts:40:    throw new Error(
-dataLayer/dataGenerator/excelToJson.ts:76:    throw new Error(`Excel file not found: ${excelFile}`);
-========== GIT STATUS ==========
- M reportingLayer/schema/evidence-schema.ts
+tp70707@AVD-HEX-73 MINGW64 ~/OneDrive - Allianz/My Documents/Automation/Athena_Automation/integration-tests (evidenceFactory_schemaImprovement)
+$ git status
+On branch evidenceFactory_schemaImprovement
+Your branch is up to date with 'origin/evidenceFactory_schemaImprovement'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   JenkinsfileQualityGate
+        modified:   package.json
+        modified:   reportingLayer/excel/excelGenerator.ts
+        modified:   reportingLayer/schema/evidence-schema.ts
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        reportingLayer/validator/
+
+no changes added to commit (use "git add" and/or "git commit -a")
 
 tp70707@AVD-HEX-73 MINGW64 ~/OneDrive - Allianz/My Documents/Automation/Athena_Automation/integration-tests (evidenceFactory_schemaImprovement)
-$ 
