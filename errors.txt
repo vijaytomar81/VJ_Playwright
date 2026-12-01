@@ -1,29 +1,9 @@
-$env:HTTPS_PROXY="http://internet-proxy-a.group.net:81"
-$env:HTTP_PROXY="http://internet-proxy-a.group.net:81"
+git status --short
 
-Write-Host $env:HTTPS_PROXY
-Write-Host $env:HTTP_PROXY
-$env:NODE_OPTIONS="--use-system-ca"
+Test-Path tools/pom-generator/core/radio-group-policy.ts
 
-$env:Path += ";$env:APPDATA\npm"
+Select-String `
+  -Path tools/pom-generator/core/element-identity.ts `
+  -SimpleMatch 'if (left.value !== right.value) return false;'
 
-
-
-npx cross-env PROJECT=britannia ENV=test AGENT_PORTAL_AUTH=skip playwright test -g "TC1_BRI_DJ_PRE_NB001"
-
-
-npm run edge:cdp:start
-
-
-npm run pom-generate -- `
-  --brand AZO `
-  --channel DJ `
-  --product Motor `
-  --page car-details `
-  --mode create `
-  --dry-run `
-  --verbose
-  
-
-npm run edge:cdp:stop
-
+npx tsc -p tools/pom-generator/tsconfig.build.json

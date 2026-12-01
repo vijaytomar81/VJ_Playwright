@@ -6,6 +6,7 @@ import type {
     StoredElement,
 } from '../models/generator.types';
 import { deriveRadioGroupNames } from '../core/radio-group-namer';
+import { isEligibleRadioGroup } from '../core/radio-group-policy';
 
 export interface ActionsWriterOptions {
     pageImportPath?: string;
@@ -194,23 +195,14 @@ function collectActions(
             );
         }
 
-
         if (action.operation === 'selectRadio') {
             const group = groups.get(action.groupKey);
             const candidate = group?.locator?.primary;
 
-            if (
-                !group ||
-                candidate?.strategy !== 'role' ||
-                (
-                    candidate.role !== 'group' &&
-                    candidate.role !== 'radiogroup'
-                ) ||
-                !candidate.name
-            ) {
+            if (!group || !isEligibleRadioGroup(group) || !candidate?.name) {
                 throw new Error(
                     `Radio action "${action.stableKey}" has no ` +
-                    'validated group locator.',
+                    'eligible validated group locator.',
                 );
             }
 

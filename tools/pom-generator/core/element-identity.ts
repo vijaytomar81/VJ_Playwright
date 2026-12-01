@@ -44,6 +44,34 @@ function same(
         left && right && normalize(left) === normalize(right),
     );
 }
+function hasSameRadioOption(
+    left: ElementFingerprint,
+    right: ElementFingerprint,
+): boolean {
+    if (left.value !== right.value) return false;
+
+    const clean = (value: string | undefined): string =>
+        (value ?? '').replace(/\s+/g, ' ').trim();
+
+    const leftDirect = clean(left.labels.direct);
+    const rightDirect = clean(right.labels.direct);
+    const leftAccessible = clean(left.labels.accessible);
+    const rightAccessible = clean(right.labels.accessible);
+
+    if (leftDirect && rightDirect && leftDirect !== rightDirect) {
+        return false;
+    }
+
+    if (leftAccessible && rightAccessible &&
+        leftAccessible !== rightAccessible) {
+        return false;
+    }
+
+    const leftOption = leftDirect || leftAccessible;
+    const rightOption = rightDirect || rightAccessible;
+
+    return Boolean(leftOption && leftOption === rightOption);
+}
 function normalizedAttribute(
     value: string | undefined,
     repeatable: boolean,
@@ -153,6 +181,13 @@ function compareFingerprints(
             existingKey: stored.stableKey,
             score: 0,
             reasons: ['Different element kinds.'],
+        };
+    }
+    if (scanned.kind === 'radio' && !hasSameRadioOption(left, right)) {
+        return {
+            existingKey: stored.stableKey,
+            score: 0,
+            reasons: ['Radio option identity differs or is insufficient.'],
         };
     }
     score += 15;

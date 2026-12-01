@@ -11,9 +11,12 @@ import type {
 } from '../models/generator.types';
 import type { ElementComparison } from './element-matcher';
 import { nameElements } from '../core/element-namer';
+import { planRadioGroupChanges } from '../core/radio-group-policy';
 export interface ChangePlannerOptions {
     mode: GeneratorMode;
     blockNewWhenUnresolved?: boolean;
+    rawScan?: PageScan;
+    plannedElementMethods?: readonly string[];
 }
 interface ScanLookup {
     byTemporaryId: Map<string, ScannedElement>;
@@ -260,41 +263,6 @@ function planAmbiguousElement(
     });
 }
 
-function planRadioGroupChanges(
-    scan: PageScan,
-    metadata: PageMetadata | undefined,
-    changes: GeneratorChange[],
-): void {
-    for (const action of metadata?.actions ?? []) {
-        if (action.operation !== 'selectRadio') continue;
-
-        const previous = metadata?.groups.filter(
-            (group) => group.key === action.groupKey,
-        ) ?? [];
-        const current = scan.groups.filter(
-            (group) => group.key === action.groupKey,
-        );
-        const before = previous[0]?.locator?.primary;
-        const after = current[0]?.locator?.primary;
-
-        if (
-            previous.length === 1 && current.length === 1 &&
-            before?.strategy === 'role' && after?.strategy === 'role' &&
-            ['group', 'radiogroup'].includes(before.role ?? '') &&
-            before.role === after.role &&
-            before.name && before.name === after.name &&
-            before.exact === true && after.exact === true
-        ) continue;
-
-        addChange(changes, {
-            kind: 'group-changed',
-            actionKey: action.stableKey,
-            description: `REVIEW REQUIRED: Radio group identity changed ` +
-                `or is invalid for "${action.methodName}" (${action.groupKey}).`,
-            safeToApply: false,
-        });
-    }
-}
 export function planChanges(
     scan: PageScan,
     comparison: ElementComparison,
@@ -386,7 +354,13 @@ export function planChanges(
             safeToApply: false,
         });
     }
-    planRadioGroupChanges(scan, metadata, changes);
+    changes.push(
+        ...planRadioGroupChanges(
+            options.rawScan ?? scan,
+            metadata,
+            options.plannedElementMethods ?? [],
+        ),
+    );
     const hasConflicts = changes.some(
         (change) => !change.safeToApply,
     );

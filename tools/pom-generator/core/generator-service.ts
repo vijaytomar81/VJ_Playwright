@@ -20,7 +20,10 @@ import { generateElementsFile } from '../generation/elements-writer';
 import { generateActionsFile } from '../generation/actions-writer';
 import { mergeActionFiles } from '../generation/action-merger';
 import { nameElements } from './element-namer';
-import { deriveRadioGroupNames } from './radio-group-namer';
+import {
+    applyRadioGroupPolicy,
+    appendRadioGroupActions,
+} from './radio-group-policy';
 import { validateLogicalMembers } from './repeatable-locator-validator';
 import { orchestrateGeneration } from './generator-orchestrator';
 import type {
@@ -69,7 +72,7 @@ function nextKey(
         return key;
     };
 }
-function operationFor(element: StoredElement): ElementActionOperation {
+function operationFor(element: Pick<StoredElement, 'kind'>): ElementActionOperation {
     switch (element.kind) {
         case 'checkbox':
         case 'radio':
@@ -83,7 +86,7 @@ function operationFor(element: StoredElement): ElementActionOperation {
             return 'fill';
     }
 }
-function methodFor(element: StoredElement): string {
+function methodFor(element: Pick<StoredElement, 'name' | 'kind'>): string {
     const name = pascal(element.name);
     switch (operationFor(element)) {
         case 'click':
@@ -96,10 +99,43 @@ function methodFor(element: StoredElement): string {
             return `enter${name}`;
     }
 }
-function buildMetadata(
+function plannedElementMethods(
     scan: PageScan,
     previous: PageMetadata | undefined,
+    comparison: ReturnType<typeof comparePageElements>,
+): string[] {
+    const naming = nameElements(scan.elements, previous?.elements ?? []);
+    const names = new Map(naming.elements.map(
+        (item) => [item.temporaryId, item.name],
+    ));
+    const scanned = new Map(scan.elements.map(
+        (item) => [item.temporaryId, item],
+    ));
+    const stored = new Map((previous?.elements ?? []).map(
+        (item) => [item.stableKey, item],
+    ));
+    const covered = new Set(previous?.actions.map(
+        (action) => action.elementKey,
+    ));
+    const methods: string[] = [];
+    for (const match of comparison.matches) {
+        if (match.status !== 'new' && match.status !== 'matched') continue;
+        if (!match.existingKey || !match.scannedId) continue;
+        if (covered.has(match.existingKey)) continue;
+        const element = scanned.get(match.scannedId);
+        const name = stored.get(match.existingKey)?.name ??
+            names.get(match.scannedId);
+        if (!element || !name) continue;
+        methods.push(methodFor({ name, kind: element.kind }));
+        covered.add(match.existingKey);
+    }
+    return methods;
+}
+function buildMetadata(
+    rawScan: PageScan,
+    previous: PageMetadata | undefined,
 ): PageMetadata {
+    const scan = applyRadioGroupPolicy(rawScan, previous);
     const comparison = comparePageElements(
         scan,
         previous?.elements ?? [],
@@ -114,16 +150,10 @@ function buildMetadata(
         previous?.elements ?? [],
     );
     const namesByScannedId = new Map(
-        naming.elements.map((item) => [
-            item.temporaryId,
-            item.name,
-        ]),
+        naming.elements.map((item) => [item.temporaryId, item.name]),
     );
     const byScannedId = new Map(
-        scan.elements.map((item) => [
-            item.temporaryId,
-            item,
-        ]),
+        scan.elements.map((item) => [item.temporaryId, item]),
     );
     const existing = new Map(
         (previous?.elements ?? []).map((item) => [
@@ -202,41 +232,7 @@ function buildMetadata(
         existingActionElements.add(element.stableKey);
     }
 
-
-    for (const group of scan.groups) {
-        const candidate = group.locator?.primary;
-        if (
-            candidate?.strategy !== 'role' ||
-            !candidate.name ||
-            !['group', 'radiogroup'].includes(candidate.role ?? '')
-        ) {
-            continue;
-        }
-
-        if (actions.some((action) =>
-            action.operation === 'selectRadio' &&
-            action.groupKey === group.key
-        )) {
-            continue;
-        }
-
-        const names = deriveRadioGroupNames(candidate.name);
-        if (!names) continue;
-        const methodName = names.actionName;
-        if (methodNames.has(methodName)) {
-            throw new Error(
-                `Radio group action name collision: "${methodName}".`,
-            );
-        }
-
-        actions.push({
-            stableKey: newActionKey(),
-            groupKey: group.key,
-            methodName,
-            operation: 'selectRadio',
-        });
-        methodNames.add(methodName);
-    }
+    appendRadioGroupActions(rawScan, actions, newActionKey);
 
     return {
         schemaVersion: 2,
@@ -368,7 +364,8 @@ export async function runGeneratorService(
             }
             return scan;
         },
-        plan(scan, previous, mode) {
+        plan(rawScan, previous, mode) {
+            const scan = applyRadioGroupPolicy(rawScan, previous);
             const comparison = comparePageElements(
                 scan,
                 previous?.elements ?? [],
@@ -377,12 +374,13 @@ export async function runGeneratorService(
                 mode === 'dry-run'
                     ? previous ? 'update' : 'create'
                     : mode;
-            const plan = planChanges(
-                scan,
-                comparison,
-                previous,
-                { mode: planningMode },
-            );
+            const plan = planChanges(scan, comparison, previous, {
+                mode: planningMode,
+                rawScan,
+                plannedElementMethods: plannedElementMethods(
+                    scan, previous, comparison,
+                ),
+            });
             return { ...plan, mode };
         },
         generate(scan, previous, _plan: ChangePlan) {

@@ -263,11 +263,17 @@ function renderGroupAccessor(
 ): string {
     return [
         `  async ${accessor.name}(): Promise<Locator> {`,
-        '    const result = await this.resolver.resolve(',
-        `      groupDefinitions[${JSON.stringify(
+        `    const definition = groupDefinitions.get(${JSON.stringify(
             accessor.groupKey,
-        )}],`,
-        '    );',
+        )});`,
+        '    if (!definition) {',
+        '      throw new Error(',
+        `        ${JSON.stringify(
+            `Missing locator definition for group "${accessor.groupKey}".`,
+        )},`,
+        '      );',
+        '    }',
+        '    const result = await this.resolver.resolve(definition);',
         '    return result.locator;',
         '  }',
     ].join('\n');

@@ -166,45 +166,89 @@ async function validateLiveRadioGroups(
             continue;
         }
 
-        const optionNames = await radios.evaluateAll((elements) => {
-            const clean = (
-                value: string | null | undefined,
-            ): string => (value ?? '').replace(/\s+/g, ' ').trim();
 
-            return elements.map((element) => {
-                const ids = clean(
-                    element.getAttribute('aria-labelledby'),
-                ).split(/\s+/).filter(Boolean);
+        const validation = await locator.evaluate((groupElement) => {
+            const clean = (value: string | null | undefined): string =>
+                (value ?? '').replace(/\s+/g, ' ').trim();
 
-                if (ids.length > 0) {
-                    const referenced = ids.map((id) =>
-                        clean(
-                            element.ownerDocument
-                                .getElementById(id)?.textContent,
-                        ),
-                    );
+            const fail = (error: string) => ({
+                error, names: [] as string[],
+            });
 
-                    if (referenced.every(Boolean)) {
-                        return referenced.join(' ');
-                    }
+            const selector = 'input[type="radio"], [role="radio"]';
+            const elements = Array.from(groupElement.querySelectorAll(selector));
+            const nativeRadios = elements.filter(
+                (element): element is HTMLInputElement =>
+                    element instanceof HTMLInputElement &&
+                    element.type === 'radio',
+            );
+
+            if (!nativeRadios.length || nativeRadios.length !== elements.length) {
+                return fail('Unsupported or missing native radio options.');
+            }
+
+            const nested = Array.from(groupElement.querySelectorAll(
+                '[role="group"], [role="radiogroup"]',
+            ));
+            if (nested.some((item) => item.querySelector(selector))) {
+                return fail('Nested explicit radio group detected.');
+            }
+
+            const first = nativeRadios[0];
+            const tree = first.getRootNode();
+            const sameSet = (radio: HTMLInputElement): boolean =>
+                radio.name === first.name &&
+                radio.form === first.form &&
+                radio.getRootNode() === tree;
+
+            if (!first.name.trim() || !nativeRadios.every(sameSet)) {
+                return fail('Invalid native radio selection set.');
+            }
+
+            if (!(tree instanceof Document) &&
+                !(tree instanceof DocumentFragment) &&
+                !(tree instanceof Element)) {
+                return fail('Unsupported native radio selection tree.');
+            }
+
+            const peers = Array.from(tree.querySelectorAll('input[type="radio"]'));
+            if (peers.some((peer) =>
+                peer instanceof HTMLInputElement &&
+                peer.type === 'radio' &&
+                sameSet(peer) &&
+                !groupElement.contains(peer)
+            )) {
+                return fail('Radio selection set extends outside the group.');
+            }
+
+            const names = nativeRadios.map((element) => {
+                const ids = clean(element.getAttribute('aria-labelledby'))
+                    .split(/\s+/).filter(Boolean);
+                const referenced = ids.map((id) =>
+                    clean(element.ownerDocument.getElementById(id)?.textContent),
+                );
+                if (referenced.length && referenced.every(Boolean)) {
+                    return referenced.join(' ');
                 }
 
-                const ariaLabel = clean(
-                    element.getAttribute('aria-label'),
-                );
-
+                const ariaLabel = clean(element.getAttribute('aria-label'));
                 if (ariaLabel) return ariaLabel;
 
-                if (element instanceof HTMLInputElement) {
-                    return Array.from(element.labels ?? [])
-                        .map((label) => clean(label.textContent))
-                        .filter(Boolean)
-                        .join(' ');
-                }
-
-                return clean(element.textContent);
+                return Array.from(element.labels ?? [])
+                    .map((label) => clean(label.textContent))
+                    .filter(Boolean)
+                    .join(' ');
             });
+
+            return { error: undefined, names };
         });
+
+        if (validation.error) {
+            reject(validation.error);
+            continue;
+        }
+
+        const optionNames = validation.names;
 
         const normalized = optionNames.map((optionName) =>
             optionName.toLowerCase(),

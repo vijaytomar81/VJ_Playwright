@@ -9,6 +9,9 @@ export interface RadioGroupValidationResult {
     warnings: string[];
 }
 
+const RADIO_SELECTOR = 'input[type="radio"], [role="radio"]';
+const GROUP_SELECTOR = '[role="group"], [role="radiogroup"]';
+
 function clean(value: string | null | undefined): string {
     return (value ?? '').replace(/\s+/g, ' ').trim();
 }
@@ -42,45 +45,108 @@ function groupName(element: Element): string {
     );
 }
 
-function radioName(element: Element): string {
+function radioName(element: HTMLInputElement): string {
     const referenced = referencedName(element);
     if (referenced) return referenced;
 
     const ariaLabel = clean(element.getAttribute('aria-label'));
     if (ariaLabel) return ariaLabel;
 
-    if (element instanceof HTMLInputElement) {
-        const labels = Array.from(element.labels ?? [])
-            .map((label) => clean(label.textContent))
-            .filter(Boolean);
+    const labels = Array.from(element.labels ?? [])
+        .map((label) => clean(label.textContent))
+        .filter(Boolean);
 
-        return labels.join(' ');
-    }
+    return labels.join(' ');
+}
 
-    return clean(element.textContent);
+function isNativeRadio(
+    element: Element,
+): element is HTMLInputElement {
+    return (
+        element instanceof HTMLInputElement &&
+        element.type === 'radio'
+    );
 }
 
 function isRadio(element: Element): boolean {
     return (
-        element.getAttribute('role') === 'radio' ||
-        (
-            element instanceof HTMLInputElement &&
-            element.type === 'radio'
-        )
+        isNativeRadio(element) ||
+        element.getAttribute('role') === 'radio'
     );
 }
 
-function validateOptions(
-    element: Element,
-): string | undefined {
-    const radios = Array.from(
-        element.querySelectorAll('input[type="radio"], [role="radio"]'),
+function collectRadios(element: ParentNode): Element[] {
+    return Array.from(
+        element.querySelectorAll(RADIO_SELECTOR),
     ).filter(isRadio);
+}
 
-    if (!radios.length) {
-        return 'Group contains no radio options.';
+function hasNestedRadioGroup(element: Element): boolean {
+    return Array.from(
+        element.querySelectorAll(GROUP_SELECTOR),
+    ).some((nested) => collectRadios(nested).length > 0);
+}
+
+function sameSelectionSet(
+    first: HTMLInputElement,
+    candidate: HTMLInputElement,
+): boolean {
+    return (
+        first.name === candidate.name &&
+        first.form === candidate.form &&
+        first.getRootNode() === candidate.getRootNode()
+    );
+}
+
+function validateSelectionSet(
+    element: Element,
+    radios: readonly HTMLInputElement[],
+): string | undefined {
+    const first = radios[0];
+
+    if (!first.name.trim()) {
+        return 'Native radio options have no usable name attribute.';
     }
 
+    for (const radio of radios) {
+        if (!sameSelectionSet(first, radio)) {
+            return (
+                'Group contains multiple native radio selection sets.'
+            );
+        }
+    }
+
+    const tree = first.getRootNode();
+
+    if (
+        !(tree instanceof Document) &&
+        !(tree instanceof DocumentFragment) &&
+        !(tree instanceof Element)
+    ) {
+        return 'Cannot validate the native radio selection tree.';
+    }
+
+    const peers = Array.from(
+        tree.querySelectorAll('input[type="radio"]'),
+    ).filter(isNativeRadio);
+
+    const externalPeer = peers.some((peer) =>
+        sameSelectionSet(first, peer) &&
+        !element.contains(peer)
+    );
+
+    if (externalPeer) {
+        return (
+            'Native radio selection set extends outside the group.'
+        );
+    }
+
+    return undefined;
+}
+
+function validateOptionNames(
+    radios: readonly HTMLInputElement[],
+): string | undefined {
     const names = new Set<string>();
 
     for (const radio of radios) {
@@ -99,6 +165,37 @@ function validateOptions(
     }
 
     return undefined;
+}
+
+function validateOptions(
+    element: Element,
+): string | undefined {
+    const radios = collectRadios(element);
+
+    if (!radios.length) {
+        return 'Group contains no radio options.';
+    }
+
+    if (hasNestedRadioGroup(element)) {
+        return 'Group contains a nested explicit radio group.';
+    }
+
+    const nativeRadios = radios.filter(isNativeRadio);
+
+    if (nativeRadios.length !== radios.length) {
+        return 'Group contains unsupported custom ARIA radio options.';
+    }
+
+    const selectionError = validateSelectionSet(
+        element,
+        nativeRadios,
+    );
+
+    if (selectionError) {
+        return selectionError;
+    }
+
+    return validateOptionNames(nativeRadios);
 }
 
 function validateGroup(
@@ -123,7 +220,7 @@ function validateGroup(
     }
 
     const matching = Array.from(
-        root.querySelectorAll('[role="group"], [role="radiogroup"]'),
+        root.querySelectorAll(GROUP_SELECTOR),
     ).filter((candidate) =>
         candidate.getAttribute('role') === role &&
         groupName(candidate) === name
@@ -174,9 +271,7 @@ export function validateRadioGroups(
                 : {}),
         };
 
-        const containsRadio = Boolean(
-            element.querySelector('input[type="radio"], [role="radio"]'),
-        );
+        const containsRadio = collectRadios(element).length > 0;
 
         if (!containsRadio) {
             groups.push(base);
