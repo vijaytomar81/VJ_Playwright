@@ -396,7 +396,7 @@ export async function generateEvidenceExcel(
 
     await workbook.xlsx.writeFile(options.outputFile);
 
-    console.log(`EvidenceFactory: Excel report generated: ${options.outputFile}`);
+    // console.log(`EvidenceFactory: Excel report generated: ${options.outputFile}`);
 
     return options.outputFile;
 }
