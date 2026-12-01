@@ -32,3 +32,4 @@ automationLayer/athena/agentPortalAuth/
 /results/
 /archive/
 dist/
+.pom-generator-verification/
