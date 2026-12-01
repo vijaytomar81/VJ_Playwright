@@ -249,6 +249,7 @@ export function detectGroups(
     const detected: DetectedGroup[] = [];
     const groupMap = new Map<Element, DetectedGroup>();
     const occurrences = new Map<string, number>();
+    const usedKeys = new Set<string>();
 
     for (const element of elements) {
         if (!isMeaningfulGroup(element)) {
@@ -288,8 +289,17 @@ export function detectGroups(
             element,
         };
 
+        if (usedKeys.has(group.key)) {
+            throw new Error(
+                `Duplicate group key "${group.key}" ` +
+                `generated for "${group.name}".`,
+            );
+        }
+
+        usedKeys.add(group.key);
         detected.push(group);
         groupMap.set(element, group);
+
     }
 
     const groups: ElementGroup[] = detected.map(

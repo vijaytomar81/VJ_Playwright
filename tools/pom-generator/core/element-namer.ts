@@ -3,6 +3,7 @@ import type {
     ScannedElement,
     StoredElement,
 } from '../models/generator.types';
+import { deriveRadioGroupNames } from './radio-group-namer';
 export interface NamedElement {
     temporaryId: string;
     name: string;
@@ -113,8 +114,8 @@ function deriveSemanticName(element: ScannedElement): string {
         ? meaningful(labels.parentField, labels.parentGroup)
         : undefined;
     const question = radioContext
-        ?.replace(/^do you know (?:the )?/i, '')
-        .replace(/\bof the car$/i, '').trim();
+        ? deriveRadioGroupNames(radioContext)?.baseName ?? radioContext
+        : undefined;
 
     let phrase: string;
     if (element.kind === 'radio' && question) {

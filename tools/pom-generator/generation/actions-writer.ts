@@ -1,4 +1,3 @@
-
 import type {
     ElementActionOperation,
     ElementStoredAction,
@@ -6,6 +5,7 @@ import type {
     RadioGroupStoredAction,
     StoredElement,
 } from '../models/generator.types';
+import { deriveRadioGroupNames } from '../core/radio-group-namer';
 
 export interface ActionsWriterOptions {
     pageImportPath?: string;
@@ -70,11 +70,6 @@ function validateImportPath(value: string): string {
     }
 
     return value;
-}
-
-function toGroupAccessorName(value: string): string {
-    const pascal = toPascalCase(value);
-    return pascal[0].toLowerCase() + pascal.slice(1) + 'Group';
 }
 
 function isSupportedOperation(
@@ -199,6 +194,7 @@ function collectActions(
             );
         }
 
+
         if (action.operation === 'selectRadio') {
             const group = groups.get(action.groupKey);
             const candidate = group?.locator?.primary;
@@ -212,20 +208,22 @@ function collectActions(
                 ) ||
                 !candidate.name
             ) {
-                warnings.push(
+                throw new Error(
                     `Radio action "${action.stableKey}" has no ` +
                     'validated group locator.',
                 );
-                continue;
             }
 
-            const groupAccessor = toGroupAccessorName(
-                group.name,
-            );
+            const names = deriveRadioGroupNames(candidate.name);
+            if (!names) {
+                throw new Error(
+                    `Radio action "${action.stableKey}" has no usable group name.`,
+                );
+            }
 
             result.push({
                 action,
-                groupAccessor,
+                groupAccessor: names.accessorName,
             });
         } else {
             const element = elements.get(action.elementKey);

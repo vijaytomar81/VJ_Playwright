@@ -1,6 +1,5 @@
-
 import {
-    lstat, mkdir, readFile, rename, rm, stat, writeFile,
+    link, lstat, mkdir, readFile, rename, rm, stat, writeFile,
 } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
@@ -142,12 +141,24 @@ async function stageFile(file: PreparedFile): Promise<void> {
     await mkdir(dirname(file.target), { recursive: true });
     const temp = stagedName(file.target);
 
-    await writeFile(temp, file.content, {
-        flag: 'wx',
-        mode: file.originalMode ?? 0o644,
-    });
+    try {
+        await writeFile(temp, file.content, {
+            flag: 'wx',
+            mode: file.originalMode ?? 0o644,
+        });
+        file.staged = temp;
+    } catch (error) {
+        if (
+            typeof error !== 'object' ||
+            error === null ||
+            !('code' in error) ||
+            error.code !== 'EEXIST'
+        ) {
+            file.staged = temp;
+        }
 
-    file.staged = temp;
+        throw error;
+    }
 }
 
 async function restoreFile(file: PreparedFile): Promise<void> {
@@ -260,9 +271,17 @@ export async function writeGeneratedFiles(
 
             // Check again immediately before replacing the target.
             await assertNoSymlinks(root, file.target);
-            await rename(file.staged, file.target);
-            file.staged = undefined;
-            committed.push(file);
+
+            if (options.mode === 'create') {
+                await link(file.staged, file.target);
+                committed.push(file);
+                await rm(file.staged, { force: true });
+                file.staged = undefined;
+            } else {
+                await rename(file.staged, file.target);
+                file.staged = undefined;
+                committed.push(file);
+            }
         }
     } catch (error) {
         const rollbackErrors: string[] = [];

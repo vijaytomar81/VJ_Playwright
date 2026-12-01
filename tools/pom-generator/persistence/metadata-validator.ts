@@ -18,7 +18,8 @@ const kinds = new Set([
 ]);
 const statuses = new Set(['active', 'not-found', 'ambiguous']);
 const operations = new Set([
-    'fill', 'click', 'check', 'uncheck', 'selectOption', 'press',
+    'fill', 'click', 'check', 'uncheck',
+    'selectOption', 'press', 'selectRadio',
 ]);
 const sources = new Set([
     'fieldset-legend', 'accessible-name', 'section-heading',
@@ -167,12 +168,34 @@ function action(
         errors.push(`${path} must be an object.`);
         return;
     }
-    for (const field of ['stableKey', 'elementKey', 'methodName']) {
-        required(value, field, path, errors);
-    }
+
+    required(value, 'stableKey', path, errors);
+    required(value, 'methodName', path, errors);
+
     if (!operations.has(String(value.operation))) {
         errors.push(`${path}.operation is invalid.`);
     }
+
+    if (value.operation === 'selectRadio') {
+        required(value, 'groupKey', path, errors);
+
+        if (value.elementKey !== undefined) {
+            errors.push(`${path}.elementKey is not allowed for selectRadio.`);
+        }
+
+        if (value.indexed !== undefined) {
+            errors.push(`${path}.indexed is not allowed for selectRadio.`);
+        }
+
+        return;
+    }
+
+    required(value, 'elementKey', path, errors);
+
+    if (value.groupKey !== undefined) {
+        errors.push(`${path}.groupKey is not allowed for element actions.`);
+    }
+
     if (value.indexed !== undefined &&
         typeof value.indexed !== 'boolean') {
         errors.push(`${path}.indexed must be boolean.`);
@@ -244,6 +267,22 @@ function unique(
     }
 }
 
+function validRadioGroupLocator(group: Data): boolean {
+    const locator = group.locator;
+
+    if (!object(locator) || !object(locator.primary)) {
+        return false;
+    }
+
+    const primary = locator.primary;
+
+    return primary.strategy === 'role' &&
+        (primary.role === 'group' ||
+            primary.role === 'radiogroup') &&
+        nonempty(primary.name) &&
+        primary.exact === true;
+}
+
 export function validateMetadata(
     value: unknown,
 ): MetadataValidationResult {
@@ -289,6 +328,7 @@ export function validateMetadata(
 
     unique(elements, 'stableKey', 'element', errors);
     unique(actions, 'stableKey', 'action', errors);
+    unique(actions, 'methodName', 'action method', errors);
     unique(groups, 'key', 'group', errors);
     unique(repeats, 'key', 'repeatable group', errors);
 
@@ -299,9 +339,31 @@ export function validateMetadata(
         ...repeatKeys,
     ]);
 
+    const groupsByKey = new Map(
+        groups.map((item) => [item.key, item]),
+    );
+
     for (const item of actions) {
+        if (item.operation === 'selectRadio') {
+            const target = groupsByKey.get(item.groupKey);
+
+            if (!target) {
+                errors.push(
+                    `Action "${item.stableKey}" references missing group.`,
+                );
+            } else if (!validRadioGroupLocator(target)) {
+                errors.push(
+                    `Action "${item.stableKey}" has invalid radio group locator.`,
+                );
+            }
+
+            continue;
+        }
+
         if (!elementKeys.has(item.elementKey)) {
-            errors.push(`Action "${item.stableKey}" references missing element.`);
+            errors.push(
+                `Action "${item.stableKey}" references missing element.`,
+            );
         }
     }
     for (const item of elements) {

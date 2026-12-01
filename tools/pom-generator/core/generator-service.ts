@@ -20,6 +20,7 @@ import { generateElementsFile } from '../generation/elements-writer';
 import { generateActionsFile } from '../generation/actions-writer';
 import { mergeActionFiles } from '../generation/action-merger';
 import { nameElements } from './element-namer';
+import { deriveRadioGroupNames } from './radio-group-namer';
 import { validateLogicalMembers } from './repeatable-locator-validator';
 import { orchestrateGeneration } from './generator-orchestrator';
 import type {
@@ -179,9 +180,7 @@ function buildMetadata(
     const existingActionElements = new Set(
         actions.map((item) => item.elementKey),
     );
-    const methodNames = new Set(
-        actions.map((item) => item.methodName),
-    );
+    const methodNames = new Set(actions.map((item) => item.methodName));
     for (const element of elements) {
         if (existingActionElements.has(element.stableKey)) {
             continue;
@@ -202,6 +201,43 @@ function buildMetadata(
         methodNames.add(methodName);
         existingActionElements.add(element.stableKey);
     }
+
+
+    for (const group of scan.groups) {
+        const candidate = group.locator?.primary;
+        if (
+            candidate?.strategy !== 'role' ||
+            !candidate.name ||
+            !['group', 'radiogroup'].includes(candidate.role ?? '')
+        ) {
+            continue;
+        }
+
+        if (actions.some((action) =>
+            action.operation === 'selectRadio' &&
+            action.groupKey === group.key
+        )) {
+            continue;
+        }
+
+        const names = deriveRadioGroupNames(candidate.name);
+        if (!names) continue;
+        const methodName = names.actionName;
+        if (methodNames.has(methodName)) {
+            throw new Error(
+                `Radio group action name collision: "${methodName}".`,
+            );
+        }
+
+        actions.push({
+            stableKey: newActionKey(),
+            groupKey: group.key,
+            methodName,
+            operation: 'selectRadio',
+        });
+        methodNames.add(methodName);
+    }
+
     return {
         schemaVersion: 2,
         pageName: scan.pageName,

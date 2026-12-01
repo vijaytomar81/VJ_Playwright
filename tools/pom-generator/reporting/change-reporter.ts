@@ -120,21 +120,26 @@ function displayName(change: GeneratorChange): string {
     }
 
     if (change.actionKey) {
-        return 'Unnamed action';
+        return `Action ${change.actionKey}`;
     }
 
-    return 'Unknown element';
+    return change.elementKey ?? 'Unknown element';
 }
 
 function formatChange(
     change: GeneratorChange,
-    _maxDescriptionLength: number,
+    maxDescriptionLength: number,
 ): string {
     const status = change.safeToApply ? 'SAFE' : 'REVIEW';
     const label = CHANGE_LABELS[change.kind];
+    const name = displayName(change);
+    const description = change.safeToApply
+        ? ''
+        : ` — ${cleanDescription(change.description, maxDescriptionLength)}`;
 
-    return `  [${status}] ${label}: ${displayName(change)}`;
+    return `  [${status}] ${label}: ${name}${description}`;
 }
+
 
 function plural(count: number, noun: string): string {
     return `${count} ${noun}${count === 1 ? '' : 's'}`;

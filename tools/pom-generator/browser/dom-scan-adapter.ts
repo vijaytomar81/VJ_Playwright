@@ -1,4 +1,3 @@
-
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
 import type { Page } from '@playwright/test';
@@ -131,31 +130,30 @@ async function validateLiveRadioGroups(
             continue;
         }
 
-        const name = candidate.name;
-
-        // Reject the proposed locator if its accessibility
-        // name is missing.
-        if (!name) {
+        const reject = (reason: string): void => {
             delete group.locator;
             console.warn(
-                `[POM] Radio group "${group.name}": ` +
-                'missing accessible name.',
+                `[POM] Radio group "${group.name}": ${reason}`,
             );
+        };
+
+        const name = candidate.name;
+
+        if (!name || candidate.exact !== true) {
+            reject('Missing accessible name or exact matching.');
             continue;
         }
 
         const locator = page.getByRole(candidate.role, {
             name,
-            exact: candidate.exact ?? true,
+            exact: true,
         });
 
         const count = await locator.count();
 
         if (count !== 1) {
-            delete group.locator;
-            console.warn(
-                `[POM] Radio group "${group.name}": ` +
-                `expected one Playwright match, found ${count}.`,
+            reject(
+                `Expected one Playwright match, found ${count}.`,
             );
             continue;
         }
@@ -164,42 +162,97 @@ async function validateLiveRadioGroups(
         const radioCount = await radios.count();
 
         if (radioCount === 0) {
-            delete group.locator;
-            console.warn(
-                `[POM] Radio group "${group.name}": ` +
-                'no accessible radio options found.',
+            reject('No accessible radio options found.');
+            continue;
+        }
+
+        const optionNames = await radios.evaluateAll((elements) => {
+            const clean = (
+                value: string | null | undefined,
+            ): string => (value ?? '').replace(/\s+/g, ' ').trim();
+
+            return elements.map((element) => {
+                const ids = clean(
+                    element.getAttribute('aria-labelledby'),
+                ).split(/\s+/).filter(Boolean);
+
+                if (ids.length > 0) {
+                    const referenced = ids.map((id) =>
+                        clean(
+                            element.ownerDocument
+                                .getElementById(id)?.textContent,
+                        ),
+                    );
+
+                    if (referenced.every(Boolean)) {
+                        return referenced.join(' ');
+                    }
+                }
+
+                const ariaLabel = clean(
+                    element.getAttribute('aria-label'),
+                );
+
+                if (ariaLabel) return ariaLabel;
+
+                if (element instanceof HTMLInputElement) {
+                    return Array.from(element.labels ?? [])
+                        .map((label) => clean(label.textContent))
+                        .filter(Boolean)
+                        .join(' ');
+                }
+
+                return clean(element.textContent);
+            });
+        });
+
+        const normalized = optionNames.map((optionName) =>
+            optionName.toLowerCase(),
+        );
+
+        if (optionNames.length !== radioCount) {
+            reject(
+                'Radio option count changed during validation.',
             );
             continue;
         }
 
-        const optionNames = await radios.evaluateAll((elements) =>
-            elements.map((element) => {
-                const input = element as HTMLInputElement;
-
-                const ariaLabel = input.getAttribute('aria-label');
-                if (ariaLabel) return ariaLabel.trim();
-
-                const labels = Array.from(input.labels ?? []);
-                return labels
-                    .map((label) => label.textContent?.trim() ?? '')
-                    .filter(Boolean)
-                    .join(' ');
-            }),
-        );
-
-        const normalized = optionNames.map((name) =>
-            name.replace(/\s+/g, ' ').trim().toLowerCase(),
-        );
-
         if (
-            normalized.some((name) => !name) ||
+            normalized.some((optionName) => !optionName) ||
             new Set(normalized).size !== normalized.length
         ) {
-            delete group.locator;
-            console.warn(
-                `[POM] Radio group "${group.name}": ` +
-                'radio option names are empty or duplicated.',
-            );
+            reject('Radio option names are empty or duplicated.');
+            continue;
+        }
+
+        let optionError: string | undefined;
+
+        for (const optionName of optionNames) {
+            const option = locator.getByRole('radio', {
+                name: optionName,
+                exact: true,
+            });
+
+            const optionCount = await option.count();
+
+            if (optionCount !== 1) {
+                optionError =
+                    `Option "${optionName}" expected one exact ` +
+                    `Playwright match, found ${optionCount}.`;
+                break;
+            }
+        }
+
+        if (optionError) {
+            reject(optionError);
+            continue;
+        }
+
+        if (
+            await locator.count() !== 1 ||
+            await radios.count() !== radioCount
+        ) {
+            reject('Radio group changed during validation.');
             continue;
         }
 

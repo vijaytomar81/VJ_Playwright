@@ -3,6 +3,7 @@ import type {
     PageMetadata,
     StoredElement,
 } from '../models/generator.types';
+import { deriveRadioGroupNames } from '../core/radio-group-namer';
 
 export interface PageWriterOptions {
     runtimeImportPath?: string;
@@ -192,28 +193,6 @@ function collectAccessors(
     return result;
 }
 
-function toGroupAccessorName(value: string): string {
-    const words = value
-        .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-        .replace(/[^A-Za-z0-9]+/g, ' ')
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean);
-
-    if (!words.length) {
-        throw new Error('Radio group has no usable name.');
-    }
-
-    const pascal = words
-        .map((word) =>
-            word[0].toUpperCase() + word.slice(1),
-        )
-        .join('');
-
-    return pascal[0].toLowerCase() +
-        pascal.slice(1) +
-        'Group';
-}
 
 function collectGroupAccessors(
     metadata: PageMetadata,
@@ -226,32 +205,49 @@ function collectGroupAccessors(
     ]);
 
     const result: GroupAccessorDefinition[] = [];
+    const usedKeys = new Set<string>();
 
     for (const group of metadata.groups) {
         const candidate = group.locator?.primary;
 
         if (
             candidate?.strategy !== 'role' ||
+            !candidate.name ||
             (candidate.role !== 'group' &&
                 candidate.role !== 'radiogroup')
         ) {
             continue;
         }
 
-        const name = toGroupAccessorName(group.name);
+        const names = deriveRadioGroupNames(candidate.name);
+
+        if (!names) {
+            warnings.push(
+                `Radio group "${group.name}" has no usable semantic name.`,
+            );
+            continue;
+        }
+
+        const name = names.accessorName;
 
         if (
             !IDENTIFIER_PATTERN.test(name) ||
             usedNames.has(name)
         ) {
-            warnings.push(
+            throw new Error(
                 `Radio group "${group.name}" cannot use ` +
                 `accessor "${name}" because it is invalid or duplicated.`,
             );
-            continue;
+        }
+
+        if (usedKeys.has(group.key)) {
+            throw new Error(
+                `Duplicate radio group key "${group.key}".`,
+            );
         }
 
         usedNames.add(name);
+        usedKeys.add(group.key);
 
         result.push({
             name,
