@@ -1,6 +1,6 @@
-
 import type {
     ElementGroup,
+    GenerationScope,
     LocatorDefinition,
     PageScan,
     RepeatableGroup,
@@ -25,6 +25,7 @@ export interface DomScanOptions {
     pageName: string;
     url?: string;
     includeHidden?: boolean;
+    scope?: GenerationScope;
 }
 
 export interface DomScanResult {

@@ -16,6 +16,8 @@ export interface CliArguments {
     tabIndex?: number;
     urlContains?: string;
     titleContains?: string;
+    only?: string;
+    exclude?: string;
     dryRun: boolean;
     verbose: boolean;
 }
@@ -35,6 +37,8 @@ const VALUE_OPTIONS = new Set([
     '--tab',
     '--url-contains',
     '--title-contains',
+    '--only',
+    '--exclude',
 ]);
 
 const FLAG_OPTIONS = new Set([
@@ -174,6 +178,12 @@ export function parseCliArguments(
                 break;
             case '--title-contains':
                 parsed.titleContains = value;
+                break;
+            case '--only':
+                parsed.only = value;
+                break;
+            case '--exclude':
+                parsed.exclude = value;
                 break;
         }
     }

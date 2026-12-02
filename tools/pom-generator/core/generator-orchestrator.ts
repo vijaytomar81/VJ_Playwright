@@ -2,6 +2,7 @@ import { lstat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import type {
     ChangePlan,
+    GenerationScope,
     GeneratorMode,
     GeneratorOptions,
     GeneratorResult,
@@ -202,6 +203,30 @@ function effectiveMode(
 ): GeneratorMode {
     return options.dryRun ? 'dry-run' : options.mode;
 }
+function sameScope(
+    left?: GenerationScope,
+    right?: GenerationScope,
+): boolean {
+    return left?.only === right?.only &&
+        left?.exclude === right?.exclude;
+}
+function resolveScope(
+    requested: GenerationScope | undefined,
+    previous: PageMetadata | undefined,
+): GenerationScope | undefined {
+    if (!previous) return requested;
+    if (requested === undefined) return previous.scope;
+    if (!sameScope(requested, previous.scope)) {
+        throw new Error(
+            'UPDATE BLOCKED — generation scope differs from metadata.\n' +
+            `Stored scope: ${JSON.stringify(previous.scope ?? {})}\n` +
+            `Requested scope: ${JSON.stringify(requested)}\n` +
+            'Reuse the stored scope or CREATE a separate POM.\n' +
+            'No browser scan performed. No files modified.',
+        );
+    }
+    return previous.scope;
+}
 function assertMatchingPage(
     pageName: string,
     scan: PageScan,
@@ -318,8 +343,14 @@ export async function orchestrateGeneration(
         );
     }
     const previous = stored.metadata;
-    const scan = await dependencies.scan(options);
+    const scope = resolveScope(options.scope, previous);
+    const scan = await dependencies.scan({ ...options, scope });
     assertMatchingPage(options.pageName, scan, previous);
+    if (!sameScope(scan.scope, scope)) {
+        throw new Error(
+            'Generation blocked: scanner returned an unexpected scope.',
+        );
+    }
     const plan = await dependencies.plan(
         scan,
         previous,
@@ -331,6 +362,11 @@ export async function orchestrateGeneration(
         previous,
         plan,
     );
+    if (!sameScope(artifacts.metadata.scope, scope)) {
+        throw new Error(
+            'Generation blocked: metadata scope does not match scan scope.',
+        );
+    }
     warnings.push(...(artifacts.warnings ?? []));
     const files = buildWriteSet(
         artifacts,

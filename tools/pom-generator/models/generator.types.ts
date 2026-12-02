@@ -1,5 +1,14 @@
-
 export type GeneratorMode = 'create' | 'update' | 'dry-run';
+
+/**
+ * Optional DOM scope for POM generation.
+ * Supports intelligent keywords and explicit CSS selectors.
+ * Exclusion takes precedence over inclusion.
+ */
+export interface GenerationScope {
+    only?: string;
+    exclude?: string;
+}
 
 export type ElementKey = string;
 export type ActionKey = string;
@@ -124,6 +133,7 @@ export interface PageScan {
     pageName: string;
     url: string;
     scannedAt: string;
+    scope?: GenerationScope;
     elements: ScannedElement[];
     groups: ElementGroup[];
     repeatableGroups: RepeatableGroup[];
@@ -181,6 +191,7 @@ export type StoredAction =
 export interface PageMetadata {
     schemaVersion: 2;
     pageName: string;
+    scope?: GenerationScope;
     elements: StoredElement[];
     actions: StoredAction[];
     groups: ElementGroup[];
@@ -233,6 +244,7 @@ export interface GeneratorOptions {
     outputDirectory: string;
     cdpEndpoint: string;
     dryRun: boolean;
+    scope?: GenerationScope;
 }
 
 export interface GeneratorResult {

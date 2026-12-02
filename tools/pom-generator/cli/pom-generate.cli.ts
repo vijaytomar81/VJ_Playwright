@@ -58,8 +58,29 @@ Optional:
   --tab <index>           Zero-based Edge tab index
   --url-contains <text>   Select Edge tab by URL substring
   --title-contains <text> Select Edge tab by title substring
+  --only <scope>          Include only matching DOM sections
+  --exclude <scope>       Exclude matching DOM sections
   --verbose               Show detailed changes and DOM diagnostics
   --help, -h              Show help
+
+Scope matching:
+  - Scope keywords are case-insensitive.
+  - Keywords match container tags, IDs, classes and semantic roles.
+  - Controlled partial keyword matching is supported.
+  - Matching containers include all their descendants.
+  - Multiple keywords can be separated by commas.
+  - Explicit CSS selectors are supported for precise matching.
+  - EXCLUDE takes precedence over ONLY.
+  - Without either option, the default CREATE scope is the entire page.
+
+Scope examples:
+  --only "footer"
+  --only "header,footer"
+  --exclude "header,footer"
+  --exclude "cookie,chat"
+  --only "main" --exclude "cookie,chat"
+  --only "#vehicle-details"
+  --exclude ".chat-widget"
 
 Defaults:
   Output: ${DEFAULT_OUTPUT_DIRECTORY}
@@ -179,6 +200,12 @@ function buildOptions(
         tabIndex: parsed.tabIndex,
         urlContains: parsed.urlContains,
         titleContains: parsed.titleContains,
+        scope: parsed.only !== undefined || parsed.exclude !== undefined
+            ? {
+                ...(parsed.only !== undefined ? { only: parsed.only } : {}),
+                ...(parsed.exclude !== undefined ? { exclude: parsed.exclude } : {}),
+            }
+            : undefined,
     };
 }
 
@@ -191,6 +218,12 @@ export async function runCli(
         if (parsed.help) {
             console.log(HELP);
             return 0;
+        }
+
+        if (parsed.only !== undefined || parsed.exclude !== undefined) {
+            throw new Error(
+                'Scope filtering (--only / --exclude) is not yet implemented.',
+            );
         }
 
         const validated = validateArguments(parsed);

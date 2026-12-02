@@ -39,3 +39,13 @@ git rev-list --left-right --count evidence_factory_fix...origin/develop
 
 git status --short
 
+=====
+
+After merge pull from parent branch:
+
+git switch evidenceFactory_SchemaImprovement &&
+git fetch origin &&
+git merge origin/develop
+
+git push -u origin evidenceFactory_SchemaImprovement
+

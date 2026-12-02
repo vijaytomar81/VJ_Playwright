@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
 import type { Page } from '@playwright/test';
-import type { PageScan } from '../models/generator.types';
+import type { GenerationScope, PageScan } from '../models/generator.types';
 import type {
     DomScanDiagnostics,
 } from '../scanner/scan-diagnostics';
@@ -17,7 +17,7 @@ interface BrowserScanPayload {
 }
 
 interface BrowserScannerApi {
-    scan(pageName: string, url: string): BrowserScanPayload;
+    scan(pageName: string, url: string, scope?: GenerationScope): BrowserScanPayload;
 }
 
 export interface DomScanAdapterOptions {
@@ -320,7 +320,11 @@ export function createDomScanAdapter(
 
     let bundlePromise: Promise<string> | undefined;
 
-    return async (page: Page, pageName: string): Promise<PageScan> => {
+    return async (
+        page: Page,
+        pageName: string,
+        scope?: GenerationScope,
+    ): Promise<PageScan> => {
         bundlePromise ??= bundleScanner(entryFile);
 
         const script = await bundlePromise;
@@ -330,7 +334,7 @@ export function createDomScanAdapter(
         await page.addScriptTag({ content: script });
 
         const payload = await page.evaluate(
-            ({ globalName, requestedPageName }) => {
+            ({ globalName, requestedPageName, requestedScope }) => {
                 const registry = window as unknown as Record<
                     string,
                     BrowserScannerApi | undefined
@@ -348,6 +352,7 @@ export function createDomScanAdapter(
                     return api.scan(
                         requestedPageName,
                         window.location.href,
+                        requestedScope,
                     );
                 } catch (error) {
                     return {
@@ -360,6 +365,7 @@ export function createDomScanAdapter(
             {
                 globalName: GLOBAL_NAME,
                 requestedPageName: pageName,
+                requestedScope: scope,
             },
         );
 

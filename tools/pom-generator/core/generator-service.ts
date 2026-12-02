@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import type {
     ElementActionOperation,
     ChangePlan,
+    GenerationScope,
     GeneratorMode,
     GeneratorResult,
     PageMetadata,
@@ -39,6 +40,7 @@ export interface GeneratorServiceOptions extends OrchestratorOptions {
 export type BrowserScanAdapter = (
     page: Page,
     pageName: string,
+    scope?: GenerationScope,
 ) => Promise<PageScan>;
 export interface GeneratorServiceDependencies {
     scanBrowser: BrowserScanAdapter;
@@ -237,6 +239,7 @@ function buildMetadata(
     return {
         schemaVersion: 2,
         pageName: scan.pageName,
+        scope: rawScan.scope,
         elements,
         actions,
         groups: scan.groups,
@@ -345,7 +348,7 @@ export async function runGeneratorService(
 ): Promise<GeneratorResult> {
     let disconnect: (() => Promise<void>) | undefined;
     const adapters: GeneratorDependencies = {
-        async scan() {
+        async scan(scanOptions) {
             const session = await connectToEdge({
                 endpoint: options.cdpEndpoint,
                 tabIndex: options.tabIndex,
@@ -355,7 +358,7 @@ export async function runGeneratorService(
             disconnect = () => session.disconnect();
             const scan = await dependencies.scanBrowser(
                 session.page,
-                options.pageName,
+                scanOptions.pageName, scanOptions.scope,
             );
             if (scan.pageName !== options.pageName) {
                 throw new Error(
