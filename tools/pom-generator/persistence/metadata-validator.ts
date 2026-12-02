@@ -1,4 +1,3 @@
-
 export interface MetadataValidationResult {
     valid: boolean;
     errors: string[];
@@ -299,6 +298,20 @@ export function validateMetadata(
         errors.push('Metadata schemaVersion must be 2.');
     }
     required(value, 'pageName', 'metadata', errors);
+
+    if (value.scope !== undefined) {
+        if (!object(value.scope)) {
+            errors.push('metadata.scope must be an object.');
+        } else {
+            optional(value.scope, ['only', 'exclude'], 'metadata.scope', errors);
+            if (value.scope.only === undefined && value.scope.exclude === undefined) {
+                errors.push('metadata.scope requires only or exclude.');
+            }
+            if (Object.keys(value.scope).some(key => key !== 'only' && key !== 'exclude')) {
+                errors.push('metadata.scope contains unsupported properties.');
+            }
+        }
+    }
 
     const validators: Record<string, Check> = {
         elements: element,

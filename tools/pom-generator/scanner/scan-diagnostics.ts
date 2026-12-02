@@ -1,5 +1,5 @@
-
 import type {
+    GenerationScope,
     LocatorCandidate,
     ScannedElement,
 } from '../models/generator.types';
@@ -26,12 +26,31 @@ export interface ScanCandidateDiagnostic {
     reason?: string;
 }
 
+export interface ScopeMatchDiagnostic {
+    mode: 'only' | 'exclude';
+    expression: string;
+    matchedContainers: number;
+    containers: string[];
+}
+
+export interface ScopeDiagnostics {
+    requested: GenerationScope;
+    totalCandidates: number;
+    includedCandidates: number;
+    excludedCandidates: number;
+    onlyContainers: number;
+    excludedContainers: number;
+    matches: ScopeMatchDiagnostic[];
+    warnings: string[];
+}
+
 export interface DomScanDiagnostics {
     candidates: ScanCandidateDiagnostic[];
     total: number;
     accepted: number;
     hidden: number;
     rejected: number;
+    scope?: ScopeDiagnostics;
 }
 
 function clean(value: string | null | undefined): string {

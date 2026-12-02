@@ -1,9 +1,7 @@
 import type {
     ElementGroup,
     GenerationScope,
-    LocatorDefinition,
     PageScan,
-    RepeatableGroup,
     ScannedElement,
 } from '../models/generator.types';
 
@@ -15,11 +13,16 @@ import {
 } from './scan-diagnostics';
 import { detectGroups } from './group-detector';
 import { normalizeElement } from './element-normalizer';
+import { detectRepeatableGroups } from './repeatable-group-detector';
 import {
-    detectRepeatableGroups,
-    type DetectedRepeatableGroup,
-} from './repeatable-group-detector';
+    collectRepeatableGroups,
+    filterScopedRepeatables,
+    filterValidatedRepeatables,
+    findRepeatableMembership,
+    getActiveRepeatableGroups,
+} from './repeatable-group-processor';
 import { validateRadioGroups } from './radio-group-validator';
+import { resolveDomScope } from './dom-scope-resolver';
 
 export interface DomScanOptions {
     pageName: string;
@@ -32,12 +35,6 @@ export interface DomScanResult {
     scan: PageScan;
     warnings: string[];
     diagnostics: DomScanDiagnostics;
-}
-
-interface RepeatableMembership {
-    group: DetectedRepeatableGroup;
-    instance: number;
-    section: Element;
 }
 
 const INTERACTIVE_SELECTOR = [
@@ -63,90 +60,6 @@ function collectInteractiveElements(
     return Array.from(
         root.querySelectorAll(INTERACTIVE_SELECTOR),
     );
-}
-
-function findRepeatableMembership(
-    element: Element,
-    groups: readonly DetectedRepeatableGroup[],
-): RepeatableMembership | undefined {
-    for (const group of groups) {
-        for (const section of group.sections) {
-            if (section.element.contains(element)) {
-                return {
-                    group,
-                    instance: section.index,
-                    section: section.element,
-                };
-            }
-        }
-    }
-    return undefined;
-}
-
-function isStableAttribute(value: string): boolean {
-    return Boolean(value) &&
-        !/^(react-select-|css-|sc-|jsx-)/i.test(value);
-}
-
-function getSectionLocator(
-    group: DetectedRepeatableGroup,
-): LocatorDefinition | undefined {
-    if (!group.locator) return undefined;
-
-    return {
-        primary: group.locator,
-        fallbacks: [],
-    };
-}
-
-function toStoredRepeatableGroup(
-    group: DetectedRepeatableGroup,
-): RepeatableGroup | undefined {
-    const locator = getSectionLocator(group);
-    if (!locator) return undefined;
-
-    return {
-        key: group.key,
-        name: group.name,
-        ...(group.parentKey
-            ? { parentKey: group.parentKey }
-            : {}),
-        locator,
-        instanceCount: group.sections.length,
-        selection: group.selection,
-        publicIndexBase: 1,
-    };
-}
-
-function collectRepeatableGroups(
-    detected: readonly DetectedRepeatableGroup[],
-    warnings: string[],
-): RepeatableGroup[] {
-    const result: RepeatableGroup[] = [];
-
-    for (const group of detected) {
-        if (group.confidence < 0.9) {
-            warnings.push(
-                `Repeatable group "${group.name}" has low confidence ` +
-                `(${group.confidence.toFixed(2)}).`,
-            );
-            continue;
-        }
-
-        const stored = toStoredRepeatableGroup(group);
-
-        if (!stored) {
-            warnings.push(
-                `Repeatable group "${group.name}" has no validated ` +
-                'section locator and was not persisted.',
-            );
-            continue;
-        }
-
-        result.push(stored);
-    }
-
-    return result;
 }
 
 function collectElementWarnings(
@@ -187,72 +100,14 @@ function getPageUrl(
     return doc?.location?.href ?? '';
 }
 
-function getActiveRepeatableGroups(
-    detected: readonly DetectedRepeatableGroup[],
-    persisted: readonly RepeatableGroup[],
-): DetectedRepeatableGroup[] {
-    const keys = new Set(
-        persisted.map((group) => group.key),
-    );
+function describeScopeContainer(element: Element): string {
+    const tag = element.tagName.toLowerCase();
+    const id = element.id ? `#${element.id}` : '';
+    const classes = Array.from(element.classList)
+        .map((name) => `.${name}`)
+        .join('');
 
-    return detected.filter(
-        (group) => keys.has(group.key),
-    );
-}
-
-function validateRepeatableLocator(
-    group: DetectedRepeatableGroup,
-    root: ParentNode,
-): boolean {
-    const locator = group.locator;
-
-    if (!locator || locator.strategy !== 'css') {
-        return false;
-    }
-
-    const selector = locator.value;
-
-    if (
-        !selector.startsWith('.') ||
-        !isStableAttribute(selector.slice(1))
-    ) {
-        return false;
-    }
-
-    try {
-        const matches = Array.from(
-            root.querySelectorAll(selector),
-        );
-
-        if (matches.length !== group.sections.length) {
-            return false;
-        }
-
-        return group.sections.every(
-            (section, index) =>
-                matches[index] === section.element,
-        );
-    } catch {
-        return false;
-    }
-}
-
-function filterValidatedRepeatables(
-    groups: readonly DetectedRepeatableGroup[],
-    root: ParentNode,
-    warnings: string[],
-): DetectedRepeatableGroup[] {
-    return groups.filter((group) => {
-        if (!validateRepeatableLocator(group, root)) {
-            warnings.push(
-                `Repeatable group "${group.name}" does not have a ` +
-                'unique, ordered section selector.',
-            );
-            return false;
-        }
-
-        return true;
-    });
+    return `${tag}${id}${classes}`;
 }
 
 export function scanDom(
@@ -261,10 +116,20 @@ export function scanDom(
 ): DomScanResult {
     const warnings: string[] = [];
 
+    const generationScope = resolveDomScope(
+        root,
+        options.scope,
+    );
+
+    warnings.push(...generationScope.warnings);
+
     const groupResult = detectGroups(root);
     const repeatableResult = detectRepeatableGroups(root);
 
     warnings.push(...repeatableResult.warnings);
+
+
+    const controls = collectInteractiveElements(root);
 
     const validatedRepeatables = filterValidatedRepeatables(
         repeatableResult.groups,
@@ -272,21 +137,45 @@ export function scanDom(
         warnings,
     );
 
+    const scopedRepeatables =
+        generationScope.scope !== undefined
+            ? filterScopedRepeatables(
+                validatedRepeatables,
+                controls,
+                generationScope.includes,
+                warnings,
+            )
+            : validatedRepeatables;
+
     const repeatableGroups = collectRepeatableGroups(
-        validatedRepeatables,
+        scopedRepeatables,
         warnings,
     );
 
     const activeRepeatables = getActiveRepeatableGroups(
-        validatedRepeatables,
+        scopedRepeatables,
         repeatableGroups,
     );
 
-    const controls = collectInteractiveElements(root);
+    if (
+        generationScope.scope !== undefined &&
+        !controls.some((control) => generationScope.includes(control))
+    ) {
+        throw new Error(
+            'Generation scope (--only / --exclude) contains no ' +
+            'interactive candidates. Adjust or remove the scope filters.',
+        );
+    }
+
     const elements: ScannedElement[] = [];
     const candidates: ScanCandidateDiagnostic[] = [];
 
+
     for (const [index, control] of controls.entries()) {
+        if (!generationScope.includes(control)) {
+            continue;
+        }
+
         const membership = findRepeatableMembership(
             control,
             activeRepeatables,
@@ -314,14 +203,14 @@ export function scanDom(
             continue;
         }
 
-        const scope = membership
+        const locatorScope = membership
             ? membership.section
             : control.ownerDocument;
 
         const ranking = rankLocators(
             control,
             normalized,
-            { scope },
+            { scope: locatorScope },
         );
 
         warnings.push(...ranking.warnings);
@@ -358,9 +247,13 @@ export function scanDom(
 
     warnings.push(...collectElementWarnings(elements));
 
+
     const radioGroupValidation = validateRadioGroups(
         groupResult.detected,
         root,
+        generationScope.scope !== undefined
+            ? generationScope.includes
+            : undefined,
     );
 
     warnings.push(...radioGroupValidation.warnings);
@@ -371,6 +264,9 @@ export function scanDom(
         pageName: clean(options.pageName),
         url: getPageUrl(root, options.url),
         scannedAt: new Date().toISOString(),
+        ...(generationScope.scope !== undefined
+            ? { scope: generationScope.scope }
+            : {}),
         elements,
         groups,
         repeatableGroups,
@@ -386,6 +282,38 @@ export function scanDom(
         rejected: candidates.filter(
             (item) => item.status === 'rejected',
         ).length,
+        ...(generationScope.scope !== undefined
+            ? {
+                scope: {
+                    requested: generationScope.scope,
+                    totalCandidates: controls.length,
+                    includedCandidates: candidates.length,
+                    excludedCandidates:
+                        controls.length - candidates.length,
+                    onlyContainers:
+                        generationScope.onlyContainers.length,
+                    excludedContainers:
+                        generationScope.excludedContainers.length,
+                    matches: generationScope.matches.map(
+                        (match) => ({
+                            mode: match.mode,
+                            expression: match.expression.raw,
+                            matchedContainers: match.elements.length,
+                            containers: match.elements.map(
+                                describeScopeContainer,
+                            ),
+                        }),
+                    ),
+                    warnings: warnings.filter(
+                        (warning) =>
+                            warning.startsWith('Scope ') ||
+                            warning.includes(
+                                'outside the generation scope',
+                            ),
+                    ),
+                },
+            }
+            : {}),
     };
 
     return {

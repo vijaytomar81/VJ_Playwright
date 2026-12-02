@@ -12,6 +12,7 @@ import type {
 import type { ElementComparison } from './element-matcher';
 import { nameElements } from '../core/element-namer';
 import { planRadioGroupChanges } from '../core/radio-group-policy';
+import { planRepeatableGroupChanges } from '../core/repeatable-group-policy';
 export interface ChangePlannerOptions {
     mode: GeneratorMode;
     blockNewWhenUnresolved?: boolean;
@@ -270,6 +271,9 @@ export function planChanges(
     options: ChangePlannerOptions,
 ): ChangePlan {
     const changes: GeneratorChange[] = [];
+    changes.push(
+        ...planRepeatableGroupChanges(scan, metadata),
+    );
     const lookup = createLookup(scan, metadata);
     const blockNewWhenUnresolved =
         options.blockNewWhenUnresolved ?? true;

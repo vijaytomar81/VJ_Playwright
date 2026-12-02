@@ -5,6 +5,7 @@ import type { GeneratorServiceOptions } from '../core/generator-service';
 import { formatGeneratorResult } from '../reporting/change-reporter';
 import {
     formatScanDiagnostics,
+    formatScopeDiagnostics,
 } from '../reporting/scan-diagnostics-reporter';
 import type { GeneratorMode } from '../models/generator.types';
 import {
@@ -220,12 +221,6 @@ export async function runCli(
             return 0;
         }
 
-        if (parsed.only !== undefined || parsed.exclude !== undefined) {
-            throw new Error(
-                'Scope filtering (--only / --exclude) is not yet implemented.',
-            );
-        }
-
         const validated = validateArguments(parsed);
         const options = buildOptions(parsed, validated);
 
@@ -245,15 +240,22 @@ export async function runCli(
             options,
             {
                 scanBrowser: createDomScanAdapter({
-                    ...(parsed.verbose
-                        ? {
-                            onDiagnostics: (diagnostics) => {
-                                console.log(
-                                    formatScanDiagnostics(diagnostics),
-                                );
-                            },
+                    onDiagnostics: (diagnostics) => {
+                        const scopeReport = formatScopeDiagnostics(
+                            diagnostics,
+                            parsed.verbose,
+                        );
+
+                        if (scopeReport) {
+                            console.log(scopeReport);
                         }
-                        : {}),
+
+                        if (parsed.verbose) {
+                            console.log(
+                                formatScanDiagnostics(diagnostics),
+                            );
+                        }
+                    },
                 }),
             },
         );

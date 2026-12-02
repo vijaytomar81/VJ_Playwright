@@ -169,6 +169,7 @@ function getLogicalIdentity(
         normalized(fp.labels.direct),
         normalized(fp.labels.accessible),
         normalized(fp.inputType),
+        element.kind === 'radio' ? JSON.stringify(fp.value) : '',
         normalized(fp.id).replace(/\b\d+\b/g, '#'),
         normalized(fp.name).replace(/\b\d+\b/g, '#'),
     ].join('|');

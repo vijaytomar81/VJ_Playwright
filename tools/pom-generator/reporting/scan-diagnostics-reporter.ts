@@ -1,4 +1,3 @@
-
 import type {
     DomScanDiagnostics,
     ScanCandidateDiagnostic,
@@ -83,6 +82,57 @@ function formatCandidate(
     }
 
     return lines;
+}
+
+export function formatScopeDiagnostics(
+    diagnostics: DomScanDiagnostics,
+    verbose = false,
+): string {
+    const scope = diagnostics.scope;
+
+    if (!scope) {
+        return '';
+    }
+
+    const lines = [
+        '',
+        'GENERATION SCOPE',
+        '================',
+        `ONLY:    ${scope.requested.only ?? '(not specified)'}`,
+        `EXCLUDE: ${scope.requested.exclude ?? '(not specified)'}`,
+        '',
+        `Total page candidates: ${scope.totalCandidates}`,
+        `Included candidates:   ${scope.includedCandidates}`,
+        `Excluded candidates:   ${scope.excludedCandidates}`,
+        `ONLY containers:       ${scope.onlyContainers}`,
+        `EXCLUDE containers:    ${scope.excludedContainers}`,
+        '',
+        'Scope expression matches:',
+    ];
+
+    for (const match of scope.matches) {
+        lines.push(
+            `  ${match.mode.toUpperCase()} ` +
+            `${JSON.stringify(match.expression)}: ` +
+            `${match.matchedContainers} container(s)`,
+        );
+
+        if (verbose) {
+            for (const container of match.containers) {
+                lines.push(`    ${container}`);
+            }
+        }
+    }
+
+    if (scope.warnings.length) {
+        lines.push('', 'Scope warnings:');
+
+        for (const warning of scope.warnings) {
+            lines.push(`  - ${warning}`);
+        }
+    }
+
+    return lines.join('\n');
 }
 
 export function formatScanDiagnostics(

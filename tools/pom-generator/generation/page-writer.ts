@@ -180,6 +180,10 @@ function collectAccessors(
             continue;
         }
 
+        if (metadata.scope !== undefined && !accessor.indexed) {
+            delete accessor.groupKey;
+        }
+
         if (names.has(accessor.name)) {
             throw new Error(
                 `Duplicate accessor name "${accessor.name}".`,

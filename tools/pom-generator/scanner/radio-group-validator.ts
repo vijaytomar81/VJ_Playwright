@@ -169,6 +169,7 @@ function validateOptionNames(
 
 function validateOptions(
     element: Element,
+    includes?: (element: Element) => boolean,
 ): string | undefined {
     const radios = collectRadios(element);
 
@@ -195,12 +196,24 @@ function validateOptions(
         return selectionError;
     }
 
-    return validateOptionNames(nativeRadios);
+    const nameError = validateOptionNames(nativeRadios);
+
+    if (nameError) {
+        return nameError;
+    }
+
+    if (includes && radios.some((radio) => !includes(radio))) {
+        return 'Radio group contains options outside the generation scope.';
+    }
+
+    return undefined;
 }
+
 
 function validateGroup(
     group: DetectedGroup,
     root: ParentNode,
+    includes?: (element: Element) => boolean,
 ): { locator?: LocatorDefinition; reason?: string } {
     const element = group.element;
     const role = element.getAttribute('role');
@@ -232,7 +245,7 @@ function validateGroup(
         };
     }
 
-    const optionError = validateOptions(element);
+    const optionError = validateOptions(element, includes);
 
     if (optionError) {
         return { reason: optionError };
@@ -252,9 +265,11 @@ function validateGroup(
     };
 }
 
+
 export function validateRadioGroups(
     detected: readonly DetectedGroup[],
     root: ParentNode,
+    includes?: (element: Element) => boolean,
 ): RadioGroupValidationResult {
     const groups: ElementGroup[] = [];
     const warnings: string[] = [];
@@ -278,7 +293,7 @@ export function validateRadioGroups(
             continue;
         }
 
-        const result = validateGroup(group, root);
+        const result = validateGroup(group, root, includes);
 
         if (result.locator) {
             groups.push({

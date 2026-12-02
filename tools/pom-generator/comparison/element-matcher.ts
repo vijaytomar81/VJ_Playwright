@@ -65,6 +65,7 @@ function logicalFieldSignature(
         element.repeatableGroupKey ?? element.groupKey ?? '',
         semanticLabel(element),
         normalize(fingerprint.inputType),
+        element.kind === 'radio' ? JSON.stringify(fingerprint.value) : '',
         normalizedAttribute(fingerprint.id),
         normalizedAttribute(fingerprint.name),
     ].join('|');

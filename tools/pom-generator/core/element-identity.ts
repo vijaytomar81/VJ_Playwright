@@ -36,13 +36,8 @@ function normalize(value: string | undefined): string {
         .replace(/[^a-z0-9]+/g, ' ')
         .trim();
 }
-function same(
-    left: string | undefined,
-    right: string | undefined,
-): boolean {
-    return Boolean(
-        left && right && normalize(left) === normalize(right),
-    );
+function same(left: string | undefined, right: string | undefined): boolean {
+    return Boolean(left && right && normalize(left) === normalize(right));
 }
 function hasSameRadioOption(
     left: ElementFingerprint,
@@ -104,6 +99,7 @@ function fieldSignature(
         element.repeatableGroupKey ?? element.groupKey ?? '',
         semanticLabel(fingerprint),
         normalize(fingerprint.inputType),
+        element.kind === 'radio' ? JSON.stringify(fingerprint.value) : '',
         normalizedAttribute(fingerprint.id, repeatable),
         normalizedAttribute(fingerprint.name, repeatable),
     ].join('|');
@@ -232,6 +228,12 @@ function compareFingerprints(
     if (same(left.labels.accessible, right.labels.accessible)) {
         score += 15;
         reasons.push('Same accessible label.');
+    }
+    if ((scanned.kind === 'button' || scanned.kind === 'link') &&
+        !scannedRepeatable && normalize(left.text) &&
+        same(left.text, right.text) && left.id && left.id === right.id) {
+        score += 25;
+        reasons.push('Same control text and DOM ID.');
     }
     if (same(left.labels.parentGroup, right.labels.parentGroup)) {
         score += 10;
