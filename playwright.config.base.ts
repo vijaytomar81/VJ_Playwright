@@ -2,48 +2,26 @@ import { defineConfig, devices } from '@playwright/test';
 import { loadEnvironment } from './configLayer/execution/loadEnvironment';
 import { getProjectConfig } from './configLayer/execution/projectsRegistry';
 import { parseRetries, videoOption } from './configLayer/execution/playwrightArtifacts';
+import reportPaths from './configLayer/execution/reportPaths.json';
 import {
   ACTION_TIMEOUT,
   EXPECT_TIMEOUT,
   NAVIGATION_TIMEOUT,
 } from './configLayer/execution/timeouts';
 
-import { initializeEvidenceRun } from './configLayer/evidenceFactory/evidenceRunDirectory';
-import { getEvidenceReporterConfig } from './configLayer/evidenceFactory/reporterConfig';
+import { validateReportPaths } from './configLayer/execution/validateReportPaths.cjs';
 
 /**
  * @see https://playwright.dev/docs/test-configuration
  */
 export function createConfig(project: string | undefined) {
+  validateReportPaths();
+
   const { testDir } = getProjectConfig(project);
   loadEnvironment(project);
 
-  const env = process.env.ENV ?? 'dev';
   const authMode = process.env.AGENT_PORTAL_AUTH;
   const retries = parseRetries();
-
-  /*
-   * EvidenceFactory initializes the run for every invocation,
-   * including Common Job discovery.
-   *
-   * The runner supplies EVIDENCEFACTORY_RUN_ID so discovery
-   * and execution use the same run directory.
-   */
-  const paths = initializeEvidenceRun();
-
-  /*
-   * Discovery collects test inventory only.
-   * Execution uses the configured EvidenceFactory reporters.
-   */
-  const discoveryOnly =
-    process.env.EVIDENCEFACTORY_DISCOVERY_ONLY === 'true';
-
-  const reporter = discoveryOnly
-    ? [['list']]
-    : getEvidenceReporterConfig({
-      paths,
-      product: process.env.PRODUCT?.trim() || 'Not Known',
-    });
 
   return defineConfig({
     testDir,
@@ -55,13 +33,16 @@ export function createConfig(project: string | undefined) {
     retries,
     /* Opt out of parallel tests on CI. */
     workers: 3,
+    outputDir: reportPaths.testResults,
     /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-    reporter: reporter as ReturnType<typeof getEvidenceReporterConfig>,
-    /*
-     * Store Playwright test artifacts inside the current
-     * EvidenceFactory run directory.
-     */
-    outputDir: paths.artifactsDirectory,
+    reporter: [
+      ['list'],
+      ['html', { open: 'never', outputFolder: reportPaths.playwrightHtml }],
+      ['json', { outputFile: reportPaths.json }],
+      ['junit', { outputFile: reportPaths.junit }],
+      ['allure-playwright', { resultsDir: reportPaths.allureResults }],
+      ['./reportingLayer/reporters/evidenceReporter.ts'],
+    ],
     globalSetup: require.resolve('./global-setup.ts'),
     timeout: 300000, // 5 minutes for all tests
     expect: { timeout: EXPECT_TIMEOUT },
@@ -71,9 +52,9 @@ export function createConfig(project: string | undefined) {
       // baseURL: 'http://localhost:3000',
 
       trace: 'on-first-retry',
-      /* Capture a screenshot right after a test fails, saved under test-results/ */
-      // screenshot: 'only-on-failure',
-      /* VIDEO_MODE: off (default), on, retain-on-failure, on-first-retry. See docs/Reporting.md. */
+      /* Capture a screenshot right after a test fails, saved under test-results */
+      screenshot: { mode: 'only-on-failure', fullPage: true },
+      /* VIDEO_MODE: off (default), on, retain-on-failure or on-first-retry. See docs/Reporting.md. */
       video: videoOption(retries),
       /* Without these, a single stuck click/waitFor/goto waits out the whole 5-minute test
          timeout (e.g. when an environment shows an error page). Calls that pass their own

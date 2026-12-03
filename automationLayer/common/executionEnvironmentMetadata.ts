@@ -1,4 +1,4 @@
-import { test, type Page } from '@playwright/test';
+import { test, type Page, type TestInfo } from '@playwright/test';
 import { platform, release } from 'node:os';
 
 const NOT_KNOWN = '';
@@ -13,11 +13,45 @@ const NOT_KNOWN = '';
  * - Supports desktop and mobile-emulated contexts.
  * - Captures the Host OS and optional Remote Device information.
  * - Avoids duplicate metadata annotations.
+ * - Safely handles calls outside an active Playwright test.
  */
 export function captureExecutionEnvironmentMetadata(page: Page): void {
-    const testInfo = test.info();
+    let testInfo: TestInfo;
 
-    const browser = page.context().browser();
+    /*
+     * Page objects may be initialized outside an active
+     * Playwright test. Metadata collection must not prevent
+     * normal page object initialization.
+     */
+    try {
+        testInfo = test.info();
+    } catch {
+        return;
+    }
+
+    /*
+     * Framework unit tests may use mocked Page objects
+     * without browser metadata APIs.
+     */
+    if (!page || typeof page.context !== 'function' || typeof page.viewportSize !== 'function') {
+        return;
+    }
+
+    const context = page.context();
+
+    if (!context || typeof context.browser !== 'function') {
+        return;
+    }
+
+    const browser = context.browser();
+
+    if (
+        browser &&
+        (typeof browser.browserType !== 'function' || typeof browser.version !== 'function')
+    ) {
+        return;
+    }
+
     const viewport = page.viewportSize();
 
     /*
@@ -44,20 +78,18 @@ export function captureExecutionEnvironmentMetadata(page: Page): void {
      */
     const projectUse = testInfo.project.use as Record<string, unknown>;
 
-    const capabilities = projectUse.capabilities &&
-        typeof projectUse.capabilities === 'object'
-        ? projectUse.capabilities as Record<string, unknown>
-        : {};
+    const capabilities =
+        projectUse.capabilities && typeof projectUse.capabilities === 'object'
+            ? (projectUse.capabilities as Record<string, unknown>)
+            : {};
 
-    const browserStackOptions = capabilities['bstack:options'] &&
-        typeof capabilities['bstack:options'] === 'object'
-        ? capabilities['bstack:options'] as Record<string, unknown>
-        : {};
+    const browserStackOptions =
+        capabilities['bstack:options'] && typeof capabilities['bstack:options'] === 'object'
+            ? (capabilities['bstack:options'] as Record<string, unknown>)
+            : {};
 
     const getValue = (value: unknown): string =>
-        typeof value === 'string' || typeof value === 'number'
-            ? String(value).trim()
-            : NOT_KNOWN;
+        typeof value === 'string' || typeof value === 'number' ? String(value).trim() : NOT_KNOWN;
 
     const remoteDevice =
         getValue(browserStackOptions.deviceName) ||
@@ -83,31 +115,20 @@ export function captureExecutionEnvironmentMetadata(page: Page): void {
      * Host + Remote:
      * Windows (10.0.26200) - (iPhone 15 - iOS 17)
      */
-    const remoteDetails = [
-        remoteDevice,
-        [remoteOS, remoteOSVersion]
-            .filter(Boolean)
-            .join(' '),
-    ].filter(Boolean).join(' - ');
+    const remoteDetails = [remoteDevice, [remoteOS, remoteOSVersion].filter(Boolean).join(' ')]
+        .filter(Boolean)
+        .join(' - ');
 
-    const device = remoteDetails
-        ? `${hostDevice} - (${remoteDetails})`
-        : hostDevice;
+    const device = remoteDetails ? `${hostDevice} - (${remoteDetails})` : hostDevice;
 
     const metadata: Record<string, string> = {
-        browser:
-            browser?.browserType().name() ?? NOT_KNOWN,
+        browser: browser?.browserType().name() ?? NOT_KNOWN,
 
-        browserVersion:
-            browser?.version() ?? NOT_KNOWN,
+        browserVersion: browser?.version() ?? NOT_KNOWN,
 
-        browserChannel:
-            testInfo.project.use.channel ?? NOT_KNOWN,
+        browserChannel: testInfo.project.use.channel ?? NOT_KNOWN,
 
-        viewport:
-            viewport
-                ? `${viewport.width}x${viewport.height}`
-                : NOT_KNOWN,
+        viewport: viewport ? `${viewport.width}x${viewport.height}` : NOT_KNOWN,
 
         // platform:
         //     hostPlatform,
@@ -124,9 +145,7 @@ export function captureExecutionEnvironmentMetadata(page: Page): void {
     };
 
     for (const [type, description] of Object.entries(metadata)) {
-        const existing = testInfo.annotations.find(
-            annotation => annotation.type === type,
-        );
+        const existing = testInfo.annotations.find((annotation) => annotation.type === type);
 
         if (!existing) {
             testInfo.annotations.push({

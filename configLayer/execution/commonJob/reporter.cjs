@@ -1,13 +1,12 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const reportPaths = require('../reportPaths.json');
 
 class CommonJobReporter {
   onBegin(_config, suite) {
     this.suite = suite;
     this.errors = [];
-    this.directory = process.env.EVIDENCEFACTORY_COMMON_JOB_DIRECTORY;
-    if (!this.directory) throw new Error('EvidenceFactory Common Job directory is missing.');
-
+    fs.mkdirSync(reportPaths.commonJob, { recursive: true });
     const tests = suite.allTests().map((test) => ({
       id: test.id,
       project: test.parent.project()?.name || '',
@@ -18,13 +17,12 @@ class CommonJobReporter {
       line: test.location.line,
       setup: (test.parent.project()?.name || '').endsWith('-setup'),
     }));
-
-    const inventoryFile = path.join(this.directory, 'inventory.json');
     if (process.env.COMMON_JOB_PHASE === 'list') {
-      fs.writeFileSync(inventoryFile, JSON.stringify({ tests }, null, 2));
-    } else if (fs.existsSync(inventoryFile)) {
-      const planned = JSON.parse(fs.readFileSync(inventoryFile, 'utf8'))
-        .tests.map((test) => test.id).sort();
+      fs.writeFileSync(path.join(reportPaths.commonJob, 'inventory.json'), JSON.stringify({ tests }, null, 2));
+    } else if (fs.existsSync(path.join(reportPaths.commonJob, 'inventory.json'))) {
+      const planned = JSON.parse(fs.readFileSync(path.join(reportPaths.commonJob, 'inventory.json'), 'utf8'))
+        .tests.map((test) => test.id)
+        .sort();
       const actual = tests.map((test) => test.id).sort();
       if (JSON.stringify(planned) !== JSON.stringify(actual))
         this.errors.push('Selected test inventory changed between discovery and execution.');
@@ -78,10 +76,8 @@ class CommonJobReporter {
       else if (lastStatus === 'skipped' || lastStatus === 'not-run') summary.skipped++;
       else summary.passed++;
     }
-    fs.writeFileSync(
-      path.join(this.directory, 'results-summary.json'),
-      JSON.stringify(summary, null, 2),
-    );
+    fs.mkdirSync(reportPaths.commonJob, { recursive: true });
+    fs.writeFileSync(path.join(reportPaths.commonJob, 'results-summary.json'), JSON.stringify(summary, null, 2));
   }
 }
 

@@ -2,14 +2,13 @@ import { defineConfig, devices, Project } from '@playwright/test';
 import { brands, BrandName } from './automationLayer/insurance/allBrands';
 import { hasEnvironment } from './automationLayer/insurance/shared/brands/BrandConfig';
 import { parseRetries, videoOption } from './configLayer/execution/playwrightArtifacts';
+import reportPaths from './configLayer/execution/reportPaths.json';
 import {
   ACTION_TIMEOUT,
   EXPECT_TIMEOUT,
   NAVIGATION_TIMEOUT,
 } from './configLayer/execution/timeouts';
-
-import { initializeEvidenceRun } from './configLayer/evidenceFactory/evidenceRunDirectory';
-import { getEvidenceReporterConfig } from './configLayer/evidenceFactory/reporterConfig';
+import { validateReportPaths } from './configLayer/execution/validateReportPaths.cjs';
 
 /**
  * Brand-agnostic suite: the same specs under automationLayer/insurance run once per brand,
@@ -22,6 +21,8 @@ import { getEvidenceReporterConfig } from './configLayer/evidenceFactory/reporte
  *
  * The legacy per-brand configs (playwright.config.ts with PROJECT=...) are unaffected.
  */
+
+validateReportPaths();
 
 process.env.ENV ??= 'test';
 const env = process.env.ENV;
@@ -57,13 +58,13 @@ function brandProjects(name: BrandName): Project[] {
     definition.suite === 'ferry'
       ? ['ferry/automatedTests/**/*.spec.ts', 'ferry/automatedNavigation/**/*.spec.ts']
       : [
-        ...definition.products.flatMap((p) => [
-          `lv/automatedTests/${p}/**/*.spec.ts`,
-          `lv/automatedNavigation/customerPortal/${p}/**/*.spec.ts`,
-          `lv/automatedNavigation/agentPortal/${p}/**/*.spec.ts`,
-        ]),
-        'lv/automatedTests/agentPortal/**/*.spec.ts',
-      ];
+          ...definition.products.flatMap((p) => [
+            `lv/automatedTests/${p}/**/*.spec.ts`,
+            `lv/automatedNavigation/customerPortal/${p}/**/*.spec.ts`,
+            `lv/automatedNavigation/agentPortal/${p}/**/*.spec.ts`,
+          ]),
+          'lv/automatedTests/agentPortal/**/*.spec.ts',
+        ];
   const setupName = setupProjectName(name);
   // The brand project comes before its setup project: the VS Code extension enables only the
   // first project of a config by default. Setup still runs first, as a dependency.
@@ -110,27 +111,6 @@ function parseWorkers(value: string | undefined): number | string {
 
 const retries = parseRetries();
 
-/*
- * Initialize EvidenceFactory for every invocation, including
- * Common Job discovery. The runner supplies the existing run ID.
- */
-const paths = initializeEvidenceRun();
-
-/*
- * Discovery collects inventory only.
- * Execution enables the EvidenceFactory reporters.
- */
-const discoveryOnly =
-  process.env.EVIDENCEFACTORY_DISCOVERY_ONLY === 'true';
-
-const reporter = discoveryOnly
-  ? [['list']]
-  : getEvidenceReporterConfig({
-    paths,
-    product: 'Insurance',
-    useBrandAllureReporter: true,
-  });
-
 export default defineConfig({
   testDir: './automationLayer/insurance',
   testIgnore: isCI ? (includeNavigation ? [] : ['**/automatedNavigation/**']) : [],
@@ -141,15 +121,25 @@ export default defineConfig({
   // Parallel workers: WORKERS=4 or WORKERS=50% (of CPU cores); the --workers CLI flag overrides
   // it. Defaults to 1 because the test env is slow and every test pays with the same card.
   workers: parseWorkers(process.env.WORKERS),
-  reporter: reporter as ReturnType<typeof getEvidenceReporterConfig>,
-  outputDir: paths.artifactsDirectory,
+  outputDir: reportPaths.testResults,
+  reporter: [
+    ['list'],
+    ['html', { open: 'never', outputFolder: reportPaths.playwrightHtml }],
+    ['json', { outputFile: reportPaths.json }],
+    ['junit', { outputFile: reportPaths.junit }],
+    [
+      './reportingLayer/reporters/brand-allure-reporter.ts',
+      { resultsDir: reportPaths.allureResults },
+    ],
+    ['./reportingLayer/reporters/evidenceReporter.ts'],
+  ],
   // Per-test timeout comes from the shared fixtures (10 min, as in Selenium).
   expect: { timeout: EXPECT_TIMEOUT },
   use: {
     ignoreHTTPSErrors: env === 'localhost',
     trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
-    // VIDEO_MODE: off (default), on, retain-on-failure, on-first-retry. See docs/Reporting.md.
+    screenshot: { mode: 'only-on-failure', fullPage: true },
+    // VIDEO_MODE: off (default), on, retain-on-failure or on-first-retry. See docs/Reporting.md.
     video: videoOption(retries),
     actionTimeout: ACTION_TIMEOUT,
     navigationTimeout: NAVIGATION_TIMEOUT,

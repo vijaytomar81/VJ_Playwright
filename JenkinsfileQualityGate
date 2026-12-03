@@ -1,0 +1,64 @@
+pipeline {
+    agent any
+
+    tools {
+        nodejs 'NodeJS_22'
+    }
+
+    options {
+        buildDiscarder(logRotator(daysToKeepStr: '60', numToKeepStr: '20'))
+    }
+
+    stages {
+
+        stage('Install dependencies') {
+            steps {
+                sh 'npm ci'
+            }
+        }
+
+        stage('Typecheck') {
+            steps {
+                sh 'npm run typecheck'
+            }
+        }
+
+        // format:check remains excluded until the existing formatting backlog is cleared.
+        stage('Lint') {
+            steps {
+                sh 'npm run lint'
+            }
+        }
+
+        // Import rules ESLint cannot see: layers, relative paths, circular imports.
+        stage('Dependency rules') {
+            steps {
+                sh 'npm run deps:check'
+            }
+        }
+
+        stage('Framework typecheck') {
+            steps {
+                sh 'npm run typecheck:insurance'
+            }
+        }
+
+        // Browser-free: no Playwright browser installation or environment credentials needed.
+        stage('Framework unit tests') {
+            steps {
+                sh 'npm run test:unit'
+            }
+        }
+
+        // Validate Evidence and Summary schemas independently for duplicate field names and labels.
+        // Comparisons are case-insensitive and ignore surrounding whitespace.
+        // Duplicate order values and gaps are allowed.
+        // Fail the Quality Gate if duplicate field names or labels are detected.
+        stage('Evidence schema validation') {
+            steps {
+                sh 'npm run evidenceSchema:validate'
+            }
+        }
+
+    }
+}

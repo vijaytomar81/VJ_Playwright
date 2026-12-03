@@ -1,0 +1,23 @@
+git grep -l -E 'archiveArtifacts|publishHTML|Publishing JUnit|Archiving current run|Generating Allure report|EvidenceFactory directory'
+
+
+tp70707@AVD-HEX-73 MINGW64 ~/OneDrive - Allianz/My Documents/Automation/Athena_Automation/integration-tests (evidence_factory)
+$ git grep -l -E 'archiveArtifacts|publishHTML|Publishing JUnit|Archiving current run|Generating Allure report|EvidenceFactory directory'
+JenkinsfileCommonTests
+JenkinsfileTestsWithReport
+reportingLayer/evidenceFactory/README.md
+
+tp70707@AVD-HEX-73 MINGW64 ~/OneDrive - Allianz/My Documents/Automation/Athena_Automation/integration-tests (evidence_factory)
+
+
+
+Get-ChildItem -Path . -Force -Recurse -Filter ".evidencefactory-current-run.json"
+
+Test-Path -LiteralPath ".\.evidencefactory-current-run.json" -PathType Leaf
+
+npx playwright --version
+
+Select-String -Path ".\node_modules\playwright\lib\reporters\html.js" -Pattern "onEnd|onExit|_buildReport"
+
+Select-String -Path ".\node_modules\playwright\lib\reporters\multiplexer.js" -Pattern "onEnd|onExit|await"
+

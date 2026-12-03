@@ -1,3 +1,4 @@
+
 node_modules/
 # Excel temporary lock files.
 ~$*.xlsx
@@ -7,6 +8,7 @@ node_modules/
 /allure-report/
 /.allure-jre/
 /results.xml
+/results.json
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
@@ -29,3 +31,5 @@ automationLayer/athena/agentPortalAuth/
 .DS_Store
 /results/
 /archive/
+dist/
+.pom-generator-verification/

@@ -1,10 +1,60 @@
+(Get-Content tools/pom-generator/scripts/stop-edge-cdp.cjs).Count
+
+git pull --ff-only < /dev/null
+git status --short --branch
+
+Git Clone:
+
+git clone --config core.longpaths=true "https://github.com/vijaytomar81/VJ_Playwright.git" &&
+cd VJ_Playwright &&
+git status &&
+code .
+
+
+=====
+
+git fetch origin &&
+git switch pom-automation &&
+git pull --ff-only
+
+
 Windows
 =========
 
-$profile = Join-Path $env:TEMP ("edge-cdp-" + (Get-Date -Format "yyyyMMdd-HHmmss")); `
-Start-Process "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" "--remote-debugging-port=9222 --user-data-dir=$profile"; `
-Start-Sleep -Seconds 2; `
-$CDP = (Invoke-RestMethod http://localhost:9222/json/version).webSocketDebuggerUrl;
+
+# Find Microsoft Edge
+$edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+
+if (-not (Test-Path $edge)) {
+    $edge = "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe"
+}
+
+# Create a dedicated CDP browser profile
+$profile = Join-Path $env:TEMP (
+    "edge-cdp-" + (Get-Date -Format "yyyyMMdd-HHmmss")
+)
+
+# Launch Edge
+$edgeProcess = Start-Process `
+    -FilePath $edge `
+    -ArgumentList @(
+        "--remote-debugging-port=9222"
+        "--user-data-dir=`"$profile`""
+        "--no-first-run"
+        "--no-default-browser-check"
+    ) `
+    -PassThru
+
+# Wait for the CDP endpoint
+Start-Sleep -Seconds 2
+
+# Retrieve WebSocket URL
+$CDP = (
+    Invoke-RestMethod "http://localhost:9222/json/version"
+).webSocketDebuggerUrl
+
+Write-Host "CDP URL: $CDP"
+Write-Host "Edge PID: $($edgeProcess.Id)"
 
 
 =======
@@ -24,27 +74,46 @@ CDP=$(curl -s http://localhost:9222/json/version | \
 
 echo "$CDP"
 
+kill browser:
+
+pkill -f "Microsoft Edge.*remote-debugging-port=9222"
+
 =============
 
-npm install exceljs
+Close the CDP browser
+---------------------
 
-npm install --save-dev typescript @types/node @playwright/test tsx
+Stop-Process -Id $edgeProcess.Id
 
-npm install archiver
-npm install --save-dev @types/archiver
+try {
+    Invoke-RestMethod "http://localhost:9222/json/version" `
+        -TimeoutSec 2 | Out-Null
+
+    Write-Host "CDP still running"
+}
+catch {
+    Write-Host "CDP stopped"
+}
+
+
+=============
 
 npx tsc --noEmit
+npx tsc -p tools/pom-generator/tsconfig.build.json
 
-npx tsx tests/framework/evidence-factory/initialize-run.ts
+Scan Page:
 
-npx playwright test tests/framework/evidence-factory/evidence-factory-excel.spec.ts --project=framework --workers=4
 
-npx playwright test tests/framework/evidence-factory/evidence-report.spec.ts --project=framework --workers=1
+npm run pom-generate -- `
+  --brand AZO `
+  --channel DJ `
+  --product Motor `
+  --page login-options `
+  --mode create `
+  --dry-run `
+  --verbose
 
-=============
+npm run pom:create -- --connectCdp="http://localhost:9222" --brand="AZO" --channel="DJ" --product="Motor" --page-name="Car-Details"
+npm run pom:update -- --connectCdp="http://localhost:9222" --brand="AZO" --channel="DJ" --product="Motor" --page-name="Car-Details"
 
-EVIDENCE_RUN_ID="RUN-$(date +%Y%m%d-%H%M%S)" \
-npx playwright test automationLayer/tests/evidence-e2e.spec.ts \
-  --project=edge
 
-=============
