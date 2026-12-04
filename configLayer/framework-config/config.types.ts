@@ -1,14 +1,15 @@
 import type { Brand } from './brand.config';
-import type { Channel } from './channel.config';
 import type { Product } from './product.config';
+import type { Channel } from './channel.config';
 
 /**
- * Represents one complete and valid business configuration.
+ * Represents one complete business configuration.
+ * Validity is determined by the framework configuration.
  */
 export interface BusinessConfiguration {
     brand: Brand;
-    channel: Channel;
     product: Product;
+    channel: Channel;
 }
 
 /**
@@ -16,13 +17,13 @@ export interface BusinessConfiguration {
  *
  * Example:
  * Brand selected first,
- * then Channel,
- * then Product.
+ * then Product,
+ * then Channel.
  */
 export interface ConfigurationSelection {
     brand: Brand;
-    channel?: Channel;
     product?: Product;
+    channel?: Channel;
 }
 
 /**

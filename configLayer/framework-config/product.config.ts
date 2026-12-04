@@ -2,7 +2,7 @@
  * Products supported by the automation framework.
  *
  * This file defines products only.
- * Brand → Channel → Product relationships are defined
+ * Brand → Product → Channel relationships are defined
  * in brand.config.ts.
  */
 export const Products = {

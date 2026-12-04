@@ -4,13 +4,8 @@ import {
     type Brand,
 } from './brand.config';
 
-import type {
-    Channel,
-} from './channel.config';
-
-import type {
-    Product,
-} from './product.config';
+import type { Channel } from './channel.config';
+import type { Product } from './product.config';
 
 import type {
     BusinessConfiguration,
@@ -25,27 +20,10 @@ export function getBrands(): readonly Brand[] {
 }
 
 /**
- * Returns the channels configured for a brand.
- */
-export function getChannels(
-    brand: Brand,
-): readonly Channel[] {
-    const brandConfig = BrandHierarchy[brand];
-
-    if (!brandConfig) {
-        return [];
-    }
-
-    return Object.keys(brandConfig) as Channel[];
-}
-
-/**
- * Returns the products configured for
- * a Brand + Channel combination.
+ * Returns the products configured for a brand.
  */
 export function getProducts(
     brand: Brand,
-    channel: Channel,
 ): readonly Product[] {
     const brandConfig = BrandHierarchy[brand];
 
@@ -53,14 +31,22 @@ export function getProducts(
         return [];
     }
 
-    const products =
-        brandConfig[channel as keyof typeof brandConfig];
+    return Object.keys(brandConfig) as Product[];
+}
 
-    if (!products) {
-        return [];
-    }
+/**
+ * Returns the channels configured for
+ * a Brand + Product combination.
+ */
+export function getChannels(
+    brand: Brand,
+    product: Product,
+): readonly Channel[] {
+    const brandConfig: Partial<
+        Record<Product, readonly Channel[]>
+    > | undefined = BrandHierarchy[brand];
 
-    return products as readonly Product[];
+    return brandConfig?.[product] ?? [];
 }
 
 /**
@@ -75,47 +61,46 @@ export function isValidBrand(
 }
 
 /**
- * Checks whether the channel belongs
- * to the supplied brand.
- */
-export function isValidChannel(
-    brand: Brand,
-    channel: string,
-): channel is Channel {
-    return getChannels(brand).includes(
-        channel as Channel,
-    );
-}
-
-/**
  * Checks whether the product belongs
- * to the supplied Brand + Channel.
+ * to the supplied brand.
  */
 export function isValidProduct(
     brand: Brand,
-    channel: Channel,
     product: string,
 ): product is Product {
-    return getProducts(
-        brand,
-        channel,
-    ).includes(
+    return getProducts(brand).includes(
         product as Product,
     );
 }
 
 /**
- * Checks a complete Brand → Channel → Product combination.
+ * Checks whether the channel belongs
+ * to the supplied Brand + Product.
+ */
+export function isValidChannel(
+    brand: Brand,
+    product: Product,
+    channel: string,
+): channel is Channel {
+    return getChannels(
+        brand,
+        product,
+    ).includes(
+        channel as Channel,
+    );
+}
+
+/**
+ * Checks a complete Brand → Product → Channel combination.
  */
 export function isValidCombination(
     brand: Brand,
-    channel: Channel,
     product: Product,
+    channel: Channel,
 ): boolean {
-    return getProducts(
-        brand,
-        channel,
-    ).includes(product);
+    return isValidBrand(brand) &&
+        isValidProduct(brand, product) &&
+        isValidChannel(brand, product, channel);
 }
 
 /**
@@ -132,28 +117,28 @@ export function validateConfiguration(
         };
     }
 
-    if (!isValidChannel(
-        config.brand,
-        config.channel,
-    )) {
-        return {
-            valid: false,
-            message:
-                `Channel '${config.channel}' is not configured ` +
-                `for brand '${config.brand}'.`,
-        };
-    }
-
     if (!isValidProduct(
         config.brand,
-        config.channel,
         config.product,
     )) {
         return {
             valid: false,
             message:
                 `Product '${config.product}' is not configured ` +
-                `for ${config.brand}/${config.channel}.`,
+                `for brand '${config.brand}'.`,
+        };
+    }
+
+    if (!isValidChannel(
+        config.brand,
+        config.product,
+        config.channel,
+    )) {
+        return {
+            valid: false,
+            message:
+                `Channel '${config.channel}' is not configured ` +
+                `for ${config.brand}/${config.product}.`,
         };
     }
 
@@ -164,7 +149,7 @@ export function validateConfiguration(
 
 /**
  * Throws an error when the supplied configuration
- * is not a valid Brand → Channel → Product combination.
+ * is not a valid Brand → Product → Channel combination.
  */
 export function assertValidConfiguration(
     config: BusinessConfiguration,
@@ -175,7 +160,7 @@ export function assertValidConfiguration(
     if (!result.valid) {
         throw new Error(
             result.message ??
-            'Invalid Brand/Channel/Product configuration.',
+            'Invalid Brand/Product/Channel configuration.',
         );
     }
 }

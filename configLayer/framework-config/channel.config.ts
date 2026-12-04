@@ -2,7 +2,7 @@
  * Channels supported by the automation framework.
  *
  * This file defines channels only.
- * Brand → Channel relationships are defined
+ * Brand → Product → Channel relationships are defined
  * in brand.config.ts.
  */
 export const Channels = {
@@ -11,6 +11,11 @@ export const Channels = {
     MSM: 'MSM',
     GOCO: 'GoCo',
     DJ: 'DJ',
+    VW: 'VW',
+    AUDI: 'AUDI',
+    SKODA: 'SKODA',
+    SEAT: 'SEAT',
+    CUPRA: 'CUPRA',
 } as const;
 
 export type Channel =

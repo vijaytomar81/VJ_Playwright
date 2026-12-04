@@ -1,0 +1,490 @@
+{
+    "MOT001": {
+        "meta": {
+            "testCaseId": "MOT001",
+            "description": "Motor comprehensive quote with claims, convictions and two additional drivers",
+            "testCaseType": "Positive",
+            "expectedOutcome": "Quote",
+            "expectedMessage": ""
+        },
+        "accountInformation": {
+            "accountEmail": "motor001@example.com",
+            "accountId": "ACC001",
+            "password": "",
+            "gmailPassword": "",
+            "todaysDate": "",
+            "formattedDate": "",
+            "formattedAccountId": ""
+        },
+        "carDetails": {
+            "vehicle": {
+                "registrationKnown": "Yes",
+                "registrationNumber": "AB12CDE",
+                "make": "Volkswagen",
+                "model": "Golf",
+                "fuelType": "Petrol",
+                "yearOfManufacture": 2022,
+                "doors": 5,
+                "transmission": "Automatic",
+                "engineSize": 1498,
+                "trim": "Life",
+                "bodyType": "Hatchback",
+                "service": "",
+                "vehicleType": "Car",
+                "selectedCar": "Volkswagen Golf 1.5 TSI Life",
+                "registerNumber": "",
+                "marketValue": 18500,
+                "imported": "No",
+                "driveSide": "Right",
+                "seatCount": 5,
+                "alarmOrImmobiliser": "Yes",
+                "tracker": "No",
+                "dashcamFitted": "Yes",
+                "hasModifications": "No",
+                "modificationFlag": "No"
+            },
+            "ownership": {
+                "purchaseDate": "15/06/2024",
+                "hasBoughtCar": "Yes",
+                "legalOwner": "Policyholder",
+                "registeredKeeper": "Policyholder",
+                "policyHolderIsLegalOwner": "Yes",
+                "policyHolderIsRegisteredKeeper": "Yes",
+                "policyHolderIsOwnerAndRegisteredKeeper": "Yes"
+            },
+            "usage": {
+                "mainDriver": "Policyholder",
+                "usageType": "Social Domestic Pleasure and Commuting",
+                "usageReason": "",
+                "businessUser": "",
+                "annualMileage": 10000,
+                "annualBusinessMileage": 0,
+                "peakTimeDriving": "Yes",
+                "peakTimeDrivingFrequency": "Daily",
+                "storedAtHomeAddress": "Yes",
+                "storedAtSameLocation": "Yes",
+                "daytimeParkingLocation": "Car Park",
+                "overnightParkingLocation": "Driveway",
+                "parkingPlace": "Driveway",
+                "overnightAddressDoorNo": "",
+                "overnightAddressPostcode": "",
+                "carsAtHome": 2,
+                "driveOtherCars": "No",
+                "otherCarsDriven": ""
+            }
+        },
+        "policyHolder": {
+            "identity": {
+                "title": "Mr",
+                "firstName": "James",
+                "lastName": "Taylor",
+                "fullName": "James Taylor",
+                "dateOfBirth": "15/05/1985",
+                "dateOfBirthDerivation": "",
+                "gender": "Male",
+                "relationshipStatus": "Married"
+            },
+            "address": {
+                "houseNumber": "25",
+                "postcode": "SW1A 1AA",
+                "addressLine": "25 Example Street",
+                "livesInUKYears": 41,
+                "ukResidentSince": "1985",
+                "ukResidentForMoreThan3Years": "Yes"
+            },
+            "personalDetails": {
+                "maritalStatus": "Married",
+                "homeOwnership": "Homeowner",
+                "childrenUnder16": 2,
+                "employmentStatus": "Employed",
+                "occupation": "T001",
+                "industry": "Education",
+                "hasSecondaryOccupation": "No",
+                "otherJob": "",
+                "otherJobIndustry": "",
+                "studentType": "",
+                "bestDescription": "",
+                "phone": "07700900001",
+                "lvMemberAnswer": "No"
+            },
+            "licenceDetails": {
+                "enterDriverDetailsManually": "Yes",
+                "haveDrivingLicenceHandy": "Yes",
+                "licenceNumber": "TEST-LICENCE-PH",
+                "licencePart1": "",
+                "licencePart2": "",
+                "licencePart3": "",
+                "licencePart4": "",
+                "licenceType": "Full UK",
+                "licenceIssuedLocation": "United Kingdom",
+                "licenceManualOrAutomatic": "Manual",
+                "licenceHeldYears": 20,
+                "yearsSinceTestPassed": 20,
+                "licenceRestrictionDuration": "",
+                "licenceDate": "15/06/2006"
+            },
+            "drivingHistory": {
+                "additionalDrivingQualifications": "No",
+                "qualificationType": "",
+                "qualificationDate": "",
+                "iamCertificate": "No",
+                "passPlusCertificate": "No",
+                "medicalConditionFlag": "No",
+                "medicalConditionDetails": "",
+                "dvlaAwareOfMedicalCondition": "",
+                "heldCarInsuranceInLast2Years": "Yes",
+                "drivenCarNotInsured": "No",
+                "insuranceDeclinedCancelled": "No",
+                "unspentNonDrivingConvictions": "No",
+                "useAnotherVehicle": "No",
+                "otherVehicleUsage": "",
+                "namedDriverExperience": "No",
+                "namedDriverExperienceYears": ""
+            },
+            "ncdDetails": {
+                "ncdYears": 5,
+                "howWasNCDEarned": "Own Policy",
+                "protectNCD": "Yes",
+                "ncdProtected": "Yes"
+            },
+            "claimsControl": {
+                "enabled": "Yes",
+                "count": 2
+            },
+            "convictionsControl": {
+                "enabled": "Yes",
+                "count": 2,
+                "nonMotoringFlag": "No"
+            }
+        },
+        "policyHolderClaims": [
+            {
+                "type": "Accident",
+                "reason": "Collision",
+                "description": "Minor rear-end collision",
+                "date": "15/03/2024",
+                "atFault": "Yes",
+                "driver": "Policyholder",
+                "injuries": "No",
+                "theftType": "",
+                "claimMadeFor": "Vehicle Damage",
+                "damageType": "Accidental Damage",
+                "cost": 1500,
+                "againstOwnPolicy": "Yes",
+                "affectedNCD": "Yes"
+            },
+            {
+                "type": "Windscreen",
+                "reason": "Windscreen Damage",
+                "description": "Cracked windscreen",
+                "date": "20/07/2025",
+                "atFault": "No",
+                "driver": "Policyholder",
+                "injuries": "No",
+                "theftType": "",
+                "claimMadeFor": "Windscreen",
+                "damageType": "Glass Damage",
+                "cost": 350,
+                "againstOwnPolicy": "Yes",
+                "affectedNCD": "No"
+            }
+        ],
+        "policyHolderConvictions": [
+            {
+                "type": "Speeding",
+                "code": "SP30",
+                "codeOtherOption": "",
+                "location": "United Kingdom",
+                "date": "12/04/2024",
+                "points": 3,
+                "fineAmount": 100,
+                "banLengthMonths": 0,
+                "accidentRelated": "No",
+                "breathalysed": "",
+                "breathalyserReading": "",
+                "resultedInDisqualification": "No"
+            },
+            {
+                "type": "Speeding",
+                "code": "SP50",
+                "codeOtherOption": "",
+                "location": "United Kingdom",
+                "date": "10/08/2025",
+                "points": 3,
+                "fineAmount": 100,
+                "banLengthMonths": 0,
+                "accidentRelated": "No",
+                "breathalysed": "",
+                "breathalyserReading": "",
+                "resultedInDisqualification": "No"
+            }
+        ],
+        "additionalDriversCount": 2,
+        "additionalDrivers": [
+            {
+                "identity": {
+                    "title": "Mrs",
+                    "firstName": "Emma",
+                    "lastName": "Taylor",
+                    "fullName": "Emma Taylor",
+                    "gender": "Female",
+                    "dateOfBirth": "20/07/1987",
+                    "dateOfBirthDerivation": "",
+                    "relationToPolicyHolder": "Spouse",
+                    "relationToPolicyHolderOther": ""
+                },
+                "address": {
+                    "houseNumber": "25",
+                    "postcode": "SW1A 1AA",
+                    "addressLine": "25 Example Street",
+                    "livesInUKYears": 39,
+                    "ukResidentSince": "1987",
+                    "isUKResident": "Yes"
+                },
+                "personalDetails": {
+                    "maritalStatus": "Married",
+                    "homeOwnership": "Homeowner",
+                    "childrenUnder16": 2,
+                    "employmentStatus": "Employed",
+                    "occupation": "A001",
+                    "industry": "Finance",
+                    "hasSecondaryOccupation": "No",
+                    "otherJob": "",
+                    "otherJobIndustry": "",
+                    "studentType": "",
+                    "bestDescription": "",
+                    "phone": "07700900002",
+                    "lvMemberAnswer": "No"
+                },
+                "licenceDetails": {
+                    "enterDriverDetailsManually": "Yes",
+                    "haveDrivingLicenceHandy": "Yes",
+                    "licenceNumber": "TEST-LICENCE-AD1",
+                    "licencePart1": "",
+                    "licencePart2": "",
+                    "licencePart3": "",
+                    "licencePart4": "",
+                    "licenceType": "Full UK",
+                    "licenceIssuedLocation": "United Kingdom",
+                    "licenceManualOrAutomatic": "Manual",
+                    "licenceHeldYears": 12,
+                    "licenceExperience": 12,
+                    "yearsSinceTestPassed": 12,
+                    "licenceRestrictionDuration": "",
+                    "licenceDate": "20/07/2014"
+                },
+                "drivingHistory": {
+                    "additionalDrivingQualifications": "No",
+                    "qualificationType": "",
+                    "qualificationDate": "",
+                    "iamCertificate": "No",
+                    "passPlusCertificate": "No",
+                    "medicalConditionFlag": "No",
+                    "medicalConditionDetails": "",
+                    "dvlaAwareOfMedicalCondition": "",
+                    "heldCarInsuranceInLast2Years": "Yes",
+                    "drivenCarNotInsured": "No",
+                    "insuranceDeclinedCancelled": "No",
+                    "unspentNonDrivingConvictions": "No",
+                    "useAnotherVehicle": "Yes",
+                    "otherVehicleUsage": "Social Domestic and Pleasure",
+                    "namedDriverExperience": "Yes",
+                    "namedDriverExperienceYears": 5,
+                    "ownsAnotherVehicle": "Yes"
+                },
+                "ncdDetails": {
+                    "ncdYears": 4,
+                    "howWasNCDEarned": "Own Policy",
+                    "protectNCD": "No",
+                    "ncdProtected": "No"
+                },
+                "claimsControl": {
+                    "enabled": "Yes",
+                    "count": 2
+                },
+                "convictionsControl": {
+                    "enabled": "No",
+                    "count": 0,
+                    "nonMotoringFlag": "No"
+                },
+                "claims": [
+                    {
+                        "type": "Accident",
+                        "reason": "Collision",
+                        "description": "Minor parking accident",
+                        "date": "10/02/2024",
+                        "atFault": "Yes",
+                        "driver": "Additional Driver 1",
+                        "injuries": "No",
+                        "theftType": "",
+                        "claimMadeFor": "Vehicle Damage",
+                        "damageType": "Accidental Damage",
+                        "cost": 850,
+                        "againstOwnPolicy": "Yes",
+                        "affectedNCD": "Yes"
+                    },
+                    {
+                        "type": "Theft",
+                        "reason": "Theft from vehicle",
+                        "description": "Personal belongings stolen from vehicle",
+                        "date": "25/09/2024",
+                        "atFault": "No",
+                        "driver": "Additional Driver 1",
+                        "injuries": "No",
+                        "theftType": "Theft from vehicle",
+                        "claimMadeFor": "Theft",
+                        "damageType": "",
+                        "cost": 450,
+                        "againstOwnPolicy": "Yes",
+                        "affectedNCD": "No"
+                    }
+                ],
+                "convictions": []
+            },
+            {
+                "identity": {
+                    "title": "Mr",
+                    "firstName": "Oliver",
+                    "lastName": "Taylor",
+                    "fullName": "Oliver Taylor",
+                    "gender": "Male",
+                    "dateOfBirth": "10/02/2005",
+                    "dateOfBirthDerivation": "",
+                    "relationToPolicyHolder": "Son",
+                    "relationToPolicyHolderOther": ""
+                },
+                "address": {
+                    "houseNumber": "25",
+                    "postcode": "SW1A 1AA",
+                    "addressLine": "25 Example Street",
+                    "livesInUKYears": 21,
+                    "ukResidentSince": "2005",
+                    "isUKResident": "Yes"
+                },
+                "personalDetails": {
+                    "maritalStatus": "Single",
+                    "homeOwnership": "Lives with Parents",
+                    "childrenUnder16": 0,
+                    "employmentStatus": "Student",
+                    "occupation": "S002",
+                    "industry": "Education",
+                    "hasSecondaryOccupation": "No",
+                    "otherJob": "",
+                    "otherJobIndustry": "",
+                    "studentType": "Full Time",
+                    "bestDescription": "University Student",
+                    "phone": "07700900003",
+                    "lvMemberAnswer": "No"
+                },
+                "licenceDetails": {
+                    "enterDriverDetailsManually": "Yes",
+                    "haveDrivingLicenceHandy": "Yes",
+                    "licenceNumber": "TEST-LICENCE-AD2",
+                    "licencePart1": "",
+                    "licencePart2": "",
+                    "licencePart3": "",
+                    "licencePart4": "",
+                    "licenceType": "Full UK",
+                    "licenceIssuedLocation": "United Kingdom",
+                    "licenceManualOrAutomatic": "Manual",
+                    "licenceHeldYears": 2,
+                    "licenceExperience": 2,
+                    "yearsSinceTestPassed": 2,
+                    "licenceRestrictionDuration": "",
+                    "licenceDate": "15/06/2024"
+                },
+                "drivingHistory": {
+                    "additionalDrivingQualifications": "Yes",
+                    "qualificationType": "Pass Plus",
+                    "qualificationDate": "15/08/2024",
+                    "iamCertificate": "No",
+                    "passPlusCertificate": "Yes",
+                    "medicalConditionFlag": "No",
+                    "medicalConditionDetails": "",
+                    "dvlaAwareOfMedicalCondition": "",
+                    "heldCarInsuranceInLast2Years": "No",
+                    "drivenCarNotInsured": "No",
+                    "insuranceDeclinedCancelled": "No",
+                    "unspentNonDrivingConvictions": "No",
+                    "useAnotherVehicle": "No",
+                    "otherVehicleUsage": "",
+                    "namedDriverExperience": "Yes",
+                    "namedDriverExperienceYears": 2,
+                    "ownsAnotherVehicle": "No"
+                },
+                "ncdDetails": {
+                    "ncdYears": 0,
+                    "howWasNCDEarned": "",
+                    "protectNCD": "No",
+                    "ncdProtected": "No"
+                },
+                "claimsControl": {
+                    "enabled": "No",
+                    "count": 0
+                },
+                "convictionsControl": {
+                    "enabled": "Yes",
+                    "count": 1,
+                    "nonMotoringFlag": "No"
+                },
+                "claims": [],
+                "convictions": [
+                    {
+                        "type": "Speeding",
+                        "code": "SP30",
+                        "codeOtherOption": "",
+                        "location": "United Kingdom",
+                        "date": "10/06/2025",
+                        "points": 3,
+                        "fineAmount": 100,
+                        "banLengthMonths": 0,
+                        "accidentRelated": "No",
+                        "breathalysed": "",
+                        "breathalyserReading": "",
+                        "resultedInDisqualification": "No"
+                    }
+                ]
+            }
+        ],
+        "coverDetails": {
+            "coverStartDay": "Future Date",
+            "coverStartFullDate": "",
+            "iqlDate": 15,
+            "coverType": "Comprehensive",
+            "voluntaryExcess": 250,
+            "breakdownOption": "Roadside Assistance",
+            "renewalReminder": "Yes",
+            "protectedNoClaimsDiscount": "Yes",
+            "guaranteedHireCar": "Yes",
+            "motorLegalExpenses": "Yes",
+            "personalInjuryCover": "No",
+            "courtesyCarCover": "Yes",
+            "product": "Allianz Motor",
+            "declineMessage": "",
+            "athenaUWRuleId": "",
+            "athenaUWMessage": "",
+            "proceedToBuy": "Yes"
+        },
+        "directDebitDetails": {
+            "bankCheckService": "",
+            "accountHolderName": "James Taylor",
+            "accountNumber": "",
+            "sortCode": "",
+            "paymentDay": 15
+        },
+        "paymentDetails": {
+            "paymentGatewayService": "",
+            "paymentMode": "Monthly",
+            "lowRange": 500,
+            "highRange": 1500,
+            "paymentDate": "",
+            "cardName": "James Taylor",
+            "cardNumber": "",
+            "expiryMonth": "",
+            "expiryYear": "",
+            "securityCode": "",
+            "monthlyCardCase": "Yes",
+            "convertToMonthlyCard": "No"
+        }
+    }
+}

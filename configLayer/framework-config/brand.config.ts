@@ -17,64 +17,46 @@ export const ALL_BRANDS: readonly Brand[] =
     Object.values(Brands);
 
 /**
- * Authoritative Brand → Channel → Product hierarchy.
+ * Authoritative Brand → Product → Channel hierarchy.
  *
  * Only combinations configured here are considered valid.
  */
 export const BrandHierarchy = {
     [Brands.AZO]: {
-        [Channels.DJ]: [
-            Products.HOME,
-            Products.MOTOR,
+        [Products.MOTOR]: [
+            Channels.DJ,
+            Channels.CNF,
+            Channels.CTM,
+            Channels.GOCO,
+            Channels.MSM,
         ],
 
-        [Channels.CNF]: [
-            Products.HOME,
-            Products.MOTOR,
-        ],
-
-        [Channels.CTM]: [
-            Products.HOME,
-            Products.MOTOR,
-        ],
-
-        [Channels.GOCO]: [
-            Products.HOME,
-            Products.MOTOR,
-        ],
-
-        [Channels.MSM]: [
-            Products.HOME,
-            Products.MOTOR,
+        [Products.HOME]: [
+            Channels.DJ,
+            Channels.CNF,
+            Channels.CTM,
+            Channels.GOCO,
+            Channels.MSM,
         ],
     },
 
     [Brands.BRI]: {
-        [Channels.DJ]: [
-            Products.MOTOR,
-        ],
-
-        [Channels.CNF]: [
-            Products.HOME,
-        ],
-
-        [Channels.CTM]: [
-            Products.HOME,
-        ],
-
-        [Channels.GOCO]: [
-            Products.HOME,
-        ],
-
-        [Channels.MSM]: [
-            Products.HOME,
+        [Products.MOTOR]: [
+            Channels.DJ,
+            Channels.CNF,
+            Channels.CTM,
+            Channels.GOCO,
+            Channels.MSM,
         ],
     },
 
     [Brands.FERRY]: {
-        [Channels.DJ]: [
-            Products.HOME,
-            Products.MOTOR,
+        [Products.MOTOR]: [
+            Channels.VW,
+            Channels.AUDI,
+            Channels.SKODA,
+            Channels.SEAT,
+            Channels.CUPRA,
         ],
     },
 } as const;

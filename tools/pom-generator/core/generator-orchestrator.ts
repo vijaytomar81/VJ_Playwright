@@ -117,8 +117,8 @@ function modeSuggestion(
 ): string {
     return (
         'npm run pom-generate -- ' +
-        '--brand <brand> --channel <channel> ' +
-        '--product <product> ' +
+        '--brand <brand> --product <product> ' +
+        '--channel <channel> ' +
         `--page ${options.pageName} --mode ${mode}`
     );
 }

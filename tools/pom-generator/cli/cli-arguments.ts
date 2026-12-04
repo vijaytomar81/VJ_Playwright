@@ -24,8 +24,8 @@ export interface CliArguments {
 
 export const REQUIRED_OPTIONS = [
     '--brand',
-    '--channel',
     '--product',
+    '--channel',
     '--page',
     '--mode',
 ] as const;

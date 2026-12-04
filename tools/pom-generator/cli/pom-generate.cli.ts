@@ -16,7 +16,7 @@ import {
     isValidChannel,
     isValidProduct,
 } from '@framework-config';
-import type { Brand, Channel } from '@framework-config';
+import type { Brand, Product, Channel } from '@framework-config';
 import { StringUtils } from '@utils';
 import {
     parseCliArguments,
@@ -28,8 +28,8 @@ export { parseCliArguments } from './cli-arguments';
 
 interface ValidatedArguments {
     brand: Brand;
+    product: Product;
     channel: Channel;
-    product: string;
     pageName: string;
     mode: GeneratorMode;
 }
@@ -42,13 +42,13 @@ Playwright POM Generator V2
 
 Usage:
   npm run pom-generate -- \\
-    --brand AZO --channel DJ --product Motor \\
+    --brand AZO --product Motor --channel DJ \\
     --page car-details --mode create
 
 Required options:
   --brand <brand>         Configured brand
-  --channel <channel>     Channel supported by the brand
-  --product <product>     Product supported by brand/channel
+  --product <product>     Product supported by the brand
+  --channel <channel>     Channel supported by brand/product
   --page <name>           Safe page name
   --mode <mode>           create | update | dry-run
 
@@ -89,7 +89,7 @@ Defaults:
 
 Rules:
   - Every required option must be supplied.
-  - Brand, Channel, Product and Mode are case-insensitive.
+  - Brand, Product, Channel and Mode are case-insensitive.
   - Canonical configured values are used for output paths.
   - CREATE must not overwrite existing generated files.
   - UPDATE requires existing generated files and metadata.
@@ -101,8 +101,8 @@ function validateArguments(
 ): ValidatedArguments {
     const supplied: Record<string, string | undefined> = {
         '--brand': parsed.brand,
-        '--channel': parsed.channel,
         '--product': parsed.product,
+        '--channel': parsed.channel,
         '--page': parsed.pageName,
         '--mode': parsed.mode,
     };
@@ -115,14 +115,14 @@ function validateArguments(
         throw new Error(
             'Missing required parameter(s):\n' +
             missing.map(flag => `  ${flag}`).join('\n') +
-            '\n\nRequired: --brand --channel --product ' +
+            '\n\nRequired: --brand --product --channel ' +
             '--page --mode\nUse --help for examples.',
         );
     }
 
     const brandInput = parsed.brand!;
-    const channelInput = parsed.channel!;
     const productInput = parsed.product!;
+    const channelInput = parsed.channel!;
     const pageName = parsed.pageName!;
     const mode = parsed.mode!;
 
@@ -138,31 +138,31 @@ function validateArguments(
         );
     }
 
-    const channel = StringUtils.matchIgnoreCase(
-        channelInput,
-        getChannels(brand),
+    const product = StringUtils.matchIgnoreCase(
+        productInput,
+        getProducts(brand),
     );
 
-    if (!channel || !isValidChannel(brand, channel)) {
+    if (!product || !isValidProduct(brand, product)) {
         throw new Error(
-            `Channel "${channelInput}" is not configured ` +
+            `Product "${productInput}" is not configured ` +
             `for brand "${brand}".\n` +
-            `Valid channels for ${brand}: ` +
-            getChannels(brand).join(', '),
+            `Valid products: ` +
+            getProducts(brand).join(', '),
         );
     }
 
-    const product = StringUtils.matchIgnoreCase(
-        productInput,
-        getProducts(brand, channel),
+    const channel = StringUtils.matchIgnoreCase(
+        channelInput,
+        getChannels(brand, product),
     );
 
-    if (!product || !isValidProduct(brand, channel, product)) {
+    if (!channel || !isValidChannel(brand, product, channel)) {
         throw new Error(
-            `Product "${productInput}" is not configured ` +
-            `for ${brand}/${channel}.\n` +
-            `Valid products: ` +
-            getProducts(brand, channel).join(', '),
+            `Channel "${channelInput}" is not configured ` +
+            `for ${brand}/${product}.\n` +
+            `Valid channels: ` +
+            getChannels(brand, product).join(', '),
         );
     }
 
@@ -176,8 +176,8 @@ function validateArguments(
 
     return {
         brand,
-        channel,
         product,
+        channel,
         pageName,
         mode,
     };
@@ -194,8 +194,8 @@ function buildOptions(
         outputDirectory: resolve(
             parsed.outputDirectory ?? DEFAULT_OUTPUT_DIRECTORY,
             validated.brand,
-            validated.channel,
             validated.product,
+            validated.channel,
         ),
         cdpEndpoint: parsed.cdpEndpoint ?? DEFAULT_CDP_ENDPOINT,
         tabIndex: parsed.tabIndex,
@@ -226,8 +226,8 @@ export async function runCli(
 
         console.log('POM Generator V2');
         console.log(`Brand:   ${validated.brand}`);
-        console.log(`Channel: ${validated.channel}`);
         console.log(`Product: ${validated.product}`);
+        console.log(`Channel: ${validated.channel}`);
         console.log(`Page:    ${validated.pageName}`);
         console.log(`Mode:    ${validated.mode}`);
         console.log(`Output:  ${options.outputDirectory}`);

@@ -7,7 +7,9 @@
     "edge:cdp:start": "node tools/pom-generator/scripts/launch-edge-cdp.cjs",
     "edge:cdp:stop": "node tools/pom-generator/scripts/stop-edge-cdp.cjs",
     "evidence:generate": "ts-node reportingLayer/evidenceFactory.ts",
-    "evidenceSchema:validate": "ts-node reportingLayer/validator/validateEvidenceSchemas.ts"
+    "evidenceSchema:validate": "ts-node reportingLayer/validator/validateEvidenceSchemas.ts",
+    "testdata:excel:generate:motor": "ts-node dataLayer/scripts/generateMotorExcel.ts",
+    "testdata:excel:generate:home": "ts-node dataLayer/scripts/generateHomeExcel.ts"
   },
   "keywords": [],
   "author": "",
