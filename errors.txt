@@ -1,39 +1,26 @@
+tree automationLayer\insurance /F /A > insurance_tree.txt
+
 $files = @(
-    "package.json",
-    "tsconfig.json",
-    "global-setup.ts",
-    "JenkinsfileCommonTests",
-    "JenkinsfileQualityGate",
-    "JenkinsfileTestsWithReport",
-    ".dependency-cruiser.cjs",
-    "eslint.config.js",
-    "readme.md"
+    "automationLayer/insurance/README.md",
+    "automationLayer/insurance/allBrands.ts",
+    "automationLayer/insurance/shared/brands/BrandConfig.ts",
+    "automationLayer/insurance/shared/fixtures.ts",
+    "automationLayer/insurance/docs/architecture/Architecture.md",
+    "automationLayer/insurance/docs/architecture/HowTo.md",
+    "docs/Running-tests-for-QA.md",
+    "docs/Jenkins-common-test-job.md"
 )
 
-$files += Get-ChildItem -Path . -Filter "playwright*.ts" -File |
-    Select-Object -ExpandProperty FullName
-
-$files += Get-ChildItem -Path "configLayer/execution" -Recurse -File |
-    Select-Object -ExpandProperty FullName
-
-$files += Get-ChildItem -Path "configLayer/framework-config" -Recurse -File -ErrorAction SilentlyContinue |
+$files += Get-ChildItem `
+    -Path "automationLayer/insurance" `
+    -Filter "*.setup.ts" -Recurse -File |
     Select-Object -ExpandProperty FullName
 
 & {
-    Write-Output "========== FRAMEWORK CODE REVIEW =========="
-    Write-Output "Generated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
-
-    Write-Output "`n========== CONFIG LAYER TREE =========="
-    tree configLayer /F /A
-
-    Write-Output "`n========== ROOT FILES =========="
-    cmd /c "dir /B /A-D"
-
     foreach ($file in $files) {
-        Write-Output "`n"
-        Write-Output "============================================================"
+        Write-Output "`n=================================================="
         Write-Output "FILE: $file"
-        Write-Output "============================================================"
+        Write-Output "=================================================="
 
         if (Test-Path -LiteralPath $file -PathType Leaf) {
             Get-Content -LiteralPath $file
@@ -41,26 +28,4 @@ $files += Get-ChildItem -Path "configLayer/framework-config" -Recurse -File -Err
             Write-Output "FILE NOT FOUND"
         }
     }
-
-    Write-Output "`n========== EXECUTION REFERENCES =========="
-
-    $sourceFiles = Get-ChildItem -Path . -File |
-        Where-Object {
-            $_.Extension -in @(".ts", ".js", ".cjs", ".json") -or
-            $_.Name -like "Jenkinsfile*"
-        } |
-        Where-Object {
-            $_.Name -notin @("package-lock.json", "results.json")
-        }
-
-    $sourceFiles += Get-ChildItem -Path "configLayer/execution" -Recurse -File
-
-    $sourceFiles | Select-String -Pattern 'playwright\..*config\.ts|PROJECT=|process\.env\.PROJECT|getProjectConfig'
-
-    Write-Output "`n========== END OF CODE REVIEW =========="
-
-} | Out-File -FilePath "code_review.txt" -Encoding utf8
-
-Write-Host "Code review file generated successfully." -ForegroundColor Green
-
-Get-Item "code_review.txt" | Select-Object Name, Length
+} | Out-File "insurance_code_review.txt" -Encoding utf8
