@@ -44,7 +44,18 @@ $files += Get-ChildItem -Path "configLayer/framework-config" -Recurse -File -Err
 
     Write-Output "`n========== EXECUTION REFERENCES =========="
 
-    git grep -n -E 'playwright\..*config\.ts|PROJECT=|process\.env\.PROJECT|getProjectConfig' -- . ':!*.env*' ':!package-lock.json' ':!code_review.txt'
+    $sourceFiles = Get-ChildItem -Path . -File |
+        Where-Object {
+            $_.Extension -in @(".ts", ".js", ".cjs", ".json") -or
+            $_.Name -like "Jenkinsfile*"
+        } |
+        Where-Object {
+            $_.Name -notin @("package-lock.json", "results.json")
+        }
+
+    $sourceFiles += Get-ChildItem -Path "configLayer/execution" -Recurse -File
+
+    $sourceFiles | Select-String -Pattern 'playwright\..*config\.ts|PROJECT=|process\.env\.PROJECT|getProjectConfig'
 
     Write-Output "`n========== END OF CODE REVIEW =========="
 
@@ -52,4 +63,4 @@ $files += Get-ChildItem -Path "configLayer/framework-config" -Recurse -File -Err
 
 Write-Host "Code review file generated successfully." -ForegroundColor Green
 
-Get-Item "code_review.txt" | Select-Object Name, Length, FullName
+Get-Item "code_review.txt" | Select-Object Name, Length
