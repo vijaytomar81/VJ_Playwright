@@ -1,0 +1,1153 @@
+
+==================================================
+FILE: automationLayer/insurance/README.md
+==================================================
+# New framework (Insurance)
+
+This folder contains the new framework. New tests are written here. The **old framework (Athena)** in `automationLayer/athena/`, `automationLayer/ferry/` and `automationLayer/PCW/` is maintained until its suites are migrated. For the repository overview and both approaches, see the [main README](../../readme.md).
+
+Two businesses share this new framework: **LV** (brands Allianz and Britannia: motor and home) and **Ferry** (brands Audi, Cupra, Seat, Skoda and VW: motor through car dealers). It shares test flows while keeping brand settings separate. Migration is not finished, so compare coverage with the old suites before retiring any of them.
+
+**Where to start**
+
+- **Automated navigation setup:** follow [Automated navigation: setup guide](../../docs/Automated-navigation-setup.md) from tool installation to the numbered page targets in Test Explorer. Written for QA, test managers and business users; includes screenshot placeholders.
+- **Running tests:** start with [Running tests for QA](../../docs/Running-tests-for-QA.md). It covers Test Explorer, terminal commands, settings, and both frameworks. Select `playwright.brands.config.ts` when evaluating this framework.
+- **Business readers:** open the [LV overview](lv/README.md) or [Ferry overview](ferry/README.md), then `businessDomain/` (what is bought), `automatedTests/` (what is checked), and `automatedNavigation/` (which screens can be reached). Their READMEs explain the business content.
+- **QAs writing tests:** use those folders, then [How to](docs/architecture/HowTo.md#write-a-test).
+- **LV motor customer tests:** start with the [simple motor API](docs/architecture/MotorTestApi.md): buy a policy, make customer or agent changes, or cancel it.
+- **Home, Ferry and portal login:** use [the purchase APIs](docs/architecture/PurchaseApis.md): `home.buy`, `motor.buy` and `agentPortal.open`.
+- **Developers:** start with [Architecture](docs/architecture/Architecture.md). **AI agents** should first read [AGENTS.md](AGENTS.md).
+- **More documentation:** the [documentation index](docs/README.md) lists architecture guides, API references and current coverage.
+- **Framework checks:** [Unit tests](unitTests/README.md) run without websites or browser setup: `npm.cmd run test:unit`.
+- **Typecheck the new framework:** `npm.cmd run typecheck:insurance` checks all its specs, fixtures, adapters and the brand config. See [presets and validation](docs/architecture/PolicyPresets.md).
+
+See: [Architecture: folder map](docs/architecture/Architecture.md#3-folder-map) Â· [How to](docs/architecture/HowTo.md#write-a-test)
+
+==================================================
+FILE: automationLayer/insurance/allBrands.ts
+==================================================
+import type { BaseBrandDefinition } from '@shared/brands/BrandConfig';
+import { lvBrands, LvBrandName } from '@lv/brands';
+import { ferryBrands, FerryBrandName } from '@ferry/brands';
+
+/**
+ * Every brand of every business, by the name of its Playwright project. Only the Playwright config
+ * and the setup project need the whole list; the specs of a business see only its own brands.
+ */
+export type BrandName = LvBrandName | FerryBrandName;
+
+export const brands: Record<BrandName, BaseBrandDefinition> = { ...lvBrands, ...ferryBrands };
+
+==================================================
+FILE: automationLayer/insurance/shared/brands/BrandConfig.ts
+==================================================
+import fs from 'node:fs';
+import path from 'node:path';
+import dotenv from 'dotenv';
+
+/**
+ * What every brand has in common, whichever business it belongs to. Each business adds its own
+ * fields on top (`lv/brands/types.ts`, `ferry/brands/types.ts`); the Playwright projects are made
+ * from the list of all brands in `insurance/allBrands.ts`.
+ */
+
+/**
+ * The business a brand belongs to. LV (Allianz, Britannia) sells motor and home; Ferry sells motor
+ * through the Volkswagen Group brands. A business has its own folder and its own data.
+ */
+export type Suite = 'lv' | 'ferry';
+
+export type Product = 'motor' | 'home';
+
+/** How a brand signs in to the agent portal: Sapiens (Microsoft), Allianz (Active Directory) or Keycloak. */
+export const agentPortalAuthModes = ['sapiens', 'allianz', 'sapiensKeycloak'] as const;
+export type AgentPortalAuth = (typeof agentPortalAuthModes)[number];
+
+/** An Excel workbook converted to JSON test data before the brand's tests run. */
+export interface Workbook {
+  excelFile: string;
+  outputFolder: string;
+}
+
+export interface BaseBrandDefinition {
+  /** The Playwright project name, e.g. "allianz" or "vw". */
+  name: string;
+  suite: Suite;
+  /** Folder under configLayer/environments holding this brand's .env.<ENV> files. */
+  envFolder: string;
+  products: Product[];
+  /** Agent portal sign-in; 'sapiensKeycloak' when not set. AGENT_PORTAL_AUTH overrides it for a run. */
+  agentPortalAuth?: AgentPortalAuth;
+  /**
+   * Gmail account (the part before the @) that receives this brand's verification emails; every test
+   * gets its own `+alias` of it. Default: falconlv.dev.
+   */
+  customerEmailMailbox?: string;
+  /** Workbooks to convert to JSON before the brand's tests run (Excel stays the source for now). */
+  workbooks: Workbook[];
+}
+
+/** What loading a brand for a run adds: the env values (.env.<ENV> + .env.local.<ENV>) and the portals' URLs. */
+interface BrandRuntime {
+  env: Record<string, string>;
+  /** Optional because not every env has every portal; use requireUrl() where one is needed. */
+  urls: {
+    customerPortalProducts?: string;
+    annualMotorJourney?: string;
+    aggregatorTestPortal?: string;
+    agentPortal?: string;
+  };
+}
+
+export type LoadedBrand<D extends BaseBrandDefinition> = D & BrandRuntime;
+
+/** A brand of any business, loaded. The shared framework only needs this much of it. */
+export type Brand = LoadedBrand<BaseBrandDefinition>;
+
+export function requireUrl(brand: Brand, url: keyof Brand['urls']): string {
+  const value = brand.urls[url];
+  if (!value) {
+    throw new Error(
+      `No ${url} URL for brand "${brand.name}" in this environment (see its .env files)`
+    );
+  }
+  return value;
+}
+
+/** A value from the brand's .env files, e.g. the URL of one of Ferry's portals. */
+export function requireEnv(brand: Brand, key: string): string {
+  const value = brand.env[key];
+  if (!value) {
+    throw new Error(`No ${key} for brand "${brand.name}" in this environment (see its .env files)`);
+  }
+  return value;
+}
+
+export function envFiles(definition: BaseBrandDefinition, env: string) {
+  const dir = path.resolve('configLayer/environments', definition.envFolder);
+  return { shared: path.join(dir, `.env.${env}`), local: path.join(dir, `.env.local.${env}`) };
+}
+
+export function hasEnvironment(definition: BaseBrandDefinition, env: string): boolean {
+  return fs.existsSync(envFiles(definition, env).shared);
+}
+
+/**
+ * Loads a brand's env without touching process.env, so several brands can be configured in
+ * the same Playwright run.
+ */
+export function loadBrand<D extends BaseBrandDefinition>(
+  definition: D,
+  env: string,
+  injected: NodeJS.ProcessEnv = process.env
+): LoadedBrand<D> {
+  const files = envFiles(definition, env);
+  const fileValues: Record<string, string> = {
+    ...dotenv.parse(fs.readFileSync(files.shared)),
+    ...(fs.existsSync(files.local) ? dotenv.parse(fs.readFileSync(files.local)) : {}),
+  };
+
+  // Resolve external inputs at this boundary; consumers never consult process.env.
+  const partner: Record<string, string> = {};
+  if (definition.suite === 'lv') {
+    const folder = path.resolve('configLayer/environments/PCW/Goco');
+    for (const name of [`.env.${env}`, `.env.local.${env}`]) {
+      const file = path.join(folder, name);
+      if (fs.existsSync(file)) Object.assign(partner, dotenv.parse(fs.readFileSync(file)));
+    }
+  }
+  const keys = new Set([
+    ...Object.keys(partner),
+    ...Object.keys(fileValues),
+    'GMAIL_CLIENT_ID',
+    'GMAIL_CLIENT_SECRET',
+    'GMAIL_REFRESH_TOKEN',
+    'CUSTOMER_EMAIL_MAILBOX',
+    'AGENT_PORTAL_EMAIL',
+    'AGENT_PORTAL_PASSWORD',
+    'SUPPORT_PORTAL_USERNAME',
+    'SUPPORT_PORTAL_PASSWORD',
+    'TESTING_API_URL',
+    'TESTING_API_KEY',
+    'TESTING_API_USER',
+    'TESTING_API_PASSWORD',
+    'Goco_NB_Url',
+    'Goco_AllianzMailId',
+    'Goco_Bri_AllianzMailId',
+    'Goco_Motor_AllianzMailId',
+    'SUPPORT_PORTAL_URL',
+    'AGENT_PORTAL_URL',
+    'ALLIANZ_AGENT_PORTAL_URL',
+    'CUSTOMER_PORTAL_PRODUCTS_PAGE',
+    'CUSTOMER_PORTAL_ANNUAL_MOTOR_JOURNEY_URL',
+    'AGGREGATOR_TEST_PORTAL_URL',
+    'BACKDATING_TOOL',
+    'BACKDATING_PORTAL_URL',
+    'RENEWAL_DAYS_BEFORE_START',
+  ]);
+  const supplied: Record<string, string> = {};
+  for (const key of keys) if (injected[key] !== undefined) supplied[key] = injected[key]!;
+  // Retain local-brand precedence over injected secrets; partner defaults are lowest priority.
+  const values = { ...partner, ...supplied, ...fileValues };
+  const requestedAuth = injected.AGENT_PORTAL_AUTH;
+  const agentPortalAuth = (agentPortalAuthModes as readonly string[]).includes(requestedAuth ?? '')
+    ? (requestedAuth as AgentPortalAuth)
+    : (definition.agentPortalAuth ?? 'sapiensKeycloak');
+  return {
+    ...definition,
+    agentPortalAuth,
+    env: Object.freeze(values),
+    urls: {
+      customerPortalProducts: values.CUSTOMER_PORTAL_PRODUCTS_PAGE,
+      annualMotorJourney: values.CUSTOMER_PORTAL_ANNUAL_MOTOR_JOURNEY_URL,
+      aggregatorTestPortal: values.AGGREGATOR_TEST_PORTAL_URL,
+      agentPortal: values.SUPPORT_PORTAL_URL,
+    },
+  };
+}
+
+/**
+ * A secret already resolved from local files or injected worker configuration.
+ */
+export function brandSecret(brand: Brand, key: string): string | undefined {
+  return brand.env[key];
+}
+
+==================================================
+FILE: automationLayer/insurance/shared/fixtures.ts
+==================================================
+import { createGmailService, type AccountEmailService } from 'apiIntegration/gmail/gmailHelper';
+import { AgentPortalSession } from '@shared/auth/agentPortal/session';
+import { agentPortalAccess } from '@shared/auth/agentPortal/access';
+import { test as base } from '@playwright/test';
+import { attachValueInTestReport } from 'reportingLayer/reporterHelper';
+import type { Brand } from '@shared/brands/BrandConfig';
+import { PageRegistry } from '@shared/framework/journey';
+import { AgentPortal } from '@shared/agentPortal';
+import { attachFailureDiagnostics } from '@shared/utils/failureDiagnostics';
+
+/**
+ * The fixtures every business needs. Each business builds its own `test` on top of this
+ * (`lv/fixtures.ts`, `ferry/fixtures.ts`) with its own brand type, policies and journeys, so a
+ * spec can only ask for what exists for its business.
+ */
+
+type WorkerFixtures<TBrand extends Brand> = {
+  /** Set per Playwright project (allianz, britannia, audi, ...) in playwright.brands.config.ts. */
+  brandName: string;
+  brand: TBrand;
+  environment: string;
+  emailService: AccountEmailService;
+  agentPortalSession: AgentPortalSession;
+};
+
+type TestFixtures = {
+  timeoutLikeSelenium: void;
+  /** KEEP_BROWSER_OPEN=true: the browser stays open after the test, see the fixture. */
+  keepBrowserOpenAfterTest: void;
+  /** Unique Gmail alias per test. The verification code is read from this inbox. */
+  customerEmail: string;
+  /** The page objects of this test; shared by the journeys and the test itself. */
+  pages: PageRegistry;
+  /** Open this brand's agent portal with the existing authentication behavior. */
+  agentPortal: AgentPortal;
+};
+
+/**
+ * @param resolveBrand loads the brand of the running project (by name) for this business
+ * @param defaultBrandName the project used when none is named (the config always names one)
+ */
+export function createBaseTest<TBrand extends Brand>(
+  resolveBrand: (brandName: string, environment: string) => TBrand,
+  defaultBrandName: string
+) {
+  return base.extend<TestFixtures, WorkerFixtures<TBrand>>({
+    agentPortal: async ({ pages }, use) => {
+      await use(new AgentPortal(pages));
+    },
+    environment: [process.env.ENV ?? 'test', { option: true, scope: 'worker' }],
+    brandName: [defaultBrandName, { option: true, scope: 'worker' }],
+
+    brand: [
+      async ({ brandName, environment }, use) => {
+        await use(resolveBrand(brandName, environment));
+      },
+      { scope: 'worker' },
+    ],
+
+    emailService: [
+      async ({ brand }, use) => {
+        await use(
+          createGmailService({
+            clientId: brand.env.GMAIL_CLIENT_ID,
+            clientSecret: brand.env.GMAIL_CLIENT_SECRET,
+            refreshToken: brand.env.GMAIL_REFRESH_TOKEN,
+          })
+        );
+      },
+      { scope: 'worker' },
+    ],
+    agentPortalSession: [
+      async ({ brand }, use) => {
+        await use(new AgentPortalSession(() => agentPortalAccess(brand)));
+      },
+      { scope: 'worker' },
+    ],
+
+    // Full purchases with Gmail polling and payment retries can exceed the default timeout.
+    // 10 min matches the Selenium suite (@Timeout(600) / global.test.timeout.value=600).
+    timeoutLikeSelenium: [
+      // eslint-disable-next-line no-empty-pattern
+      async ({}, use, testInfo) => {
+        testInfo.setTimeout(600_000);
+        await use();
+      },
+      { auto: true },
+    ],
+
+    // Playwright closes the browser when a test ends. With KEEP_BROWSER_OPEN=true the test is held
+    // open at the end instead (page.pause()), so a QA can carry on by hand from the page where the
+    // scenario stopped, whether it passed or failed. "Resume" in the Inspector, or closing the
+    // browser window, ends the test. Needs a headed browser (the default, except on CI) and, with
+    // several workers, one paused test blocks its worker: run with a single worker.
+    // The flag is read when this file loads, so tests keep their usual speed when it is off.
+    keepBrowserOpenAfterTest: [
+      async ({ pages, headless }, use, testInfo) => {
+        await use();
+        if (process.env.CI === 'true' || testInfo.project.name.endsWith('-setup')) return;
+        if (headless) {
+          console.warn('KEEP_BROWSER_OPEN is ignored: the browser is headless');
+          return;
+        }
+        await pages.page.pause().catch(() => {});
+      },
+      // No timeout: a person is working in the browser.
+      { auto: process.env.CI !== 'true' && process.env.KEEP_BROWSER_OPEN === 'true', timeout: 0 },
+    ],
+
+    pages: async ({ page, brand, emailService, agentPortalSession }, use, testInfo) => {
+      const pages = new PageRegistry(page, brand, {
+        email: emailService,
+        agentPortal: agentPortalSession,
+      });
+      await use(pages);
+      if (testInfo.status !== testInfo.expectedStatus) {
+        await attachFailureDiagnostics(pages.page, testInfo);
+      }
+    },
+
+    // Timestamp + worker index + random suffix, so parallel workers never share an inbox alias.
+    customerEmail: async ({ brand }, use, testInfo) => {
+      const suffix = `${Date.now()}w${testInfo.workerIndex}${Math.floor(Math.random() * 1000)}`;
+      // The mailbox must be the one the GMAIL_* credentials read: an env value follows them.
+      const mailbox =
+        brand.env.CUSTOMER_EMAIL_MAILBOX || brand.customerEmailMailbox || 'falconlv.dev';
+      const email = `${mailbox}+${suffix}@gmail.com`;
+      attachValueInTestReport({ Email: email });
+      await use(email);
+    },
+  });
+}
+
+export { expect } from '@playwright/test';
+
+==================================================
+FILE: automationLayer/insurance/docs/architecture/Architecture.md
+==================================================
+# Insurance test automation: architecture
+
+The new framework and the old framework (Athena) share page implementations at their
+existing Athena, Ferry and PCW locations. Each keeps its own test orchestration. Migration is not
+finished; implemented routes and passing unit tests do not establish live parity with the old suites.
+A layer-by-layer picture of both frameworks is in [architecture-comparison.html](../../../../docs/architecture-comparison.html).
+
+## 1. Who this is for
+
+QA authors: start with [HowTo.md](HowTo.md), [MotorTestApi.md](MotorTestApi.md) and
+[PurchaseApis.md](PurchaseApis.md). Maintainers: use the folder map and dependency rules below.
+For setup and discovery see [Running tests for QA](../../../../docs/Running-tests-for-QA.md).
+
+## 2. The big picture
+
+| Business | Brands                       | Products                            |
+| -------- | ---------------------------- | ----------------------------------- |
+| LV       | Allianz, Britannia           | Motor; Allianz also sells home      |
+| Ferry    | Audi, Cupra, Seat, Skoda, VW | Motor: annual, drive away, combined |
+
+A brand is a Playwright project. A test selects policy data and an operation; journeys map
+that data onto shared pages. Channel (direct, agent, or price comparison provider) selects
+the entry route. Policies are independent of the running brand.
+
+## 3. Folder map
+
+Paths below are relative to `automationLayer/insurance/`.
+
+| Path                                                    | Responsibility                                                                                    |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `allBrands.ts`, `brand.setup.ts`                        | Merged brand tables (projects are built in `playwright.brands.config.ts`) and workbook conversion |
+| `lv/`, `ferry/`                                         | Business-specific fixtures, APIs and the layers below                                             |
+| `lv/fixtures.ts`, `lv/motor.ts`, `lv/home.ts`           | LV test fixtures and the `motor` and `home` purchase APIs                                         |
+| `ferry/fixtures.ts`, `ferry/motor.ts`                   | Ferry test fixtures and the `motor` purchase API                                                  |
+| `shared/fixtures.ts`, `shared/agentPortal.ts`           | Base test fixtures and the agent portal adapter                                                   |
+| `lv/businessDomain/`, `ferry/businessDomain/`           | Policy types, changes, catalogs and input data                                                    |
+| `lv/brands/`, `ferry/brands/`                           | Brand selectors, environment locations and workbooks                                              |
+| `lv/navigation/`, `ferry/navigation/`                   | Journey steps and entry routes                                                                    |
+| `lv/automatedTests/`, `ferry/automatedTests/`           | Business scenarios and assertions                                                                 |
+| `lv/automatedNavigation/`, `ferry/automatedNavigation/` | Independently selectable page targets                                                             |
+| `shared/framework/`                                     | Journey execution and page registry                                                               |
+| `shared/businessDomain/`                                | Common policy references, channels and data helpers                                               |
+| `shared/navigation/`                                    | Shared journey and entry helpers                                                                  |
+| `shared/brands/`, `shared/auth/`                        | Environment loading and agent authentication                                                      |
+| `shared/data/`                                          | File adapters supplying domain row-source contracts                                               |
+| `shared/automatedNavigation/`, `shared/utils/`          | Navigation indexing and diagnostics                                                               |
+| `unitTests/`                                            | Browser-free framework and compatibility tests                                                    |
+| `docs/`                                                 | API, architecture and coverage guidance                                                           |
+
+Screen classes stay at their existing locations: `automationLayer/athena/` for LV/common,
+`automationLayer/ferry/pages/` for Ferry, and `automationLayer/PCW/Goco/pages/` for GoCompare.
+There are no screen classes under `insurance/`; folder reorganization is deferred.
+Retain existing legacy exports when consumers still use them. Journeys import canonical
+page modules directly; do not add forwarding page files for new paths.
+
+Navigation paths use `customerPortal/<product>/<operation>/` or
+`agentPortal/<product>/<operation>/`. Motor NB distinguishes Direct, PCW test harness
+and third-party-site entry. API-only entry has no placeholder tests.
+
+## 4. Layers and rules
+
+Tests call business APIs or journeys; journeys call entries and pages. Pages own selectors
+and browser actions. Domain data does not depend on browser orchestration.
+
+ESLint enforces these import boundaries:
+
+- Shared modules do not import LV or Ferry; the businesses do not import each other.
+- Business-domain modules do not import navigation, tests or the shared framework.
+- Catalogs receive source rows; file adapters are assembled by fixtures, outside the domain.
+- Navigation does not import tests.
+- Shared pages do not import new fixtures, domain or journey modules.
+
+`npm run deps:check` (dependency-cruiser, `.dependency-cruiser.cjs`) checks the same rules on
+resolved file paths, so relative imports are caught too, and adds: `shared/` and `businessDomain`
+do not import the existing screen classes, the existing screens do not import `insurance/`
+(one documented exception: `common/goCompareEmail.ts`), and there are no circular imports.
+
+Preserve legacy method contracts when adding `waitUntilReady`, `fill` and `submit`.
+Normally `fill` stops before navigation and `submit` advances. Existing Ferry exceptions
+remain: agent payment submits during fill, and main-driver conviction entry advances internally.
+Do not infer that all legacy convenience methods stop at the same boundary.
+
+## 5. Where does my code go?
+
+Use the folder map above. A new locator belongs in the existing shared screen, screen ordering
+in a journey, and entry preparation in a journey entry. Reusable assertions belong in
+`automatedTests/checks/`; business defaults belong in catalogs, never in pages.
+For worked changes see [HowTo.md](HowTo.md).
+
+## 6. Concepts in one page
+
+- `motor.buy` and `home.buy`: test-facing purchase APIs delegating to journeys. Importing
+  `@lv/fixtures` selects LV motor/home; `@ferry/fixtures` selects Ferry motor. Policy inputs
+  and supported operations stay specific to each business.
+- Policy reference: original purchase data and captured outcome; not current persisted state.
+- Journey: ordered steps with conditional pages, captures and pause/resume support.
+- Entry: opens a route, signs in, selects a policy or submits a PCW request.
+- Page registry: one page instance per class per test; switching tabs clears its cache.
+- Navigation index: one test per reachable target; not a full business assertion suite.
+
+Details: [JourneyEngine.md](JourneyEngine.md), [TestData.md](TestData.md),
+[AgentPortal.md](AgentPortal.md), [PolicyPresets.md](PolicyPresets.md).
+
+## 7. Conventions
+
+Use `@shared`, `@lv`, `@ferry` aliases for new modules and direct legacy page paths for
+shared pages. Write business scenarios as individual tests. Brand selection comes from
+the project. Keep secrets in ignored local environment files or injected credentials.
+Aggregator request templates are exact source copies; do not reformat them.
+
+## 8. Running the tests
+
+Worker fixtures resolve the brand/environment once and provide `emailService` and
+`agentPortalSession`. Agent state is held in that service instance, and Gmail clients are
+configured per worker. Nothing copies brand settings into `process.env`. CLI/Jenkins variables
+are still accepted at the configuration boundary; runner flags remain in fixtures/configs.
+Shared verification/activation pages accept optional email dependencies, preserving legacy
+defaults for existing callers. New page registries always supply the worker service.
+
+Use the [QA guide](../../../../docs/Running-tests-for-QA.md) for local execution and the
+[common Jenkins job](../../../../docs/Jenkins-common-test-job.md) for discovery and future CI setup.
+The common job defaults to discovery. No production Jenkins jobs are configured yet.
+
+Brand setup converts workbooks before browser tests. Worker count defaults to one.
+Local discovery includes navigation; CI includes it only with `INCLUDE_NAVIGATION=true`.
+`KEEP_BROWSER_OPEN=true` holds a headed test for manual inspection. Avoid automatic retries
+of purchases or agent sign-in. See [Reporting](../../../../docs/Reporting.md) for artifacts.
+
+## 9. Documentation and checks
+
+Keep placement rules here and task instructions in the linked guides. Folder READMEs should
+describe local behavior only where useful; they need no fixed boilerplate.
+`npm run docs:check` checks local links and anchors in framework docs and repository guides.
+Run typechecks, lint and browser-free unit tests before merging; see [AGENTS.md](../../AGENTS.md).
+
+## 10. Decisions and open points
+
+Shared pages and separate orchestration are intentional. Excel and TypeScript catalogs both
+remain supported. APIs expose the original purchase snapshot; chained servicing operations
+must read saved state when they need current values.
+
+Keep incomplete E2E cases for later completion. Their exact remaining work is recorded in
+[MotorE2ECoverage.md](MotorE2ECoverage.md). Home servicing and complete financial-record parity
+remain future work. Ferry servicing routes are documented in the
+[navigation guide](../../ferry/automatedNavigation/README.md). Current source coverage is not
+evidence of a successful environment run.
+
+==================================================
+FILE: automationLayer/insurance/docs/architecture/HowTo.md
+==================================================
+# How to
+
+Recipes for the common changes. For why the folders are as they are, see [Architecture.md](Architecture.md); for
+the engine, [JourneyEngine.md](JourneyEngine.md). Audience: QAs and developers.
+
+## Write a test
+
+For ordinary **LV motor customer tests**, start with the [simple motor API](MotorTestApi.md):
+`motor.buy(...)`, then a customer change, `policy.agent.replaceCar(...)` or `policy.cancel(...)`.
+For other ordinary tests, use [Home, Ferry and agent portal](PurchaseApis.md).
+The recipes below also cover underlying journeys and advanced page control.
+
+Specs import `test` from their business: `import { test } from '@lv/fixtures'` or `'@ferry/fixtures'`. Put the
+file in `<business>/automatedTests/<product>/...`. Write each test out on its own (no loops that generate tests).
+
+**Ferry**, one workbook row, bought as an agent:
+
+```ts
+test(
+  'Smoke_TC11_AnnualPolicy_AnnualPayment_Essentials_Agent-Portal',
+  { tag: ['@SmokeAnnualPolicyAndPayment_AgentPortal'] },
+  async ({ motor, motorPolicies }) => {
+    const data = motorPolicies.getFromExcel('SmokeTests_AnnualOnly', 'Smoke_TC11');
+
+    await motor.buy(data, 'agent');
+  }
+);
+```
+
+**LV**, a direct purchase followed by a payment check:
+
+```ts
+test('Motor_Direct_IssuingPolicy - Annual', async ({ motor, motorPolicies, pages }) => {
+  const data = motorPolicies.annualEssentials;
+  const policy = await motor.buy(data);
+  await checkAnnualNewBusinessPayment(pages, policy.purchase.premium);
+});
+```
+
+For a price comparison route, pass its channel explicitly and select policy data carrying its request.
+
+**Purchase, then an adjustment** of that policy (it continues in the same browser session):
+
+```ts
+const data = withChanges(motorPolicies.annualEssentials, { cover: { tier: 'mid' } });
+const policy = await journeys.nb(data).complete(data);
+const adjustment = await journeys
+  .mta(MtaAction.Motor.ChangeCar)
+  .complete({ policy, change: motorChanges.ChangeCar.replaceCarUnrecognisedRegistration });
+```
+
+**Pause, change a page by hand, resume**:
+
+```ts
+const purchase = journeys.nb(data).start(data);
+await purchase.until(QuotePage); // stops, QuotePage unfilled
+await pages.get(QuotePage).selectTier('top'); // the test works on the open page
+const policy = await purchase.finish(); // QuotePage is submitted as left, then the rest
+```
+
+To change only some answers by hand, fill the page with the defaults first (`start(data).untilFilled(Page)`),
+change what you want on the open page, then `finish()`: the page is not filled again, so the changes stay.
+
+**Titles and tags.** LV: `<Product>_<Channel>_<Scenario> - <Annual|Monthly>`, with the `SeleniumSource` annotation
+naming the Java test. Ferry: the Selenium name without the brand, tags in Playwright metadata.
+
+Examples to copy: the Ferry smoke tests in `ferry/automatedTests/motor/smoke/`, and `lv/automatedTests/motor/regression/E2E_Scenarios.spec.ts` (purchase
+through Confused / CompareTheMarket / the brand site, then replace the car, edit the car, replace the car as an
+agent, or cancel).
+
+## Add a purchase scenario
+
+- **From Excel (Ferry):** nothing to add. `getFromExcel(sheet, 'Smoke_TCnn')` finds a new row by its TC number once
+  the workbook has it.
+- **From Excel (LV) or TypeScript:** add a getter to the business's `catalog.ts`, or use `withChanges(...)` in the
+  test. A row the journey cannot buy yet is refused with a message that names the column.
+
+## Check that a screen can be reached
+
+Add a file to `<business>/automatedNavigation/<product>/<action>/` that calls `reachEveryPage` with the journey's
+steps, the channels and a `prepare` function. See [JourneyEngine.md](JourneyEngine.md#automated-navigation).
+
+## Add a page
+
+Reuse the existing screen class under `automationLayer/athena/` and import it directly. Preserve its legacy
+methods and add `name`, `waitUntilReady` (wait for the first control), `fill`, and `submit` as needed.
+These methods satisfy `IPage<YourData>` structurally; the page does not import the insurance framework.
+Keep its data interface small and local. Do not import journeys or entries. Keep existing Athena locations
+during migration so behavior changes remain easy to review.
+
+## Add a step
+
+One `step(Page, (p) => slice)` line in the journey's list, in portal order; `when:` to skip it when the policy does
+not need it; `capture:` to read a value off the page.
+
+## Add an adjustment
+
+An entry in `lv/navigation/journeys/mtaActions.ts`, its change data type and constants in
+`lv/businessDomain/motor/changes.ts`, a step list, and a row in the product's `mta` table
+(`lv/navigation/journeys/motor/index.ts`).
+
+## Add a channel
+
+An entry class in `<business>/navigation/journeyEntries/`, a row in the product's purchase table
+(`lv/navigation/journeys/motor/index.ts`). Add the channel to `Channel` in
+`shared/businessDomain/channels.ts` if it is new, and write explicit specs with suitable policy data.
+
+## Make a brand differ
+
+A value in `lv/brands/<brand>.ts` for a selector or label; a page variant for a screen that really differs; a
+different step list only if the order of screens differs.
+
+## Add a brand or a business
+
+- **A brand:** a definition in `lv/brands/` (a file) or `ferry/brands/` (a row of the table), registered in
+  `lv/brands/index.ts` or `ferry/brands/index.ts`. `insurance/allBrands.ts` merges both tables, and the project is
+  made by `playwright.brands.config.ts`. Add its environment folder under
+  `configLayer/environments/`.
+- **A business:** its own folder with the same layers (`brands`, `fixtures.ts`, `businessDomain`, `navigation` with
+  `journeys` and `journeyEntries`, `automatedNavigation`, `automatedTests`), an alias in `tsconfig.json`, its
+  folders in `playwright.brands.config.ts`, and useful local guidance. Keep page implementations at existing legacy locations. Anything two businesses both need goes
+  to `shared/`.
+
+## Before you push
+
+`npx eslint automationLayer/insurance` (includes the dependency rules), `npx prettier --check`,
+`npx tsc --noEmit`, `npm run docs:check`, and `npx playwright test -c playwright.brands.config.ts --list` for the
+project you touched.
+
+==================================================
+FILE: docs/Running-tests-for-QA.md
+==================================================
+# Running tests: a guide for QA and test analysts
+
+This guide explains how to find and run tests in the old framework (Athena) and the new framework (Insurance), and where to put run settings. New tests are written in the new framework. The old framework is kept running until its suites are migrated. Examples use Windows PowerShell and commands run from the repository root.
+
+For the repository overview, see the [main README](../readme.md). For writing tests in the new framework, start at its [framework overview](../automationLayer/insurance/README.md). A [layer-by-layer comparison diagram](architecture-comparison.html) of both frameworks is available for presentations. Report locations and recording settings are explained in [Reporting](Reporting.md).
+
+## 1. The three choices before every run
+
+Before pressing Run, decide:
+
+1. **Which suite?** The old framework (Athena), or the new framework (Insurance).
+2. **Which brand?** For example, Allianz, Britannia, or Audi.
+3. **Which environment?** For example, `test` or `dev`.
+
+A configuration file tells Playwright which tests to use. A brand tells it which company's settings to use. An environment tells it which set of website addresses and other values to load.
+
+Opening the repository does not start a test. Test Explorer first discovers the tests and displays them. Clicking Run starts the selected tests.
+
+## 2. First-time preparation
+
+You need Node.js, Visual Studio Code, and the **Playwright Test for VSCode** extension. The supported Node versions are listed in `package.json` under `engines`.
+
+Open the whole repository folder in VS Code. In its terminal, install the project dependencies and Chromium:
+
+```powershell
+npm.cmd ci
+npx.cmd playwright install chromium
+```
+
+The `.cmd` endings avoid the PowerShell error about `npm.ps1` or `npx.ps1` being blocked by execution policy. They do not require changing that policy.
+
+Some tests also need local credentials, suitable test data, and access to the target websites. Ask the team for the correct local configuration. Keep credentials out of committed files.
+
+## 3. Which configuration should I select?
+
+### Old framework (Athena)
+
+Select one of these configurations. The old suites live in several folders, not only `automationLayer/athena`:
+
+| Configuration file                        | Project selected     | Tests are in                                           |
+| ----------------------------------------- | -------------------- | ------------------------------------------------------ |
+| `playwright.allianzOnlineMotor.config.ts` | `allianzOnlineMotor` | `automationLayer/athena/carInsurance/az_motor/tests`   |
+| `playwright.allianzOnlineHome.config.ts`  | `allianzOnlineHome`  | `automationLayer/athena/homeInsurance/az_home/tests`   |
+| `playwright.britannia.config.ts`          | `britannia`          | `automationLayer/athena/carInsurance/britannia/tests`  |
+| `playwright.ferry.config.ts`              | `ferry`              | `automationLayer/ferry/tests`                          |
+| `playwright.PCW_Goco.config.ts`           | `PCW_Goco`           | `automationLayer/PCW/Goco/tests` (GoCompare, dev/test) |
+| `playwright.headed.local.config.ts`       | local debugging only | Headed browser, no timeout, one worker. Not committed. |
+
+These wrappers share `playwright.config.base.ts`. Their selectable browser project is `chromium`; they do not expose the new framework's brand projects such as `allianz` or `audi`. There is no Hexa wrapper, and the common Jenkins job does not support Hexa.
+
+### New framework (Insurance)
+
+Use **`playwright.brands.config.ts`** for tests under `automationLayer/insurance`. It shares test flows across brands while keeping brand settings separate, so a scenario is written once and runs once per brand. Coverage still has to be compared per suite: similar test names do not prove equivalent coverage.
+
+| Playwright project name                | Business | Tests included                             |
+| -------------------------------------- | -------- | ------------------------------------------ |
+| `allianz`                              | LV       | Motor, home, and agent portal              |
+| `britannia`                            | LV       | Motor and agent portal                     |
+| `audi`, `cupra`, `seat`, `skoda`, `vw` | Ferry    | Ferry automated tests and navigation tests |
+
+The same LV test can appear under both Allianz and Britannia. It runs with the selected brand's configuration. Here, **LV is the business/folder name**, while `allianz` and `britannia` are the selectable Playwright projects.
+
+The common Jenkins job uses `TEST_SUITE=tests` (default), `navigation` or `all` to select test folders.
+Other CI invocations can still use `INCLUDE_NAVIGATION=true` to include navigation. Demo folders are available locally and always excluded on CI.
+
+### The default configuration
+
+`playwright.config.ts` is the old framework entry point used by the `test:...` npm scripts. It uses the `PROJECT` environment variable to choose the old suite.
+
+Without `PROJECT`, it intentionally points to an empty test folder. Therefore, selecting only this default configuration in Test Explorer can show no tests.
+
+`playwright.config.base.ts` is shared configuration code, not a separate suite to run.
+
+## 4. Running from VS Code Test Explorer
+
+This is the usual route for running a single test or a small group.
+
+1. Open the Testing view using the flask icon on the left.
+2. Open the Playwright configuration/project selector in the Testing view. Its wording and position can vary by extension version.
+3. For the old framework, enable the appropriate brand-specific configuration from the table above, such as `playwright.ferry.config.ts`. To evaluate the new framework, enable `playwright.brands.config.ts`.
+4. For the old framework, enable `chromium`. For the new framework, enable the required brand project, such as `allianz`. Check this selection if only one brand appears.
+5. Expand the tree and click Run beside the desired test or group. Use Debug when you want to step through a test.
+
+### Where Test Explorer gets its parameters
+
+Put run environment variables inside **`playwright.env`** in the repository's `.vscode/settings.json`:
+
+```json
+{
+  "playwright.env": {
+    "ENV": "test",
+    "AGENT_PORTAL_AUTH": "skip",
+    "WORKERS": "1",
+    "KEEP_BROWSER_OPEN": "false"
+  }
+}
+```
+
+This is an example of the relevant section. Preserve other editor settings already in the file.
+
+Save the file and refresh Test Explorer. If the tree stays stale, run **Developer: Reload Window** from the Command Palette (`Ctrl+Shift+P`).
+
+When evaluating the new framework (Insurance), select the brand in the Playwright project selector. You do not need to add `PROJECT` here.
+
+For old-framework tests, prefer selecting a brand-specific wrapper. It already selects the old-framework project, so you can leave `PROJECT` out of these settings as well.
+
+**Test Explorer does not run the npm scripts in `package.json`.** Choosing `ENV=test` in an npm script does not configure a Test Explorer run.
+
+### New framework: why changing ENV hides or shows LV tests
+
+The new framework config only creates a brand project when its base `.env.<ENV>` file exists.
+
+| Brand        | Environment folder                       | Files currently available           |
+| ------------ | ---------------------------------------- | ----------------------------------- |
+| Allianz      | `configLayer/environments/allianzOnline` | `.env.test`                         |
+| Britannia    | `configLayer/environments/britannia`     | `.env.test`, `.env.uat`, `.env.nft` |
+| Ferry brands | `configLayer/environments/ferry`         | `.env.dev`, `.env.test`             |
+
+With `ENV=dev`, Allianz and Britannia are excluded because their `.env.dev` files do not exist. With `ENV=test`, they are available. This is intentional filtering, not an editor fault.
+
+A `.env.local.dev` file alone does not make a brand available: the check requires the base `.env.dev` file. Add an environment only when you have its real URLs and settings; copying test URLs into a dev file would still run against test.
+
+## 5. Running an npm shortcut from the terminal
+
+For Jenkins rather than local execution, see the [common test job guide](Jenkins-common-test-job.md).
+It explains server profiles, existing credentials, discovery-only runs, and splitting a target into portions.
+
+An npm script is a saved command in the root `package.json`. It already contains some choices, such as the suite, brand, and environment.
+
+Examples for the old suite:
+
+```powershell
+npm.cmd run test:ferry:dev
+npm.cmd run test:ferry:test
+npm.cmd run test:britannia:test
+npm.cmd run test:allianzOnlineMotor:test
+npm.cmd run test:allianzOnlineHome:test
+```
+
+Britannia also has `test:britannia:uat` and `test:britannia:nft` scripts.
+
+Examples for the new framework (Insurance):
+
+```powershell
+npm.cmd run brands:allianz:test
+npm.cmd run brands:britannia:test
+npm.cmd run brands:audi:test
+```
+
+Equivalent `brands:<brand>:test` shortcuts also exist for `cupra`, `seat`, `skoda`, and `vw`.
+
+The naming is useful: **`brands:...` uses the new framework (Insurance); `test:...` uses the old suite.**
+
+### Adding options to a shortcut
+
+Put Playwright options **after `--`** so npm passes them through:
+
+```powershell
+# List the selected tests without running them
+npm.cmd run test:ferry:test -- --list
+
+# Run tests with a matching title
+npm.cmd run test:ferry:test -- --grep "part of the test title"
+
+# Run with one worker
+npm.cmd run test:ferry:test -- --workers=1
+```
+
+The shortcut already sets `ENV=test`. Changing `.vscode/settings.json` to `dev` does not change this command. For a different environment, use an explicit terminal command as shown next.
+
+## 6. Running an explicit terminal command
+
+This route lets you state the choices directly without editing a saved npm script. For the old framework, for example:
+
+```powershell
+npx.cmd cross-env ENV=test AGENT_PORTAL_AUTH=skip playwright test -c playwright.ferry.config.ts --project=chromium
+```
+
+For the new framework (Insurance), the equivalent command structure is:
+
+```powershell
+npx.cmd cross-env ENV=test WORKERS=1 playwright test -c playwright.brands.config.ts --project=allianz --grep @DeploymentSmokeTest
+```
+
+Read it as:
+
+| Part                             | Meaning                                                    |
+| -------------------------------- | ---------------------------------------------------------- |
+| `npx.cmd cross-env`              | Run the command with the environment variables that follow |
+| `ENV=test WORKERS=1`             | Settings for this command                                  |
+| `playwright test`                | Start the test runner                                      |
+| `-c playwright.brands.config.ts` | Use the new framework configuration                        |
+| `--project=allianz`              | Choose the Allianz brand                                   |
+| `--grep @DeploymentSmokeTest`    | Select test titles/tags matching this text                 |
+
+More examples:
+
+```powershell
+# Discover Allianz tests; do not execute tests or their setup
+npx.cmd cross-env ENV=test playwright test -c playwright.brands.config.ts --project=allianz --list
+
+# Ferry's Audi brand on dev
+npx.cmd cross-env ENV=dev playwright test -c playwright.brands.config.ts --project=audi
+
+# Pause after a test in the new framework so you can inspect its browser
+npx.cmd cross-env ENV=test KEEP_BROWSER_OPEN=true playwright test -c playwright.brands.config.ts --project=allianz OpenWithLogin.spec.ts --workers=1 --headed
+
+# Old-framework Ferry using its wrapper
+npx.cmd cross-env ENV=test AGENT_PORTAL_AUTH=skip playwright test -c playwright.ferry.config.ts
+
+# Old-framework Ferry using the default config and an explicit PROJECT
+npx.cmd cross-env PROJECT=ferry ENV=test AGENT_PORTAL_AUTH=skip playwright test
+```
+
+In the old default config, `PROJECT=ferry` selects the suite. In the new framework config, `--project=audi` selects the brand. **`PROJECT` and `--project` have different jobs.** For an old-framework wrapper, `--project=chromium` selects its browser project.
+
+Always specify a brand or a narrow test selection when that is what you intend. Running the new framework config without `--project` selects all available projects unless other filters restrict them.
+
+## 7. Where each setting belongs
+
+| How you start the run     | Where to put environment variables                                         | Where to select configuration and tests                    |
+| ------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| VS Code Test Explorer     | `.vscode/settings.json` â†’ `playwright.env`                                 | Playwright configuration/project selector and test tree    |
+| npm shortcut              | Already in `package.json`; extra variables can precede npm via `cross-env` | Script chooses config/project; add test options after `--` |
+| Explicit terminal command | After `cross-env`, before `playwright test`                                | `-c`, `--project`, file name, and `--grep`                 |
+
+An npm script's explicit variables win over inherited values with the same names. For example, setting `ENV=dev` before a shortcut that itself sets `ENV=test` still results in `test`. Use a direct command to avoid that ambiguity.
+
+### Common parameters
+
+| Parameter                      | Purpose and scope                                                                                                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ENV=test`                     | Selects `.env.test`. The new framework config defaults to `test`; old wrappers default to `dev` when ENV is absent, and Allianz Online has no `.env.dev`. Set it explicitly.          |
+| `WORKERS=1`                    | Runs one test at a time in the new framework config. The old config uses 3 workers and ignores `WORKERS`; use CLI `--workers` to override either config.                              |
+| `KEEP_BROWSER_OPEN=true`       | New framework fixture pauses at the end, including after failure. Local runs only; ignored on CI. Requires a visible browser. Resume in the Inspector or close the browser to finish. |
+| `AGENT_PORTAL_AUTH=skip`       | Old framework: required for every run (startup fails if unset); `skip` skips startup authentication and saved login state. New framework agent journeys still sign in when needed.    |
+| `VIDEO_MODE=retain-on-failure` | Records video and keeps it for failed tests. Default is `off`; also supports `on` and `on-first-retry`.                                                                               |
+| `RETRIES=0`                    | No automatic retries; this is the default. A retry repeats the scenario and can repeat a purchase. `on-first-retry` video needs at least one retry.                                   |
+| `--list`                       | Lists selected tests without executing them. Useful for checking discovery.                                                                                                           |
+| `--grep <text>`                | Filters by matching test title/tag.                                                                                                                                                   |
+| `--workers=1`                  | Playwright command-line option controlling parallel execution.                                                                                                                        |
+| `--headed`                     | Opens a visible browser in a terminal run. The repo configs already default to a visible browser outside CI; the VS Code extension also has browser controls.                         |
+| `--debug`                      | Starts a terminal run in Playwright debug mode. In Test Explorer, use Debug.                                                                                                          |
+
+## 8. Environment files: addresses and local credentials
+
+For the new framework (Insurance), the brand definition points to its environment folder. `ENV=test` loads:
+
+```text
+.env.test         â†’ shared environment settings
+.env.local.test   â†’ optional local overrides, including local credentials
+```
+
+Values in the local file override matching shared values. Local override files are git-ignored. Do not put secrets in `.vscode/settings.json` or committed environment files.
+
+The old loader also loads shared and optional local environment files, but puts the values into the process environment. Old-framework Allianz motor and home both use the `allianzOnline` environment folder.
+
+Runtime variables such as `ENV`, `WORKERS`, and `VIDEO_MODE` should be set at the run entry point described above. Some are read before brand environment files are loaded; placing them in a brand file may be too late.
+
+## 9. What happens after you click Run?
+
+### Old framework
+
+The selected wrapper, or the default config plus `PROJECT`, selects the old test folder. Before executing tests, `global-setup.ts` converts the selected Excel workbook to JSON and optionally performs agent portal authentication. The tests then run using the common current configuration.
+
+The old framework startup authentication supports `skip`, `allianz`, `sapiens`, and `sapiensKeycloak`. The existing `test:...` npm scripts use `skip`.
+
+```text
+Read settings from Test Explorer, the npm script, or the terminal
+    â†“
+Select the old framework configuration and environment
+    â†“
+Find the tests â†’ display them in Test Explorer
+    â†“ click Run
+Global setup: convert Excel to JSON and optionally sign in
+    â†“
+Open the browser, run the selected tests, and check results
+    â†“
+Write reports and close the browser
+```
+
+### New framework (Insurance)
+
+```text
+Read run settings
+    â†“
+Read brands config and include brands with a matching environment file
+    â†“
+Find the matching spec files â†’ display them in Test Explorer
+    â†“ click Run
+Run the selected brand's setup: convert Excel workbooks to JSON
+    â†“
+Prepare brand settings, browser, and helpers
+    â†“
+Run the test steps and check the result
+    â†“
+Write results and reports; close the browser or pause if requested
+```
+
+The setup projects are named `allianz-setup`, `britannia-setup`, and `ferry-setup`. They are dependencies: the relevant setup runs before the selected brand tests. Ferry shares one setup across its five brands.
+
+The test helpers are called **fixtures**. They supply the brand settings, page objects, and, when needed, a unique customer email, policy data, and journey helpers. Tests use them as building blocks:
+
+| Building block    | Plain-language example                     |
+| ----------------- | ------------------------------------------ |
+| Spec (`.spec.ts`) | â€œCheck that this policy can be bought.â€    |
+| Policy data       | â€œUse this customer, car, and cover.â€       |
+| Journey           | â€œFollow the steps to buy the policy.â€      |
+| Page object       | â€œFill these fields and click this button.â€ |
+| Assertion         | â€œCheck that the expected result appeared.â€ |
+
+New framework agent portal tests sign in when needed and reuse the login in memory within their worker. They do not depend on the old global startup login.
+
+In the new framework, `AGENT_PORTAL_AUTH=sapiens`, `allianz`, or `sapiensKeycloak` overrides the brand's sign-in method. `skip` leaves the brand's on-demand sign-in enabled; it does not disable agent portal authentication.
+
+## 10. Results and common problems
+
+### Checking the new framework itself
+
+To run its fast, browser-free unit tests, use `npm.cmd run test:unit`. In Test Explorer, select
+`automationLayer/insurance/unitTests/playwright.config.ts` and its `framework-unit` project.
+These tests check journey logic and policy data mapping; they do not sign in, open a browser,
+convert workbooks, or buy policies. They run independently of `ENV`. See the
+[unit-test guide](../automationLayer/insurance/unitTests/README.md) for filtering and typechecking.
+
+### Browser test results
+
+Test Explorer shows pass/fail results beside each test. The configured reporters also produce HTML reports, JUnit results, Allure results, and custom reporting output. To open the standard Playwright HTML report after a run:
+
+```powershell
+npx.cmd playwright show-report
+```
+
+Both suites take screenshots on failure. The new framework retains traces on failure; the old suite records traces on the first retry, so its default of zero retries produces no first-retry trace. Video is off unless enabled.
+
+| Problem                                                 | What to check                                                                                                                       |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| No tests at all                                         | Dependencies installed? Playwright extension enabled? Correct repository folder open? Correct config and projects selected?         |
+| LV disappears with `ENV=dev`                            | LV has no base dev environment files. Use `ENV=test` for the currently available test environment.                                  |
+| Only one brand appears                                  | Check enabled projects in the Playwright selector.                                                                                  |
+| Default config shows nothing                            | It needs `PROJECT` for the old framework. Select the appropriate old-framework wrapper, or the brands config for the new framework. |
+| Terminal and Test Explorer behave differently           | They have separate run settings. Compare ENV, config, project selection, and test filters.                                          |
+| Changed settings but tree did not update                | Save, refresh Test Explorer, then reload the VS Code window if needed.                                                              |
+| PowerShell blocks `npm.ps1`                             | Use `npm.cmd` and `npx.cmd`.                                                                                                        |
+| Browser executable is missing                           | Run `npx.cmd playwright install chromium`.                                                                                          |
+| An agent test signs in despite `AGENT_PORTAL_AUTH=skip` | New framework agent journeys sign in on demand; this flag skips old-framework startup authentication.                               |
+| Browser stays open and the test looks unfinished        | With `KEEP_BROWSER_OPEN=true`, it is paused intentionally. Resume or close the browser.                                             |
+
+For a quick discovery check, use the `--list` example before running a full group. For normal QA work, select the intended config, environment, brand, and individual test in Test Explorer.
+
+==================================================
+FILE: docs/Jenkins-common-test-job.md
+==================================================
+# Common Jenkins test job
+
+**Audience:** QA and Jenkins maintainers.
+
+[JenkinsfileCommonTests](../JenkinsfileCommonTests) runs one framework target per build.
+The default run mode is **List tests**: discovery never runs setup, opens browsers or binds
+credentials. Quality checks remain separate local commands.
+
+## 1. Set up the jobs
+
+Use **Pipeline script from SCM**, select this repository and branch, and set **Script Path**
+to `JenkinsfileCommonTests`. Reuse the existing Linux/Docker agent and SCM access. The container
+is `mcr.microsoft.com/playwright:v1.62.1-noble`; update it together with Playwright dependencies.
+Run once to refresh the Jenkins parameter form after these changes.
+
+**Agent mode per Jenkins server.** Set these as global (Manage Jenkins > System > Global properties
+> Environment variables) or folder environment variables; the Jenkinsfile itself is shared.
+
+| Variable                 | Value                                                                                                                       |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `PLAYWRIGHT_AGENT_MODE`  | `label` (default): the agent already is the Playwright environment, e.g. LV cloud pods. Nothing to configure on LV Jenkins. |
+|                          | `docker`: steps run in `mcr.microsoft.com/playwright:v1.62.1-noble` on a Docker-capable node (needs Docker Pipeline). Ferry. |
+| `PLAYWRIGHT_AGENT_LABEL` | Agent label. Default `test-playwright-docker-agent` in `label` mode, any node in `docker` mode. Set it to pin Ferry's node. |
+
+Ferry Jenkins has no cloud plugin, so it must set `PLAYWRIGHT_AGENT_MODE=docker`.
+
+Required plugins: Pipeline, Docker Pipeline, Credentials Binding and JUnit. HTML Publisher and
+Allure are enabled by default and need their existing plugins/tools. Email Extension is used
+only when recipients are supplied. No dynamic-parameter plugin is needed.
+
+The target determines the Ferry/LV profile and credential IDs. There is no server-profile build
+parameter. A server/folder can still set `COMMON_JOB_PROFILE=ferry` or `lv` to reject a target
+belonging to the other server. Allure generation may download a JRE inside the container.
+
+## 2. Existing credentials
+
+Secrets are bound only for **Execute tests**. Credential IDs are derived from the target;
+they are no longer build parameters.
+
+| Target family    | Credential IDs                                                                       | Kind                          |
+| ---------------- | ------------------------------------------------------------------------------------ | ----------------------------- |
+| Ferry Gmail      | `ferry-gmail-client-id`, `ferry-gmail-client-secret`, `ferry-gmail-refresh-token`    | Three Secret text credentials |
+| LV Gmail         | `falcon-gmail-client-id`, `falcon-gmail-client-secret`, `falcon-gmail-refresh-token` | Three Secret text credentials |
+| Ferry portal     | `ferry-agent-portal`                                                                 | Username with password        |
+| Allianz portal   | `allianz-support-portal`                                                             | Username with password        |
+| Britannia portal | `britannia-support-portal`                                                           | Username with password        |
+
+Every execution binds Gmail. Insurance execution also binds the portal account for on-demand
+sign-in; Athena startup `skip` needs no portal credential. The account supplies
+`AGENT_PORTAL_EMAIL` / `AGENT_PORTAL_PASSWORD` and, for Insurance,
+`SUPPORT_PORTAL_USERNAME` / `SUPPORT_PORTAL_PASSWORD`. Confirm that the configured IDs are visible
+to the job and work in the selected environment. Existing networking and certificate setup is
+still required.
+
+Renewal preparation optionally binds fixed shared IDs `testing-api-key` and `testing-api-auth`
+through `optionalTestingApiCredentials.groovy`. Missing credentials do not block other tests;
+renewal tests still require their configuration. See [testing-API credentials](Jenkins-testing-api-credentials.md).
+
+## 3. Targets and environments
+
+| TARGET                                                                                   | Framework/project                               |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `athena-ferry`                                                                           | Legacy Ferry                                    |
+| `athena-allianz-motor`                                                                   | Legacy Allianz motor                            |
+| `athena-allianz-home`                                                                    | Legacy Allianz home                             |
+| `athena-britannia`                                                                       | Legacy Britannia                                |
+| `insurance-allianz`                                                                      | Insurance Allianz: motor, home and agent portal |
+| `insurance-britannia`                                                                    | Insurance Britannia: motor and agent portal     |
+| `insurance-audi`, `insurance-cupra`, `insurance-seat`, `insurance-skoda`, `insurance-vw` | Insurance Ferry brand                           |
+
+`TEST_ENV` offers only `dev` and `test`, with `dev` first in the dropdown. There is no `default`
+option or inferred environment: missing/unsupported values fail validation. A missing tracked
+`.env` file also fails validation. All Ferry brands share the `ferry` environment folder;
+Allianz motor/home share `allianzOnline`. Athena uses `playwright.config.ts` with the appropriate
+`PROJECT`; Insurance uses `playwright.brands.config.ts`. Hexa remains unsupported.
+
+## 4. First builds to try
+
+```text
+TARGET = athena-ferry
+TEST_ENV = dev
+TEST_SUITE = tests
+RUN_MODE = List tests
+```
+
+For LV, select e.g. `insurance-allianz` and `TEST_ENV=test`. Inspect
+`common-job/inventory.json`. Then select a known scenario using `TEST_PATH` / `TEST_FILTER`,
+choose **Execute tests**, and retain `WORKERS=1`, `RETRIES=0` initially.
+
+## 5. Selection and portions
+
+| Parameter        | Meaning                                                                                                                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TEST_SUITE`     | `tests` (default): only `automatedTests`; `navigation`: only `automatedNavigation`; `all`: both. Athena uses its legacy test folders for `tests`/`all`; navigation is unavailable. |
+| `TEST_PATH`      | Optional literal relative folder/file path; either slash style. No absolute paths or `..`.                                                                                         |
+| `TEST_FILTER`    | Optional title/tag regular expression.                                                                                                                                             |
+| `EXCLUDE_FILTER` | Optional title/tag exclusion regular expression.                                                                                                                                   |
+
+Suite, path and title filters combine. For the reduced navigation subset, select
+`TEST_SUITE=navigation` and `TEST_FILTER=@NavigationCoverage`, leaving `EXCLUDE_FILTER` empty.
+Third-party website routes do not carry that tag. Without the tag filter, navigation selects
+the full page-by-page index. No separate npm command or navigation run mode is needed.
+Demo tests remain excluded on CI. Setup dependencies remain enabled for Insurance selections.
+There is no shard or campaign parameter; each build runs its whole filtered selection.
+Arguments are passed as values, never shell commands.
+
+## 6. Execution controls
+
+| Parameter                | Default/behavior                                                                                                                         |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `RUN_MODE`               | `List tests` or `Execute tests`; discovery is the default.                                                                               |
+| `WORKERS`                | `1`; positive count or percentage.                                                                                                       |
+| `RETRIES`                | `0`, `1` or `2`; retries can repeat purchases.                                                                                           |
+| `AUTH_MODE`              | `default`, `skip`, `sapiens`, `allianz`, `sapiensKeycloak`; unchanged. Athena defaults to startup skip; Insurance uses the brand method. |
+| `VIDEO_MODE`             | `off`, `on`, `retain-on-failure`, `on-first-retry`; the last needs retries.                                                              |
+| `RUN_TIMEOUT_MINUTES`    | `180`, range 1..1440.                                                                                                                    |
+| `PUBLISH_HTML_REPORT`    | Checked by default; report files are archived regardless.                                                                                |
+| `GENERATE_ALLURE_REPORT` | Checked by default; requires the existing Allure plugin/tool.                                                                            |
+| `RECIPIENT_EMAILS`       | Empty sends no email; otherwise comma-separated recipients.                                                                              |
+
+CI/headless behavior is forced. `KEEP_BROWSER_OPEN` and `PWDEBUG` are cleared. VS Code settings and local npm shortcuts do not configure this job.
+
+## 7. Results and assessment tracking
+
+`common-job/plan.json` records the commit, target, environment, suite, filters and credential IDs,
+never secrets. `inventory.json` preserves discovery, `results-summary.json` contains scenario
+outcomes/setup status, and `exit-code.txt` records execution status. An inventory change between
+discovery and execution fails the build. Scenario totals exclude setup projects.
+
+Clean executed selections succeed. Failed, skipped or flaky scenarios are unstable. Invalid
+parameters, setup/runtime errors, empty selections and incomplete runs fail. Manual stops/timeouts
+leave incomplete results. JUnit, Playwright HTML, Allure, attachments and custom reports are archived;
+discovery-only runs archive plan/inventory without publishing execution reports.
+
+Report publishers are independent: one failure does not prevent the remaining publication attempts.
+The console's `[REPORTS]` diagnostics explain disabled/missing/failed publishers. Fixed generated
+outputs are cleared before each build; retention is 60 days / 50 builds. Build preparation uses a
+Groovy variable, not a Declarative environment flag.
+
+==================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\insurance\brand.setup.ts
+==================================================
+import path from 'node:path';
+import { createBaseTest } from '@shared/fixtures';
+import { loadBrand } from '@shared/brands/BrandConfig';
+import { BrandName, brands } from './allBrands';
+import { getAllData } from 'dataLayer/dataGenerator/excelToJson';
+
+// Runs once per brand (Ferry: once for all its brands) before its tests, see the "<brand>-setup"
+// projects in playwright.brands.config.ts. Excel stays the source of test data for now, so
+// regenerate the brand's JSON from its workbooks, as the legacy global-setup does. It is the one
+// place that knows every business, so it uses the list of all brands.
+const setup = createBaseTest(
+  (name, environment) => loadBrand(brands[name as BrandName], environment),
+  'allianz'
+);
+
+setup('convert brand workbooks to JSON', async ({ brand }) => {
+  for (const workbook of brand.workbooks) {
+    getAllData(path.resolve(workbook.excelFile), path.resolve(workbook.outputFolder));
+  }
+});
