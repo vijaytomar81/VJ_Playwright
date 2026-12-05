@@ -1,0 +1,3419 @@
+========== FRAMEWORK CODE REVIEW ==========
+Generated: 2026-12-05 17:06:53
+
+========== CONFIG LAYER TREE ==========
+Folder PATH listing for volume Windows
+Volume serial number is 6E09-9B97
+C:\USERS\TP70707\ONEDRIVE - ALLIANZ\MY DOCUMENTS\AUTOMATION\ATHENA_AUTOMATION\INTEGRATION-TESTS\CONFIGLAYER
++---environments
+|   +---allianzOnline
+|   |       .env.local.example
+|   |       .env.local.test
+|   |       .env.localhost
+|   |       .env.test
+|   |       
+|   +---britannia
+|   |       .env.local.example
+|   |       .env.local.test
+|   |       .env.localhost
+|   |       .env.nft
+|   |       .env.test
+|   |       .env.uat
+|   |       
+|   +---britannia_Declines
+|   |       .env.local.example
+|   |       .env.nft
+|   |       .env.test
+|   |       .env.uat
+|   |       
+|   +---ferry
+|   |       .env.dev
+|   |       .env.local.example
+|   |       .env.localhost
+|   |       .env.test
+|   |       
+|   \---PCW
+|       +---CNF
+|       |       .env.test
+|       |       
+|       +---CTM
+|       |       .env.test
+|       |       
+|       \---Goco
+|               .env.test
+|               
+\---execution
+    |   loadEnvironment.ts
+    |   optionalTestingApiCredentials.groovy
+    |   optionalTestingApiCredentials.test.groovy
+    |   playwrightArtifacts.ts
+    |   projectsRegistry.ts
+    |   reportPaths.json
+    |   timeouts.ts
+    |   validateReportPaths.cjs
+    |   
+    \---commonJob
+            README.md
+            reporter.cjs
+            reporter.test.cjs
+            reports.test.cjs
+            runner.cjs
+            runner.test.cjs
+            suiteSelection.test.cjs
+            
+
+========== ROOT FILES ==========
+.dependency-cruiser.cjs
+.gitignore
+.prettierrc.json
+code_review.txt
+eslint.config.js
+global-setup.ts
+JenkinsfileCommonTests
+JenkinsfileQualityGate
+JenkinsfileTestsWithReport
+package-lock.json
+package.json
+playwright.allianzOnlineHome.config.ts
+playwright.allianzOnlineMotor.config.ts
+playwright.brands.config.ts
+playwright.britannia.config.ts
+playwright.britanniaDJDeclines.config.ts
+playwright.config.base.ts
+playwright.config.ts
+playwright.ferry.config.ts
+playwright.PCW_CNF.config.ts
+playwright.PCW_CTM.config.ts
+playwright.PCW_Goco.config.ts
+proxySetup.ps1
+readme.md
+results.json
+results.xml
+tsconfig.json
+
+
+============================================================
+FILE: package.json
+============================================================
+{
+  "name": "ferryplaywright",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test:jenkins": "node --test configLayer/execution/commonJob/*.test.cjs",
+    "test:unit": "playwright test -c automationLayer/insurance/unitTests/playwright.config.ts",
+    "test:reporting": "playwright test -c reportingLayer/unitTests/playwright.config.ts && node --test reportingLayer/custom-html-reporter.test.mjs",
+    "typecheck:unit": "tsc --noEmit -p automationLayer/insurance/unitTests/tsconfig.json",
+    "typecheck:insurance": "tsc --noEmit -p automationLayer/insurance/tsconfig.json",
+    "test:ferry:dev": "cross-env PROJECT=ferry ENV=dev AGENT_PORTAL_AUTH=skip playwright test",
+    "test:ferry:test": "cross-env PROJECT=ferry ENV=test AGENT_PORTAL_AUTH=skip playwright test",
+    "test:britannia:test": "cross-env PROJECT=britannia ENV=test AGENT_PORTAL_AUTH=skip playwright test",
+    "test:britannia:uat": "cross-env PROJECT=britannia ENV=uat AGENT_PORTAL_AUTH=skip playwright test",
+    "test:britannia:nft": "cross-env PROJECT=britannia ENV=nft AGENT_PORTAL_AUTH=skip playwright test",
+    "test:allianzOnlineMotor:test": "cross-env PROJECT=allianzOnlineMotor ENV=test AGENT_PORTAL_AUTH=skip playwright test",
+    "test:allianzOnlineHome:test": "cross-env PROJECT=allianzOnlineHome ENV=test AGENT_PORTAL_AUTH=skip playwright test",
+    "docs:check": "node automationLayer/insurance/docs/checkDocs.js",
+    "brands:allianz:test": "cross-env ENV=test playwright test -c playwright.brands.config.ts --project=allianz",
+    "brands:britannia:test": "cross-env ENV=test playwright test -c playwright.brands.config.ts --project=britannia",
+    "brands:audi:test": "cross-env ENV=test playwright test -c playwright.brands.config.ts --project=audi",
+    "brands:cupra:test": "cross-env ENV=test playwright test -c playwright.brands.config.ts --project=cupra",
+    "brands:seat:test": "cross-env ENV=test playwright test -c playwright.brands.config.ts --project=seat",
+    "brands:skoda:test": "cross-env ENV=test playwright test -c playwright.brands.config.ts --project=skoda",
+    "brands:vw:test": "cross-env ENV=test playwright test -c playwright.brands.config.ts --project=vw",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky",
+    "deps:check": "depcruise automationLayer/insurance --config .dependency-cruiser.cjs",
+    "evidence:generate": "ts-node reportingLayer/evidenceFactory.ts",
+    "evidenceSchema:validate": "ts-node reportingLayer/validator/validateEvidenceSchemas.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.62.1",
+    "@types/node": "^25.2.0",
+    "allure-js-commons": "^3.13.0",
+    "allure-playwright": "^3.13.0",
+    "chance": "^1.1.13",
+    "cross-env": "^10.1.0",
+    "dependency-cruiser": "^18.7.1",
+    "eslint": "^10.11.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-playwright": "^2.12.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.9.9",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.70.1",
+    "xlsx": "^0.18.5"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "exceljs": "3.10.0",
+    "googleapis": "^170.1.0",
+    "imap-simple": "^1.6.3",
+    "mailparser": "^3.9.1",
+    "open": "^11.0.0"
+  },
+  "lint-staged": {
+    "*.ts": [
+      "eslint --fix",
+      "prettier --write"
+    ]
+  }
+}
+
+
+============================================================
+FILE: tsconfig.json
+============================================================
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "types": ["node"],
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": false,
+    "baseUrl": "./",
+    "paths": {
+      "@pages/*": ["automationLayer/ferry/pages/*"],
+      "@shared/*": ["automationLayer/insurance/shared/*"],
+      "@lv/*": ["automationLayer/insurance/lv/*"],
+      "@ferry/*": ["automationLayer/insurance/ferry/*"]
+    },
+    "noEmit": true
+  },
+  "include": ["**/*.ts", "**/*.js"]
+}
+
+
+============================================================
+FILE: global-setup.ts
+============================================================
+import path from 'node:path';
+import sapiensAgentPortalAuth from './automationLayer/agentPortalAuth/sapiensAgentPortalAuth';
+import allianzAgentPortalAuth from 'automationLayer/agentPortalAuth/allianzAgentPortalAuth';
+import { getAllData } from './dataLayer/dataGenerator/excelToJson';
+import sapiensAgentPortalAuthKeycloak from 'automationLayer/agentPortalAuth/sapiensAgentPortalAuthKeycloak';
+import { getProjectConfig } from './configLayer/execution/projectsRegistry';
+
+declare global {
+  var testData: ReturnType<typeof getAllData>;
+}
+
+async function globalSetup(): Promise<void> {
+  const project = process.env.PROJECT;
+  const { excelFile, outputFolder } = getProjectConfig(project);
+
+  console.log(`Generating JSON for project: ${project}`);
+
+  globalThis.testData = getAllData(path.resolve(excelFile), path.resolve(outputFolder));
+
+  const authMode = process.env.AGENT_PORTAL_AUTH;
+
+  if (!authMode) {
+    throw new Error('AGENT_PORTAL_AUTH must be set to one of: skip, allianz, sapiens');
+  }
+  switch (authMode) {
+    case 'skip':
+      console.log('Skipping agent portal authentication');
+      break;
+
+    case 'allianz':
+      console.log('Running Allianz Agent Portal authentication');
+      await allianzAgentPortalAuth();
+      break;
+
+    case 'sapiens':
+      console.log('Running Sapiens Agent Portal authentication');
+      await sapiensAgentPortalAuth();
+      break;
+
+    case 'sapiensKeycloak':
+      console.log('Running Sapiens Agent Portal authentication');
+      await sapiensAgentPortalAuthKeycloak();
+      break;
+
+    default:
+      throw new Error(`Unknown AGENT_PORTAL_AUTH method: ${authMode}`);
+  }
+
+  console.log('Global setup complete.');
+}
+
+export default globalSetup;
+
+
+============================================================
+FILE: JenkinsfileCommonTests
+============================================================
+// One target and suite per build. Setup: docs/Jenkins-common-test-job.md.
+// Defaults only discover tests: the first build registers the parameter form without buying policies.
+// Build-local state: a Declarative environment value would mask later env assignments.
+def commonJobPrepared = false
+
+pipeline {
+    // Where the job runs is configured per Jenkins server (Manage Jenkins > System > Global properties >
+    // Environment variables, or a folder property), not in this file. See docs/Jenkins-common-test-job.md.
+    //   PLAYWRIGHT_AGENT_MODE   label (default): the agent already is the Playwright environment,
+    //                           e.g. a cloud-provisioned pod (LV cloud).
+    //                           docker: run the steps in the Playwright image on a Docker-capable
+    //                           node (Docker Pipeline plugin; Ferry).
+    //   PLAYWRIGHT_AGENT_LABEL  agent label. Default: 'test-playwright-docker-agent' in label mode,
+    //                           any node in docker mode.
+    agent { label "${env.PLAYWRIGHT_AGENT_LABEL ?: (env.PLAYWRIGHT_AGENT_MODE == 'docker' ? '' : 'test-playwright-docker-agent')}" }
+
+    parameters {
+        choice(name: 'TEST_SUITE', choices: ['tests', 'navigation', 'all'], description: 'tests = automatedTests (Athena: legacy tests); navigation = automatedNavigation; all = both. Demo tests are excluded.')
+        choice(name: 'TARGET', choices: ['athena-ferry', 'athena-allianz-motor', 'athena-allianz-home', 'athena-britannia', 'insurance-allianz', 'insurance-britannia', 'insurance-audi', 'insurance-cupra', 'insurance-seat', 'insurance-skoda', 'insurance-vw'], description: 'Framework/project; determines server profile and credentials.')
+        choice(name: 'TEST_ENV', choices: ['dev', 'test'], description: 'Environment to run against. Missing environment files fail validation.')
+        choice(name: 'RUN_MODE', choices: ['List tests', 'Execute tests'], description: 'List tests never runs setup, opens browsers, or binds credentials.')
+        string(name: 'TEST_PATH', defaultValue: '', description: 'Optional relative folder/file path, preferably from repository root. Literal path, not a regex. Empty = whole target.')
+        string(name: 'TEST_FILTER', defaultValue: '', description: 'Optional title/tag regular expression. Empty = no title filter.')
+        string(name: 'EXCLUDE_FILTER', defaultValue: '', description: 'Optional title/tag regular expression to exclude.')
+        string(name: 'WORKERS', defaultValue: '1', description: 'Parallel tests: positive count or percentage, e.g. 1, 4, or 50%. Start with 1.')
+        choice(name: 'RETRIES', choices: ['0', '1', '2'], description: 'Default 0 for baseline results. Retrying can repeat purchases.')
+        choice(name: 'AUTH_MODE', choices: ['default', 'skip', 'sapiens', 'allianz', 'sapiensKeycloak'], description: 'default: current skips startup login; proposed uses brand method. skip does not disable proposed on-demand login.')
+        choice(name: 'VIDEO_MODE', choices: ['off', 'on', 'retain-on-failure', 'on-first-retry'], description: 'on-first-retry requires RETRIES > 0.')
+        string(name: 'RUN_TIMEOUT_MINUTES', defaultValue: '180', description: 'Execution-stage timeout, 1..1440 minutes. A timed-out portion is incomplete.')
+        booleanParam(name: 'PUBLISH_HTML_REPORT', defaultValue: true, description: 'Publish Playwright HTML using HTML Publisher. Report files are archived regardless.')
+        booleanParam(name: 'GENERATE_ALLURE_REPORT', defaultValue: true, description: 'Needs the existing Allure Jenkins plugin/tool; downloads a JRE if required.')
+        string(name: 'RECIPIENT_EMAILS', defaultValue: '', description: 'Optional comma-separated recipients; needs configured Email Extension. Empty sends no email.')
+    }
+
+    environment {
+        npm_config_cache = "${WORKSPACE}/.npm-cache"
+        CI = 'true'
+        KEEP_BROWSER_OPEN = 'false'
+        PWDEBUG = ''
+        EVIDENCEFACTORY_AUTO_GENERATE = 'false'
+    }
+
+    options {
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(daysToKeepStr: '60', numToKeepStr: '50'))
+    }
+
+    stages {
+        stage('Validate and prepare') {
+            steps {
+                inPlaywrightContainer {
+                    sh 'node configLayer/execution/validateReportPaths.cjs'
+                    sh 'node configLayer/execution/commonJob/runner.cjs prepare'
+                }
+                script {
+                    commonJobPrepared = true
+                    def plan = readCommonPlan()
+                    currentBuild.displayName = "#${env.BUILD_NUMBER} ${plan.target} ${plan.environment} ${plan.suite}"
+                    currentBuild.description = "${plan.mode}; commit=${plan.commit}"
+                }
+            }
+        }
+
+        stage('Install dependencies') {
+            steps {
+                inPlaywrightContainer {
+                    sh '''
+                        node --version
+                        npm --version
+                        npm ci
+                        node -e "if(require('@playwright/test/package.json').version !== '1.62.1') throw new Error('Update the common Jenkins Docker image to match the installed Playwright version')"
+                    '''
+                }
+            }
+        }
+
+        stage('Discover selected tests') {
+            steps {
+                // Always the same target, suite, path, filters, CI flags, and workers as execution.
+                // A standalone inventory is archived even if later setup/execution fails.
+                inPlaywrightContainer {
+                    sh 'node configLayer/execution/commonJob/runner.cjs list'
+                }
+            }
+        }
+
+        stage('Execute selected tests') {
+            when { expression { params.RUN_MODE == 'Execute tests' } }
+            steps {
+                script {
+                    def plan = readCommonPlan()
+                    def bindings = [
+                        string(credentialsId: "${plan.gmailPrefix}-client-id", variable: 'GMAIL_CLIENT_ID'),
+                        string(credentialsId: "${plan.gmailPrefix}-client-secret", variable: 'GMAIL_CLIENT_SECRET'),
+                        string(credentialsId: "${plan.gmailPrefix}-refresh-token", variable: 'GMAIL_REFRESH_TOKEN')
+                    ]
+                    if (plan.bindPortal) {
+                        bindings << usernamePassword(credentialsId: plan.portalCredential,
+                            usernameVariable: 'AGENT_PORTAL_EMAIL', passwordVariable: 'AGENT_PORTAL_PASSWORD')
+                    }
+                    timeout(time: plan.timeout as Integer, unit: 'MINUTES') {
+                        withCredentials(bindings) {
+                            def testingApi = load('configLayer/execution/optionalTestingApiCredentials.groovy')
+                            testingApi.call {
+                                // The helper records the exit code; the next stage distinguishes
+                                // test failures from setup/infrastructure failures.
+                                inPlaywrightContainer {
+                                    sh returnStatus: true, script: 'node configLayer/execution/commonJob/runner.cjs execute'
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Evaluate results') {
+            when { expression { params.RUN_MODE == 'Execute tests' } }
+            steps {
+                script {
+                    def status = inPlaywrightContainer {
+                        sh(returnStatus: true, script: 'node configLayer/execution/commonJob/runner.cjs evaluate')
+                    }
+                    if (status == 1) error('Incomplete run, setup/discovery error, zero executed scenarios, or infrastructure failure. See common-job artifacts and console.')
+                    if (status == 2) unstable('Failed, skipped, or flaky scenarios. See common-job/results-summary.json and reports.')
+                    if (status > 2) error("Unexpected result evaluation exit ${status}")
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            script {
+                echo "[REPORTS] prepared=${commonJobPrepared}; mode=${params.RUN_MODE}; HTML=${params.PUBLISH_HTML_REPORT}; Allure=${params.GENERATE_ALLURE_REPORT}"
+                if (commonJobPrepared && params.RUN_MODE == 'Execute tests') {
+                    def reportPaths = readReportPaths()
+                    if (fileExists(reportPaths.junit)) {
+                        catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE', catchInterruptions: false,
+                            message: 'JUnit results could not be published; continuing with other reports') {
+                            echo "[REPORTS] Publishing JUnit ${reportPaths.junit}"
+                            junit testResults: reportPaths.junit, allowEmptyResults: false
+                        }
+                    } else {
+                        unstable("[REPORTS] Missing ${reportPaths.junit}; no Jenkins test-results view can be published. Check execution output and archived artifacts.")
+                    }
+                } else {
+                    echo '[REPORTS] Execution publication skipped: discovery-only build or preparation did not complete.'
+                }
+                if (commonJobPrepared && params.RUN_MODE == 'Execute tests') {
+                    def reportPaths = readReportPaths()
+                    if (!params.PUBLISH_HTML_REPORT) {
+                        echo '[REPORTS] Playwright HTML publication disabled by PUBLISH_HTML_REPORT=false; files will still be archived.'
+                    } else if (!fileExists("${reportPaths.playwrightHtml}/index.html")) {
+                        unstable("[REPORTS] Missing ${reportPaths.playwrightHtml}/index.html; Playwright HTML cannot be published.")
+                    } else {
+                        catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE', catchInterruptions: false,
+                            message: 'Playwright HTML could not be published; continuing with other reports') {
+                            echo '[REPORTS] Publishing Playwright HTML report'
+                            publishHTML(target: [allowMissing: false, alwaysLinkToLastBuild: true, keepAll: true,
+                                reportDir: reportPaths.playwrightHtml, reportFiles: 'index.html', reportName: 'Playwright Report'])
+                        }
+                    }
+                }
+                if (commonJobPrepared && params.RUN_MODE == 'Execute tests') {
+                    def reportPaths = readReportPaths()
+                    if (!params.GENERATE_ALLURE_REPORT) {
+                        echo '[REPORTS] Allure publication disabled by GENERATE_ALLURE_REPORT=false. Enable it for the Jenkins Allure Report link; raw results will still be archived.'
+                    } else if (!fileExists(reportPaths.allureResults)) {
+                        unstable("[REPORTS] Missing ${reportPaths.allureResults}; Allure cannot be generated.")
+                    } else {
+                        catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE', catchInterruptions: false,
+                            message: 'Allure report could not be generated; artifacts will still be archived') {
+                            echo '[REPORTS] Generating Allure report'
+                            inPlaywrightContainer {
+                                sh '''
+                                    if [ ! -x .allure-jre/bin/java ]; then
+                                        mkdir -p .allure-jre
+                                        node -e "fetch('https://api.adoptium.net/v3/binary/latest/17/ga/linux/x64/jre/hotspot/normal/eclipse').then(r => { if (!r.ok) throw new Error('HTTP '+r.status); return r.arrayBuffer(); }).then(b => require('fs').writeFileSync('.allure-jre.tar.gz',Buffer.from(b)))"
+                                        tar -xzf .allure-jre.tar.gz -C .allure-jre --strip-components=1
+                                        rm -f .allure-jre.tar.gz
+                                    fi
+                                '''
+                            }
+                            withEnv(["JAVA_HOME=${env.WORKSPACE}/.allure-jre"]) {
+                                allure(includeProperties: false, results: [[path: reportPaths.allureResults]])
+                            }
+                        }
+                    }
+                }
+            }
+            script {
+                if (commonJobPrepared) {
+                    def reportPaths = readReportPaths()
+                    echo '[REPORTS] Archiving run inventory, summaries, reports and attachments'
+                    archiveArtifacts artifacts: "${reportPaths.commonJob}/**,${reportPaths.json},${reportPaths.junit},${reportPaths.playwrightHtml}/**,${reportPaths.testResults}/**,${reportPaths.allureResults}/**,custom-test-reports/**", allowEmptyArchive: true
+                }
+                if (commonJobPrepared && params.RUN_MODE == 'Execute tests') {
+                    def reportPaths = readReportPaths()
+                    def plan = readCommonPlan()
+                    catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE', catchInterruptions: false,
+                        message: 'EvidenceFactory generation failed; native reports will still be archived') {
+                        withEnv([
+                            "ENV=${plan.environment}",
+                            "EVIDENCEFACTORY_PROJECT=${plan.project ?: plan.brand}",
+                            "EVIDENCEFACTORY_JSON_FILE=${reportPaths.json}",
+                            'EVIDENCEFACTORY_INCLUDE_COMMON_JOB=true',
+                            'EVIDENCEFACTORY_ALLURE_REPORT_DIR='
+                        ]) {
+                            def output = inPlaywrightContainer {
+                                sh(returnStdout: true, script: '''
+                                    node -r ts-node/register -e "require('./reportingLayer/evidenceFactory').generateEvidenceFactory().then(file => console.log('EVIDENCEFACTORY_OUTPUT=' + require('node:path').relative(process.cwd(), file))).catch(error => { console.error(error); process.exitCode = 1; })"
+                                ''')
+                            }.trim()
+                            echo output
+                            def result = output.readLines().find { it.startsWith('EVIDENCEFACTORY_OUTPUT=') }
+                            if (!result) error('EvidenceFactory did not return its output file.')
+                            def outputFile = result.substring('EVIDENCEFACTORY_OUTPUT='.length())
+                            def outputRoot = inPlaywrightContainer {
+                                sh(returnStdout: true, script: '''
+                                    node -e "const path = require('node:path'); const p = require('./configLayer/execution/reportPaths.json'); console.log(path.relative(process.cwd(), path.resolve(p.evidenceFactoryOutput)));"
+                                ''')
+                            }.trim()
+                            if (!outputFile.startsWith("${outputRoot}/") || !fileExists(outputFile)) {
+                                error('EvidenceFactory returned an invalid output file.')
+                            }
+                            def runDirectory = outputFile.substring(0, outputFile.lastIndexOf('/'))
+                            archiveArtifacts artifacts: "${runDirectory}/**", allowEmptyArchive: false
+                        }
+                    }
+                }
+                if (params.RECIPIENT_EMAILS?.trim()) {
+                    try {
+                        emailext(to: params.RECIPIENT_EMAILS.trim(),
+                            from: env.TEST_EMAIL_FROM?.trim() ?: 'noreply@athenapaas.com',
+                            subject: "${currentBuild.displayName}: ${currentBuild.currentResult}",
+                            mimeType: 'text/plain',
+                            body: "${currentBuild.displayName}\nResult: ${currentBuild.currentResult}\n${currentBuild.description}\nBuild, results and artifacts: ${env.BUILD_URL}")
+                    } catch (org.jenkinsci.plugins.workflow.steps.FlowInterruptedException e) {
+                        throw e
+                    } catch (Exception e) {
+                        echo "Email notification failed: ${e.message}"
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Runs the body in the Playwright image when PLAYWRIGHT_AGENT_MODE=docker; otherwise the agent
+// itself is the Playwright environment and the body runs directly. Keep the image tag in sync
+// with @playwright/test (see the version check in 'Install dependencies').
+def inPlaywrightContainer(Closure body) {
+    if (env.PLAYWRIGHT_AGENT_MODE == 'docker') {
+        return docker.image('mcr.microsoft.com/playwright:v1.62.1-noble').inside('--ipc=host') {
+            return body()
+        }
+    }
+    return body()
+}
+
+def readCommonPlan() {
+    // Finish the Pipeline step before constructing a non-serializable parser.
+    def reportPaths = readReportPaths()
+    def text = readFile("${reportPaths.commonJob}/plan.json")
+    return parseCommonPlan(text)
+}
+
+def readReportPaths() {
+    def text = readFile('configLayer/execution/reportPaths.json')
+    return parseCommonPlan(text)
+}
+
+@com.cloudbees.groovy.cps.NonCPS
+def parseCommonPlan(String text) {
+    // Pure parsing only: no Pipeline steps, and only plain JSON values escape this method.
+    return new groovy.json.JsonSlurperClassic().parseText(text)
+}
+
+
+============================================================
+FILE: JenkinsfileQualityGate
+============================================================
+pipeline {
+    agent any
+
+    tools {
+        nodejs 'NodeJS_22'
+    }
+
+    options {
+        buildDiscarder(logRotator(daysToKeepStr: '60', numToKeepStr: '20'))
+    }
+
+    stages {
+
+        stage('Install dependencies') {
+            steps {
+                sh 'npm ci'
+            }
+        }
+
+        stage('Typecheck') {
+            steps {
+                sh 'npm run typecheck'
+            }
+        }
+
+        // format:check remains excluded until the existing formatting backlog is cleared.
+        stage('Lint') {
+            steps {
+                sh 'npm run lint'
+            }
+        }
+
+        // Import rules ESLint cannot see: layers, relative paths, circular imports.
+        stage('Dependency rules') {
+            steps {
+                sh 'npm run deps:check'
+            }
+        }
+
+        stage('Framework typecheck') {
+            steps {
+                sh 'npm run typecheck:insurance'
+            }
+        }
+
+        // Browser-free: no Playwright browser installation or environment credentials needed.
+        stage('Framework unit tests') {
+            steps {
+                sh 'npm run test:unit'
+            }
+        }
+
+        // Browser-free: missing-fields report, Excel generation, schema rules and the HTML reporter.
+        stage('Reporting unit tests') {
+            steps {
+                sh 'npm run test:reporting'
+            }
+        }
+
+        // Validate Evidence and Summary schemas independently for duplicate field names and labels.
+        // Comparisons are case-insensitive and ignore surrounding whitespace.
+        // Duplicate order values and gaps are allowed.
+        // Fail the Quality Gate if duplicate field names or labels are detected.
+        stage('Evidence schema validation') {
+            steps {
+                sh 'npm run evidenceSchema:validate'
+            }
+        }
+
+    }
+}
+
+
+============================================================
+FILE: JenkinsfileTestsWithReport
+============================================================
+// Build status:
+//   SUCCESS  - every test passed and all reports were generated
+//   UNSTABLE - one or more tests failed, or a report failed to generate
+//   FAILURE  - the run itself broke (bad parameters, npm ci, missing credentials, global setup,
+//              or no tests ran at all)
+def evidenceFactoryPrepared = false
+
+pipeline {
+    agent {
+        docker {
+            image 'mcr.microsoft.com/playwright:v1.62.1-noble'
+            args '--ipc=host'
+        }
+    }
+
+    // Jenkins only registers these on the first run after they're added - that run uses
+    // defaults and won't show the parameter form yet.
+    parameters {
+        choice(name: 'PROJECT_NAME', choices: ['ferry', 'britannia', 'allianzOnlineMotor', 'allianzOnlineHome'],
+               description: 'Brand to test (must match configLayer/execution/projectsRegistry.ts)')
+        choice(name: 'TEST_ENV', choices: ['dev', 'test', 'uat', 'nft'],
+               description: 'Not every brand has every env - the Validate parameters stage checks this')
+        choice(name: 'AGENT_PORTAL_AUTH', choices: ['skip', 'allianz', 'sapiens', 'sapiensKeycloak'],
+               description: 'Agent portal auth mode used by global-setup.ts')
+        string(name: 'TEST_FILTER', defaultValue: '',
+               description: 'Required. Passed to `playwright test -g`, e.g. a tag like @SmokeAnnualPolicyAndPayment')
+        choice(name: 'VIDEO_MODE', choices: ['off', 'on', 'retain-on-failure', 'on-first-retry'],
+               description: 'Video recording of each test, attached to the Playwright and Allure reports. Default off. on-first-retry needs RETRIES of 1 or more')
+        choice(name: 'RETRIES', choices: ['0', '1', '2'],
+               description: 'Retries of a failed test. Keep 0 unless needed: a retried purchase can pay twice')
+        string(name: 'TESTING_API_KEY_CREDENTIAL_ID', defaultValue: 'testing-api-key',
+               description: 'Optional shared Secret text credential for renewal testing API. Missing/blank does not block other tests.')
+        string(name: 'TESTING_API_AUTH_CREDENTIAL_ID', defaultValue: 'testing-api-auth',
+               description: 'Optional shared Username with password credential for testing API Basic auth. Missing/blank is allowed.')
+        booleanParam(name: 'GENERATE_ALLURE_REPORT', defaultValue: false,
+                     description: 'Needs the Allure Jenkins plugin + "Allure Commandline" tool configured in Jenkins')
+        string(name: 'RECIPIENT_EMAILS', defaultValue: '',
+               description: 'Optional. Comma-separated emails that receive the results summary. Leave empty to skip the email.')
+    }
+
+    environment {
+        CI = 'true'
+        KEEP_BROWSER_OPEN = 'false'
+        PWDEBUG = ''
+        EVIDENCEFACTORY_AUTO_GENERATE = 'false'
+        // The Playwright image's default npm cache dir (/.npm) is root-owned, but this container
+        // runs as a non-root user - point npm's cache inside the workspace instead so `npm ci`
+        // doesn't need root/sudo access.
+        npm_config_cache = "${WORKSPACE}/.npm-cache"
+    }
+
+    options {
+        buildDiscarder(logRotator(daysToKeepStr: '60', numToKeepStr: '20'))
+    }
+
+    stages {
+
+        stage('Validate parameters') {
+            steps {
+                sh 'node configLayer/execution/validateReportPaths.cjs'
+
+                sh '''
+                    if [ -z "$(echo "${TEST_FILTER}" | tr -d '[:space:]')" ]; then
+                        echo "TEST_FILTER is required - an empty filter would run the entire suite."
+                        exit 1
+                    fi
+
+                    # AllianzOnline Motor and Home share one env folder (see loadEnvironment.ts).
+                    case "${PROJECT_NAME}" in
+                        allianzOnlineMotor|allianzOnlineHome) ENV_DIR=allianzOnline ;;
+                        *) ENV_DIR="${PROJECT_NAME}" ;;
+                    esac
+
+                    ENV_FILE="configLayer/environments/${ENV_DIR}/.env.${TEST_ENV}"
+                    if [ ! -f "${ENV_FILE}" ]; then
+                        echo "No env file for ${PROJECT_NAME} + ${TEST_ENV} (expected ${ENV_FILE})."
+                        echo "Available for ${PROJECT_NAME}:"
+                        ls -a "configLayer/environments/${ENV_DIR}" | grep -E '^\\.env\\.[a-z]+$' | sed 's/^\\.env\\./  /'
+                        exit 1
+                    fi
+                '''
+            }
+        }
+
+        stage('Install dependencies') {
+            steps {
+                sh '''
+                    node --version
+                    npm --version
+                    npm ci
+
+                    # Allure 2 CLI needs Java and the Playwright image has none: fetch a JRE into the
+                    # workspace (kept between builds, so this only downloads once).
+                    if [ "${GENERATE_ALLURE_REPORT}" = "true" ] && [ ! -x .allure-jre/bin/java ]; then
+                        mkdir -p .allure-jre
+                        node -e "fetch('https://api.adoptium.net/v3/binary/latest/17/ga/linux/x64/jre/hotspot/normal/eclipse').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then(b => require('fs').writeFileSync('.allure-jre.tar.gz', Buffer.from(b)))"
+                        tar -xzf .allure-jre.tar.gz -C .allure-jre --strip-components=1
+                        rm -f .allure-jre.tar.gz
+                    fi
+                '''
+            }
+        }
+
+        stage('Run Playwright tests') {
+            steps {
+                // The workspace persists between builds - clear last run's output so a stale
+                // results.xml can never be mistaken for this run's results.
+                sh '''
+                    node -e "const fs = require('node:fs'); const p = require('./configLayer/execution/reportPaths.json'); require('./configLayer/execution/validateReportPaths.cjs').validateReportPaths(); for (const output of [p.json, p.junit, p.playwrightHtml, p.testResults, p.allureResults, p.commonJob, 'custom-test-reports']) fs.rmSync(output, { recursive: true, force: true });"
+                '''
+
+                script {
+                    evidenceFactoryPrepared = true
+
+                    // Binds Jenkins-stored secrets as real env vars for this step only. These
+                    // values live in the gitignored .env.local.<env> file locally, which doesn't
+                    // exist in this workspace, so nothing overrides them - see
+                    // configLayer/execution/loadEnvironment.ts. The IDs below must exist in Jenkins.
+                    // Ferry's accounts are used for every brand for now - per-brand accounts TBD.
+                    def credentials = [
+                        string(credentialsId: 'ferry-gmail-client-id', variable: 'GMAIL_CLIENT_ID'),
+                        string(credentialsId: 'ferry-gmail-client-secret', variable: 'GMAIL_CLIENT_SECRET'),
+                        string(credentialsId: 'ferry-gmail-refresh-token', variable: 'GMAIL_REFRESH_TOKEN')
+                    ]
+                    // Only needed when global setup logs in, so `skip` runs don't require it.
+                    if (params.AGENT_PORTAL_AUTH != 'skip') {
+                        credentials << usernamePassword(credentialsId: 'ferry-agent-portal',
+                                                        usernameVariable: 'AGENT_PORTAL_EMAIL',
+                                                        passwordVariable: 'AGENT_PORTAL_PASSWORD')
+                    }
+
+                    withCredentials(credentials) {
+                        def testingApi = load('configLayer/execution/optionalTestingApiCredentials.groovy')
+                        testingApi.call([
+                            keyCredentialId: params.TESTING_API_KEY_CREDENTIAL_ID,
+                            authCredentialId: params.TESTING_API_AUTH_CREDENTIAL_ID
+                        ]) {
+                            // Playwright exits 1 both for failed tests and for run-level errors, so
+                            // don't fail here - the next stage decides using results.xml.
+                            env.PLAYWRIGHT_EXIT_CODE = sh(returnStatus: true, script: '''
+                                npx cross-env \
+                                    PROJECT=${PROJECT_NAME} \
+                                    ENV=${TEST_ENV} \
+                                    AGENT_PORTAL_AUTH=${AGENT_PORTAL_AUTH} \
+                                    VIDEO_MODE=${VIDEO_MODE} \
+                                    RETRIES=${RETRIES} \
+                                    playwright test -g "${TEST_FILTER}"
+                            ''').toString()
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Evaluate test results') {
+            steps {
+                script {
+                    def reportPaths = readReportPaths()
+                    def exitCode = env.PLAYWRIGHT_EXIT_CODE
+                    if (!fileExists(reportPaths.junit)) {
+                        error("Playwright exited with ${exitCode} without writing ${reportPaths.junit} - tests did not run.")
+                    }
+
+                    // Marks the build UNSTABLE by itself when any test failed. Also feeds the
+                    // Test Result Trend graph on the job page.
+                    def summary = junit(testResults: reportPaths.junit)
+
+                    // Kept for the results email, which is sent from post.
+                    env.TESTS_TOTAL = summary.totalCount.toString()
+                    env.TESTS_PASSED = summary.passCount.toString()
+                    env.TESTS_FAILED = summary.failCount.toString()
+                    env.TESTS_SKIPPED = summary.skipCount.toString()
+
+                    if (summary.totalCount == 0) {
+                        error('No tests ran - TEST_FILTER matched nothing, or global setup failed (see log above).')
+                    }
+                    if (exitCode != '0' && summary.failCount == 0) {
+                        error("Playwright exited with ${exitCode} but reported no failed tests - run-level error (see log above).")
+                    }
+                    echo "Tests: ${summary.passCount} passed, ${summary.failCount} failed, ${summary.skipCount} skipped."
+                }
+            }
+        }
+
+    }
+
+    post {
+        always {
+            script {
+                if (evidenceFactoryPrepared) {
+                    def reportPaths = readReportPaths()
+                    archiveArtifacts artifacts: "${reportPaths.playwrightHtml}/**,${reportPaths.testResults}/**,custom-test-reports/**",
+                                     allowEmptyArchive: true
+
+                    // catchError marks report problems as UNSTABLE. It never improves the result, so an
+                    // already-FAILED build stays FAILED.
+                    catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE', message: 'Playwright HTML report could not be published') {
+                        // Requires the "HTML Publisher" Jenkins plugin. Publishes Playwright's own HTML
+                        // report as a build tab, with screenshots/traces viewable inline.
+                        publishHTML(target: [
+                            allowMissing: false,
+                            alwaysLinkToLastBuild: true,
+                            keepAll: true,
+                            reportDir: reportPaths.playwrightHtml,
+                            reportFiles: 'index.html',
+                            reportName: 'Playwright Report'
+                        ])
+                    }
+
+                    if (params.GENERATE_ALLURE_REPORT) {
+                        catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE', message: 'Allure report could not be generated') {
+                            // Requires the "Allure Jenkins Plugin" + an "Allure Commandline" tool in
+                            // Global Tool Configuration. The plugin carries history between builds itself.
+                            // The CLI runs inside this container; JAVA_HOME is the JRE downloaded by the
+                            // Install dependencies stage.
+                            withEnv(["JAVA_HOME=${env.WORKSPACE}/.allure-jre"]) {
+                                allure(includeProperties: false, results: [[path: reportPaths.allureResults]])
+                            }
+                        }
+                    }
+
+                    catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE', catchInterruptions: false,
+                               message: 'EvidenceFactory report could not be generated') {
+                        withEnv([
+                            "ENV=${params.TEST_ENV}",
+                            "EVIDENCEFACTORY_PROJECT=${params.PROJECT_NAME}",
+                            "EVIDENCEFACTORY_JSON_FILE=${reportPaths.json}",
+                            'EVIDENCEFACTORY_INCLUDE_COMMON_JOB=false',
+                            'EVIDENCEFACTORY_ALLURE_REPORT_DIR='
+                        ]) {
+                            def output = sh(returnStdout: true, script: '''
+                                node -r ts-node/register -e "require('./reportingLayer/evidenceFactory').generateEvidenceFactory().then(file => console.log('EVIDENCEFACTORY_OUTPUT=' + require('node:path').relative(process.cwd(), file))).catch(error => { console.error(error); process.exitCode = 1; })"
+                            ''').trim()
+                            echo output
+                            def result = output.readLines().find { it.startsWith('EVIDENCEFACTORY_OUTPUT=') }
+                            if (!result) error('EvidenceFactory did not return its output file.')
+                            def outputFile = result.substring('EVIDENCEFACTORY_OUTPUT='.length())
+                            def outputRoot = sh(returnStdout: true, script: '''
+                                node -e "const path = require('node:path'); const p = require('./configLayer/execution/reportPaths.json'); console.log(path.relative(process.cwd(), path.resolve(p.evidenceFactoryOutput)));"
+                            ''').trim()
+                            if (!outputFile.startsWith("${outputRoot}/") || !fileExists(outputFile)) {
+                                error('EvidenceFactory returned an invalid output file.')
+                            }
+                            def runDirectory = outputFile.substring(0, outputFile.lastIndexOf('/'))
+                            archiveArtifacts artifacts: "${runDirectory}/**", allowEmptyArchive: false
+                        }
+                    }
+                }
+            }
+
+            // Last, so the subject shows the final result including report problems.
+            script {
+                sendResultsEmail()
+            }
+        }
+    }
+}
+
+def readReportPaths() {
+    def text = readFile('configLayer/execution/reportPaths.json')
+    return parseReportPaths(text)
+}
+
+@com.cloudbees.groovy.cps.NonCPS
+def parseReportPaths(String text) {
+    return new groovy.json.JsonSlurperClassic().parseText(text)
+}
+
+// Based on sendTestEmail() in testReporting.groovy from the Selenium repo. Needs the
+// "Email Extension" plugin, which that job already uses on this Jenkins.
+def sendResultsEmail() {
+    def recipients = params.RECIPIENT_EMAILS?.trim()
+    if (!recipients) {
+        echo '[EMAIL] Skipped: RECIPIENT_EMAILS is empty.'
+        return
+    }
+
+    def result = currentBuild.currentResult
+    def subject = "${params.PROJECT_NAME} ${params.TEST_ENV} Playwright Test Results - ${env.JOB_NAME} #${env.BUILD_NUMBER} (${result})"
+    def sender = env.TEST_EMAIL_FROM?.trim() ?: 'noreply@athenapaas.com'
+
+    try {
+        emailext subject: subject, mimeType: 'text/html', body: resultsEmailBody(result),
+                 to: recipients, from: sender
+        // emailext returning only means Jenkins handed it to SMTP, not that it was delivered.
+        echo "[EMAIL] Sent to ${recipients} (result: ${result})."
+    } catch (org.jenkinsci.plugins.workflow.steps.FlowInterruptedException e) {
+        throw e
+    } catch (Exception e) {
+        // A notification problem must not change the test result.
+        echo "[EMAIL] FAILED: ${e.class.name}: ${e.message}"
+    }
+}
+
+def resultsEmailBody(String result) {
+    def total = (env.TESTS_TOTAL ?: '0') as Integer
+    def runDetails = """
+    <ul>
+      <li>Project: <b>${params.PROJECT_NAME}</b></li>
+      <li>Environment: <b>${params.TEST_ENV}</b></li>
+      <li>Test filter: <b>${escapeHtml(params.TEST_FILTER)}</b></li>
+    </ul>"""
+
+    if (total == 0) {
+        return """
+    <p>Playwright test run <b>${env.JOB_NAME}</b> (build <b>#${env.BUILD_NUMBER}</b>) finished with
+       <b>${result}</b>, but no test results are available.</p>
+    ${runDetails}
+    <p>Check <a href="${env.BUILD_URL}console">the build console</a> for the error.</p>
+    <p>Athena Automated Test System</p>"""
+    }
+
+    def passed = (env.TESTS_PASSED ?: '0') as Integer
+    def pct = String.format('%.1f', 100.0 * passed / total)
+    def allureLink = params.GENERATE_ALLURE_REPORT
+        ? "<li>Allure report: <a href=\"${env.BUILD_URL}allure/\">Allure Report</a></li>"
+        : ''
+
+    return """
+    <p>Playwright test run <b>${env.JOB_NAME}</b> (build <b>#${env.BUILD_NUMBER}</b>) finished with
+       <b>${result}</b> (${new Date().format('yyyy-MM-dd')}).</p>
+    ${runDetails}
+
+    <h2>Test summary</h2>
+    <ul>
+      <li>Total tests: <b>${total}</b></li>
+      <li>Passed: <b>${passed}</b> (${pct}%)</li>
+      <li>Failed: <b>${env.TESTS_FAILED}</b></li>
+      <li>Skipped: <b>${env.TESTS_SKIPPED}</b></li>
+    </ul>
+
+    <h2>Reports</h2>
+    <ul>
+      <li>Playwright report (screenshots, traces, videos): <a href="${env.BUILD_URL}Playwright_20Report/">Playwright Report</a></li>
+      ${allureLink}
+      <li>Test results and history: <a href="${env.BUILD_URL}testReport/">Test Results</a></li>
+      <li>Build console: <a href="${env.BUILD_URL}console">Console Output</a></li>
+    </ul>
+
+    <p>Athena Automated Test System</p>"""
+}
+
+// TEST_FILTER is free text typed into the job form, so escape it before putting it in HTML.
+def escapeHtml(String text) {
+    return (text ?: '').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
+}
+
+
+============================================================
+FILE: .dependency-cruiser.cjs
+============================================================
+/**
+ * Import rules for automationLayer/insurance, checked on resolved file paths (so relative imports
+ * and aliases are both caught). `npm run deps:check` fails on any error. The first group mirrors the
+ * boundaries in eslint.config.js; the rest covers what ESLint cannot see (screens reached through
+ * relative paths, circular imports, domain and shared code reaching browser code).
+ */
+const INSURANCE = '^automationLayer/insurance';
+const LEGACY_SCREENS = '^automationLayer/(athena|ferry/pages|PCW|common)/';
+const NOT_UNIT_TESTS = '^automationLayer/insurance/unitTests/';
+
+/** @type {import('dependency-cruiser').IConfiguration} */
+module.exports = {
+  forbidden: [
+    {
+      name: 'shared-no-business',
+      comment: 'shared/ is used by every business and must not import one of them.',
+      severity: 'error',
+      from: { path: `${INSURANCE}/shared/` },
+      to: { path: `${INSURANCE}/(lv|ferry)/` },
+    },
+    {
+      name: 'lv-ferry-separate',
+      comment: 'lv/ and ferry/ are separate businesses: share through shared/ instead.',
+      severity: 'error',
+      from: { path: `${INSURANCE}/lv/` },
+      to: { path: `${INSURANCE}/ferry/` },
+    },
+    {
+      name: 'ferry-lv-separate',
+      comment: 'lv/ and ferry/ are separate businesses: share through shared/ instead.',
+      severity: 'error',
+      from: { path: `${INSURANCE}/ferry/` },
+      to: { path: `${INSURANCE}/lv/` },
+    },
+    {
+      name: 'domain-no-navigation-tests-framework',
+      comment: 'businessDomain knows nothing about portals, tests or the journey engine.',
+      severity: 'error',
+      from: { path: `${INSURANCE}/(lv|ferry|shared)/businessDomain/` },
+      to: {
+        path: [
+          `${INSURANCE}/(lv|ferry|shared)/(navigation|automatedTests|automatedNavigation)/`,
+          `${INSURANCE}/shared/(framework|data)/`,
+        ],
+      },
+    },
+    {
+      name: 'domain-no-screen-classes',
+      comment: 'Domain data must not depend on browser code (existing screen classes).',
+      severity: 'error',
+      from: { path: `${INSURANCE}/(lv|ferry|shared)/businessDomain/` },
+      to: { path: LEGACY_SCREENS },
+    },
+    {
+      name: 'navigation-no-tests',
+      comment: 'navigation is used by tests, never the other way round.',
+      severity: 'error',
+      from: { path: `${INSURANCE}/(lv|ferry|shared)/navigation/` },
+      to: { path: `${INSURANCE}/(lv|ferry|shared)/(automatedTests|automatedNavigation)/` },
+    },
+    {
+      name: 'screens-no-insurance',
+      comment:
+        'Screen classes must not depend on insurance orchestration or data. This also means a page never imports a journey or entry: journeys and entries call pages, not the reverse.',
+      severity: 'error',
+      // One deliberate exception: the legacy GoCompare partner email wrapper re-exports the pure
+      // function that now lives with the LV business data.
+      from: { path: LEGACY_SCREENS, pathNot: '^automationLayer/common/goCompareEmail\\.ts$' },
+      to: { path: INSURANCE },
+    },
+    {
+      name: 'shared-no-screen-classes',
+      comment:
+        'shared/ (framework, auth, navigation) must not import the existing screen classes: they differ per business.',
+      severity: 'error',
+      from: { path: `${INSURANCE}/shared/`, pathNot: `${INSURANCE}/shared/fixtures.ts` },
+      to: { path: LEGACY_SCREENS },
+    },
+    {
+      name: 'no-circular',
+      comment: 'Circular imports make load order fragile.',
+      severity: 'error',
+      from: { path: INSURANCE, pathNot: NOT_UNIT_TESTS },
+      to: { circular: true },
+    },
+    {
+      name: 'no-orphans',
+      comment: 'A module nothing imports is dead code or a missing entry point.',
+      severity: 'info',
+      from: {
+        orphan: true,
+        path: INSURANCE,
+        pathNot: [
+          '\\.d\\.ts$',
+          '\\.spec\\.ts$',
+          '\\.test\\.ts$',
+          '(^|/)(playwright\\.config|eslint\\.config)\\.[cm]?[jt]s$',
+        ],
+      },
+      to: {},
+    },
+  ],
+  options: {
+    tsConfig: { fileName: 'tsconfig.json' },
+    tsPreCompilationDeps: true,
+    doNotFollow: { path: ['node_modules'] },
+    exclude: { path: ['\\.json$'] },
+    includeOnly: '^(automationLayer|apiIntegration|reportingLayer|playwright\\.brands\\.config)',
+    reporterOptions: { dot: { collapsePattern: 'node_modules/[^/]+' } },
+  },
+};
+
+
+============================================================
+FILE: eslint.config.js
+============================================================
+const js = require('@eslint/js');
+const tseslint = require('typescript-eslint');
+const playwright = require('eslint-plugin-playwright');
+const prettierConfig = require('eslint-config-prettier');
+
+module.exports = tseslint.config(
+  {
+    ignores: ['node_modules/**', 'test-results/**', 'custom-test-reports/**', '**/*.js'],
+  },
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  {
+    files: ['**/*.ts'],
+    rules: {
+      // Lenient on purpose for now: this repo has ~90+ existing spec files written before
+      // linting existed. Downgraded to warnings so `eslint` is usable immediately without
+      // blocking on a full-repo cleanup; tighten these once the backlog is addressed.
+      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-unused-vars': 'warn',
+      'no-empty': 'warn',
+    },
+  },
+  {
+    files: ['**/tests/**/*.spec.ts', '**/*.spec.ts'],
+    plugins: { playwright },
+    rules: {
+      ...playwright.configs['flat/recommended'].rules,
+      // This repo's tests intentionally chain multiple journeys/assertions per test.
+      'playwright/expect-expect': 'off',
+      'playwright/no-conditional-in-test': 'off',
+    },
+  },
+  // Architecture: which folder of automationLayer/insurance may import which. The rules are
+  // explained in automationLayer/insurance/docs/architecture/Architecture.md ("Layers and rules").
+  // Imports go through the aliases @shared / @lv / @ferry, so the rules match on those.
+  ...boundary(
+    'automationLayer/insurance/shared/**/*.ts',
+    ['@lv/**', '@ferry/**'],
+    'shared/ is used by every business and must not import one of them'
+  ),
+  ...boundary(
+    'automationLayer/insurance/lv/**/*.ts',
+    ['@ferry/**'],
+    'lv/ and ferry/ are separate businesses: share through shared/ instead'
+  ),
+  ...boundary(
+    'automationLayer/insurance/ferry/**/*.ts',
+    ['@lv/**'],
+    'lv/ and ferry/ are separate businesses: share through shared/ instead'
+  ),
+  // businessDomain describes the business (policies, channels, data): it knows nothing about
+  // how a portal is navigated or how tests are written.
+  ...boundary(
+    'automationLayer/insurance/*/businessDomain/**/*.ts',
+    [
+      '@*/navigation/**',
+      '@*/automatedTests/**',
+      '@*/automatedNavigation/**',
+      '@shared/framework/**',
+      '@shared/data/**',
+      'node:fs',
+      'fs',
+    ],
+    'businessDomain must not import navigation, tests or the framework'
+  ),
+  // navigation (pages, journeys, journeyEntries) is used by tests, never the other way round.
+  ...boundary(
+    'automationLayer/insurance/*/navigation/**/*.ts',
+    ['@*/automatedTests/**', '@*/automatedNavigation/**'],
+    'navigation must not import tests'
+  ),
+  // A page only knows its own screen: journeys and entries call pages, not the other way round.
+  // That is the rule below: screen classes may not import anything under automationLayer/insurance.
+  ...boundary(
+    [
+      'automationLayer/athena/**/pages/**/*.ts',
+      'automationLayer/ferry/pages/**/*.ts',
+      'automationLayer/PCW/**/pages/**/*.ts',
+    ],
+    ['@shared/**', '@lv/**', '@ferry/**', 'automationLayer/insurance/**'],
+    'shared pages must not depend on insurance orchestration or business data'
+  ),
+  ...boundary(
+    'automationLayer/athena/commonPages/**/*.ts',
+    ['@shared/**', '@lv/**', '@ferry/**', 'automationLayer/insurance/**'],
+    'shared Athena pages must not depend on insurance orchestration or business data'
+  ),
+  {
+    // Standalone Node CommonJS entry points and source-analysis tools.
+    files: [
+      'configLayer/execution/commonJob/**/*.cjs',
+      'configLayer/execution/validateReportPaths.cjs',
+      'docs/page-object-analysis/**/*.cjs',
+      '.dependency-cruiser.cjs',
+    ],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: {
+        require: 'readonly',
+        module: 'readonly',
+        process: 'readonly',
+        console: 'readonly',
+        __dirname: 'readonly',
+      },
+    },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+  prettierConfig
+);
+
+/** One `no-restricted-imports` rule for the files matching `files`. */
+function boundary(files, groups, message) {
+  return [
+    {
+      files: Array.isArray(files) ? files : [files],
+      rules: {
+        'no-restricted-imports': ['error', { patterns: [{ group: groups, message }] }],
+      },
+    },
+  ];
+}
+
+
+============================================================
+FILE: readme.md
+============================================================
+# Integration Tests
+
+Playwright browser tests for insurance products across Ferry, Britannia, and Allianz Online, using separate development and test environments.
+
+## Start here
+
+| What you need                                          | Read this                                                           |
+| ------------------------------------------------------ | ------------------------------------------------------------------- |
+| Set up automated navigation and see its page list      | [Automated navigation setup](docs/Automated-navigation-setup.md)    |
+| Run tests in VS Code Test Explorer, npm, or a terminal | [Running tests for QA](docs/Running-tests-for-QA.md)                |
+| Find reports, screenshots, traces, and video settings  | [Reporting](docs/Reporting.md)                                      |
+| Check code and formatting before committing            | [Linting and formatting](docs/LINTING.md)                           |
+| Understand commit and merge checks                     | [Quality gates](docs/QUALITY_GATES.md)                              |
+| Explore the new framework (Insurance)                  | [Insurance framework overview](automationLayer/insurance/README.md) |
+
+## Two frameworks in this repository
+
+For Jenkins discovery and execution in portions across both frameworks, see the
+[common test job setup guide](docs/Jenkins-common-test-job.md).
+
+The **old framework (Athena)** is a set of per-brand test scripts. It is maintained until its suites are migrated. Its tests are spread over `automationLayer/athena` (Allianz motor and home, Britannia), `automationLayer/ferry` and `automationLayer/PCW/Goco`.
+
+The **new framework (Insurance)** under `automationLayer/insurance` is where new tests are written. It splits tests, journeys, business data and brand settings into separate layers, so a scenario is written once and runs once per brand. It is part of the Jenkins quality gate and the common test job. Migration is not finished: assess coverage in each framework separately, because similar test names do not establish equivalent coverage.
+
+Both frameworks use the same page classes (`automationLayer/athena/carInsurance/britannia/pages`, `athena/commonPages`, `ferry/pages`, `PCW/Goco/pages`). For a layer-by-layer picture of the differences, open the [architecture comparison diagram](docs/architecture-comparison.html).
+
+|                      | Old framework (Athena)                                                        | New framework (Insurance)                                                      |
+| -------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Test location        | `automationLayer/athena`, `automationLayer/ferry`, `automationLayer/PCW/Goco` | `automationLayer/insurance`                                                    |
+| Test Explorer config | A brand-specific config, such as `playwright.ferry.config.ts`                 | `playwright.brands.config.ts`                                                  |
+| Selection            | Config selects suite; browser project is `chromium`                           | Brand projects: `allianz`, `britannia`, `audi`, `cupra`, `seat`, `skoda`, `vw` |
+| npm shortcuts        | `test:<project>:<environment>`                                                | `brands:<brand>:test`                                                          |
+| Setup                | Global setup converts Excel data and optionally signs in                      | Setup dependencies convert workbooks; agent journeys sign in when needed       |
+
+The [QA running guide](docs/Running-tests-for-QA.md#3-which-configuration-should-i-select) lists configurations and available environments.
+
+## Setup
+
+1. Install a supported Node.js version. See `engines` in [package.json](package.json): `^20.19.0 || ^22.13.0 || >=24`.
+2. Clone the repository and open its root folder in VS Code. Install **Playwright Test for VSCode** if using Test Explorer.
+3. From the repository root, install dependencies and Chromium:
+
+   ```powershell
+   npm.cmd ci
+   npx.cmd playwright install chromium
+   ```
+
+4. In the relevant `configLayer/environments/<folder>`, copy `.env.local.example` to `.env.local.<ENV>` for the environment needed, such as `.env.local.test`. Examples exist in the Ferry, Britannia, and Allianz Online folders. Ask the team for required credentials and certificates. Local override files are git-ignored; never commit credentials.
+5. Select the intended framework, configuration, brand, and environment. Not every brand has every environment.
+
+Examples use Windows PowerShell. The `.cmd` endings avoid execution-policy errors involving `npm.ps1` and `npx.ps1`. In other shells, use `npm` and `npx`.
+
+## Running tests
+
+### VS Code Test Explorer
+
+For the old framework, select a brand-specific configuration such as `playwright.ferry.config.ts`, enable its `chromium` project, and run the desired test from the tree. Put run variables such as `ENV` and `AGENT_PORTAL_AUTH` inside `playwright.env` in `.vscode/settings.json`.
+
+For the new framework, select `playwright.brands.config.ts` and enable the desired brand project. Available brands depend on matching environment files: LV brands currently appear for `ENV=test`, but not `ENV=dev`.
+
+The default `playwright.config.ts` selects old-framework tests only when `PROJECT` is set; otherwise it intentionally discovers no tests. Brand-specific wrappers avoid needing that variable in Test Explorer.
+
+See [Test Explorer instructions](docs/Running-tests-for-QA.md#4-running-from-vs-code-test-explorer) for settings and troubleshooting.
+
+### npm shortcuts: old framework
+
+List tests first, then run the intended selection:
+
+```powershell
+npm.cmd run test:ferry:test -- --list
+npm.cmd run test:ferry:test -- --grep "part of the test title"
+```
+
+Other shortcuts include `test:ferry:dev`, `test:britannia:test`, `test:britannia:uat`, `test:britannia:nft`, `test:allianzOnlineMotor:test`, and `test:allianzOnlineHome:test`.
+
+Use **`--` before extra Playwright options** so npm forwards them. Without filters, these scripts run the whole selected suite.
+
+### npm shortcuts: new framework (Insurance)
+
+```powershell
+npm.cmd run brands:allianz:test -- --list
+npm.cmd run brands:allianz:test -- --grep @DeploymentSmokeTest
+```
+
+Equivalent test-environment shortcuts exist for `britannia`, `audi`, `cupra`, `seat`, `skoda`, and `vw`.
+
+### Explicit terminal commands
+
+Specify settings directly instead of using a saved npm shortcut:
+
+```powershell
+# Old framework: Ferry, test environment, discovery only
+npx.cmd cross-env PROJECT=ferry ENV=test AGENT_PORTAL_AUTH=skip playwright test --list
+
+# New framework: Allianz, test environment, discovery only
+npx.cmd cross-env ENV=test playwright test -c playwright.brands.config.ts --project=allianz --list
+```
+
+Remove `--list` and add a file or `--grep` filter to execute the required tests. Test Explorer settings do not configure terminal runs, and npm shortcuts do not configure Test Explorer. See [where each parameter belongs](docs/Running-tests-for-QA.md#7-where-each-setting-belongs).
+
+### Agent portal login
+
+In the old framework, `AGENT_PORTAL_AUTH` controls startup authentication: `skip`, `sapiens`, `allianz`, or `sapiensKeycloak`. Existing `test:...` scripts use `skip`, which skips the global startup login and its saved state.
+
+In the new framework, agent journeys sign in when needed. A valid authentication mode overrides the brand default; `skip` leaves on-demand authentication enabled. See [startup differences](docs/Running-tests-for-QA.md#9-what-happens-after-you-click-run).
+
+## Exploring the new framework (Insurance)
+
+Its [framework unit tests](automationLayer/insurance/unitTests/README.md) run without websites or browser setup using `npm.cmd run test:unit`. Run `npm.cmd run typecheck:insurance` for all new-framework specs, fixtures, implementation and unit tests, independently of the repository-wide typecheck. `typecheck:unit` remains a smaller local check.
+
+Start at [automationLayer/insurance/README.md](automationLayer/insurance/README.md). It routes business readers to business data and test folders, QAs to test-writing guidance, and developers to architecture documentation.
+
+For more detail:
+
+- [Documentation index](automationLayer/insurance/docs/README.md): architecture, deeper explanations, and Selenium migration notes.
+- [Architecture](automationLayer/insurance/docs/architecture/Architecture.md): design, folder map, and responsibilities.
+- [How to](automationLayer/insurance/docs/architecture/HowTo.md): recipes for tests and framework changes.
+
+Run `npm.cmd run docs:check` to check local documentation links in the framework, root guides and root `docs` folder.
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\playwright.allianzOnlineHome.config.ts
+============================================================
+import { createConfig } from './playwright.config.base';
+
+export default createConfig('allianzOnlineHome');
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\playwright.allianzOnlineMotor.config.ts
+============================================================
+import { createConfig } from './playwright.config.base';
+
+export default createConfig('allianzOnlineMotor');
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\playwright.brands.config.ts
+============================================================
+import { defineConfig, devices, Project } from '@playwright/test';
+import { brands, BrandName } from './automationLayer/insurance/allBrands';
+import { hasEnvironment } from './automationLayer/insurance/shared/brands/BrandConfig';
+import { parseRetries, videoOption } from './configLayer/execution/playwrightArtifacts';
+import reportPaths from './configLayer/execution/reportPaths.json';
+import {
+  ACTION_TIMEOUT,
+  EXPECT_TIMEOUT,
+  NAVIGATION_TIMEOUT,
+} from './configLayer/execution/timeouts';
+import { validateReportPaths } from './configLayer/execution/validateReportPaths.cjs';
+
+/**
+ * Brand-agnostic suite: the same specs under automationLayer/insurance run once per brand,
+ * as one Playwright project per brand. A brand only runs the product folders it sells
+ * (Britannia: motor; Allianz: motor and home) plus the brand-neutral ones. Specs are in tests/lv
+ * (Allianz, Britannia) and tests/ferry (the Ferry brands: audi, cupra, seat, skoda, vw).
+ *
+ *   npx cross-env ENV=test playwright test -c playwright.brands.config.ts --project=allianz
+ *   npx cross-env ENV=test playwright test -c playwright.brands.config.ts --project=britannia --grep @DeploymentSmokeTest
+ *
+ * The legacy per-brand configs (playwright.config.ts with PROJECT=...) are unaffected.
+ */
+
+validateReportPaths();
+
+process.env.ENV ??= 'test';
+const env = process.env.ENV;
+
+// Navigation is enabled separately for Jenkins runs.
+const isCI = process.env.CI === 'true';
+const suite = process.env.TEST_SUITE;
+if (suite && !['tests', 'navigation', 'all'].includes(suite)) {
+  throw new Error('TEST_SUITE must be tests, navigation, or all');
+}
+const includeNavigation =
+  process.env.INCLUDE_NAVIGATION === 'true' || suite === 'navigation' || suite === 'all';
+
+/** Ferry has one workbook for all five brands, so one setup project converts it for all of them. */
+function setupProjectName(name: BrandName): string {
+  return brands[name].suite === 'ferry' ? 'ferry-setup' : `${name}-setup`;
+}
+
+const setupProjectsAdded = new Set<string>();
+
+function brandProjects(name: BrandName): Project[] {
+  const definition = brands[name];
+  if (!hasEnvironment(definition, env)) {
+    console.warn(
+      `Skipping brand "${name}": no .env.${env} in configLayer/environments/${definition.envFolder}`
+    );
+    return [];
+  }
+
+  // Navigation is indexed by application, then product and operation. Preserve each
+  // brand's product boundaries. Third-party NB entry lives beside the PCW harness.
+  const testMatch =
+    definition.suite === 'ferry'
+      ? ['ferry/automatedTests/**/*.spec.ts', 'ferry/automatedNavigation/**/*.spec.ts']
+      : [
+          ...definition.products.flatMap((p) => [
+            `lv/automatedTests/${p}/**/*.spec.ts`,
+            `lv/automatedNavigation/customerPortal/${p}/**/*.spec.ts`,
+            `lv/automatedNavigation/agentPortal/${p}/**/*.spec.ts`,
+          ]),
+          'lv/automatedTests/agentPortal/**/*.spec.ts',
+        ];
+  const setupName = setupProjectName(name);
+  // The brand project comes before its setup project: the VS Code extension enables only the
+  // first project of a config by default. Setup still runs first, as a dependency.
+  const projects: Project[] = [
+    {
+      name,
+      testMatch: testMatch.filter(
+        (pattern) =>
+          !suite ||
+          suite === 'all' ||
+          pattern.includes(suite === 'navigation' ? '/automatedNavigation/' : '/automatedTests/')
+      ),
+      dependencies: [setupName],
+      use: { ...devices['Desktop Chrome'], brandName: name },
+    },
+  ];
+  if (!setupProjectsAdded.has(setupName)) {
+    setupProjectsAdded.add(setupName);
+    projects.push({
+      name: setupName,
+      testMatch: /brand.setup.ts/,
+      use: { brandName: name },
+    });
+  }
+  return projects;
+}
+
+/** Env values are strings; Playwright wants a number or a percentage string ("50%"). */
+function parseWorkers(value: string | undefined): number | string {
+  if (!value) {
+    return 1;
+  }
+  if (/^\d+%$/.test(value)) {
+    return value;
+  }
+  const count = Number(value);
+  if (!Number.isInteger(count) || count < 1) {
+    throw new Error(
+      `WORKERS must be a positive whole number or a percentage like 50%, got "${value}"`
+    );
+  }
+  return count;
+}
+
+const retries = parseRetries();
+
+export default defineConfig({
+  testDir: './automationLayer/insurance',
+  testIgnore: isCI ? (includeNavigation ? [] : ['**/automatedNavigation/**']) : [],
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  // 0 unless RETRIES is set: a retried purchase could pay twice. Needed for VIDEO_MODE=on-first-retry.
+  retries,
+  // Parallel workers: WORKERS=4 or WORKERS=50% (of CPU cores); the --workers CLI flag overrides
+  // it. Defaults to 1 because the test env is slow and every test pays with the same card.
+  workers: parseWorkers(process.env.WORKERS),
+  outputDir: reportPaths.testResults,
+  reporter: [
+    ['list'],
+    // ['./reportingLayer/custom-html-reporter.js'],
+    ['html', { open: 'never', outputFolder: reportPaths.playwrightHtml }],
+    ['json', { outputFile: reportPaths.json }],
+    ['junit', { outputFile: reportPaths.junit }],
+    [
+      './reportingLayer/reporters/brand-allure-reporter.ts',
+      { resultsDir: reportPaths.allureResults },
+    ],
+    ['./reportingLayer/reporters/evidenceReporter.ts'],
+  ],
+  // Per-test timeout comes from the shared fixtures (10 min, as in Selenium).
+  expect: { timeout: EXPECT_TIMEOUT },
+  use: {
+    ignoreHTTPSErrors: env === 'localhost',
+    trace: 'retain-on-failure',
+    screenshot: { mode: 'only-on-failure', fullPage: true },
+    // VIDEO_MODE: off (default), on, retain-on-failure, on-first-retry. See docs/Reporting.md.
+    video: videoOption(retries),
+    actionTimeout: ACTION_TIMEOUT,
+    navigationTimeout: NAVIGATION_TIMEOUT,
+    headless: process.env.CI === 'true',
+  },
+  projects: (Object.keys(brands) as BrandName[]).flatMap(brandProjects),
+});
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\playwright.britannia.config.ts
+============================================================
+import { createConfig } from './playwright.config.base';
+
+export default createConfig('britannia');
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\playwright.britanniaDJDeclines.config.ts
+============================================================
+process.env.PROJECT = 'britannia_Declines';
+
+import { createConfig } from './playwright.config.base';
+
+export default createConfig('britannia_Declines');
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\playwright.config.base.ts
+============================================================
+import { defineConfig, devices } from '@playwright/test';
+import { loadEnvironment } from './configLayer/execution/loadEnvironment';
+import { getProjectConfig } from './configLayer/execution/projectsRegistry';
+import { parseRetries, videoOption } from './configLayer/execution/playwrightArtifacts';
+import reportPaths from './configLayer/execution/reportPaths.json';
+import {
+  ACTION_TIMEOUT,
+  EXPECT_TIMEOUT,
+  NAVIGATION_TIMEOUT,
+} from './configLayer/execution/timeouts';
+
+import { validateReportPaths } from './configLayer/execution/validateReportPaths.cjs';
+
+/**
+ * @see https://playwright.dev/docs/test-configuration
+ */
+export function createConfig(project: string | undefined) {
+  validateReportPaths();
+
+  const { testDir } = getProjectConfig(project);
+  loadEnvironment(project);
+
+  const authMode = process.env.AGENT_PORTAL_AUTH;
+  const retries = parseRetries();
+
+  return defineConfig({
+    testDir,
+    /* Run tests in files in parallel */
+    fullyParallel: true,
+    /* Fail the build on CI if you accidentally left test.only in the source code. */
+    forbidOnly: !!process.env.CI,
+    /* 0 unless RETRIES is set: a retried purchase could pay twice. Needed for VIDEO_MODE=on-first-retry. */
+    retries,
+    /* Opt out of parallel tests on CI. */
+    workers: 3,
+    outputDir: reportPaths.testResults,
+    /* Reporter to use. See https://playwright.dev/docs/test-reporters */
+    reporter: [
+      ['list'],
+      // ['./reportingLayer/custom-html-reporter.js'],
+      ['html', { open: 'never', outputFolder: reportPaths.playwrightHtml }],
+      ['json', { outputFile: reportPaths.json }],
+      ['junit', { outputFile: reportPaths.junit }],
+      ['allure-playwright', { resultsDir: reportPaths.allureResults }],
+      ['./reportingLayer/reporters/evidenceReporter.ts'],
+    ],
+    globalSetup: require.resolve('./global-setup.ts'),
+    timeout: 300000, // 5 minutes for all tests
+    expect: { timeout: EXPECT_TIMEOUT },
+    /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
+    use: {
+      /* Base URL to use in actions like `await page.goto('')`. */
+      // baseURL: 'http://localhost:3000',
+
+      trace: 'on-first-retry',
+      /* Capture a screenshot right after a test fails, saved under test-results */
+      screenshot: { mode: 'only-on-failure', fullPage: true },
+      /* VIDEO_MODE: off (default), on, retain-on-failure or on-first-retry. See docs/Reporting.md. */
+      video: videoOption(retries),
+      /* Without these, a single stuck click/waitFor/goto waits out the whole 5-minute test
+         timeout (e.g. when an environment shows an error page). Calls that pass their own
+         `timeout` keep it. Raise per call for genuinely slow steps rather than here. */
+      actionTimeout: ACTION_TIMEOUT,
+      navigationTimeout: NAVIGATION_TIMEOUT,
+      headless: process.env.CI === 'true',
+
+      storageState:
+        authMode === 'skip' ? undefined : `automationLayer/athena/agentPortalAuth/auth.json`,
+    },
+
+    /* Configure projects for major browsers */
+    projects: [
+      {
+        name: 'chromium',
+        use: { ...devices['Desktop Chrome'] },
+      },
+
+      // {
+      //   name: 'firefox',
+      //   use: { ...devices['Desktop Firefox'] },
+      // },
+
+      // {
+      //   name: 'webkit',
+      //   use: { ...devices['Desktop Safari'] },
+      // },
+
+      /* Test against mobile viewports. */
+      // {
+      //   name: 'Mobile Chrome',
+      //   use: { ...devices['Pixel 5'] },
+      // },
+      // {
+      //   name: 'Mobile Safari',
+      //   use: { ...devices['iPhone 12'] },
+      // },
+
+      /* Test against branded browsers. */
+      // {
+      //   name: 'Microsoft Edge',
+      //   use: { ...devices['Desktop Edge'], channel: 'msedge' },
+      // },
+      // {
+      //   name: 'Google Chrome',
+      //   use: { ...devices['Desktop Chrome'], channel: 'chrome' },
+      // },
+    ],
+
+    /* Run your local dev server before starting the tests */
+    // webServer: {
+    //   command: 'npm run start',
+    //   url: 'http://localhost:3000',
+    //   reuseExistingServer: !process.env.CI,
+    // },
+  });
+}
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\playwright.config.ts
+============================================================
+import { defineConfig } from '@playwright/test';
+import { createConfig } from './playwright.config.base';
+
+// Real invocations always set PROJECT explicitly: npm scripts pass it via cross-env, and the
+// VS Code extension uses the brand-specific playwright.<brand>.config.ts files instead of this
+// one. If PROJECT is missing, this file is being probed for metadata only (e.g. the extension's
+// workspace-wide config scan) - resolve to an empty test dir rather than throwing, so it doesn't
+// block discovery of the brand-specific configs.
+export default process.env.PROJECT
+  ? createConfig(process.env.PROJECT)
+  : defineConfig({ testDir: './__no_pw_tests__' });
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\playwright.ferry.config.ts
+============================================================
+import { createConfig } from './playwright.config.base';
+
+export default createConfig('ferry');
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\playwright.PCW_CNF.config.ts
+============================================================
+process.env.PROJECT = 'PCW_CNF';
+
+import { createConfig } from './playwright.config.base';
+
+export default createConfig('PCW_CNF');
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\playwright.PCW_CTM.config.ts
+============================================================
+process.env.PROJECT = 'PCW_CTM';
+
+import { createConfig } from './playwright.config.base';
+
+export default createConfig('PCW_CTM');
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\playwright.PCW_Goco.config.ts
+============================================================
+process.env.PROJECT = 'PCW_Goco';
+
+import { createConfig } from './playwright.config.base';
+
+export default createConfig('PCW_Goco');
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\execution\loadEnvironment.ts
+============================================================
+import dotenv from 'dotenv';
+import path from 'node:path';
+
+// Called from createConfig() rather than run on import: the per-brand configs know their project
+// only at call time, and import-time code would run before they could set it.
+export function loadEnvironment(project: string) {
+  // global-setup.ts and the test workers read PROJECT from the environment.
+  process.env.PROJECT = project;
+  const env = process.env.ENV ?? 'dev';
+
+  const environmentProjects: Record<string, string> = {
+    allianzOnlineMotor: 'allianzOnline',
+    allianzOnlineHome: 'allianzOnline',
+    PCW_Goco: 'PCW/Goco',
+    PCW_CTM: 'PCW/CTM',
+     PCW_CNF: 'PCW/CNF'
+  };
+
+  const environmentProject = environmentProjects[project] ?? project;
+
+  const environmentDirectory = path.resolve(`configLayer/environments/${environmentProject}`);
+
+  const envPath = path.join(environmentDirectory, `.env.${env}`);
+
+  const localEnvPath = path.join(environmentDirectory, `.env.local.${env}`);
+
+  dotenv.config({
+    path: envPath,
+  });
+
+  dotenv.config({
+    path: localEnvPath,
+    override: true,
+  });
+
+  console.log(`Project: ${project}`);
+  console.log(`Environment project: ${environmentProject}`);
+  console.log(`Environment: ${env}`);
+  console.log(`Environment file: ${envPath}`);
+  console.log(`Local environment file: ${localEnvPath}`);
+}
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\execution\optionalTestingApiCredentials.groovy
+============================================================
+// Shared by all browser pipelines. No Jenkins credential lookup is performed during validation.
+def call(Map options = [:], Closure body) {
+    def keyId = options.keyCredentialId == null ? 'testing-api-key' : options.keyCredentialId.toString().trim()
+    def authId = options.authCredentialId == null ? 'testing-api-auth' : options.authCredentialId.toString().trim()
+    withOptionalBinding(keyId, 'API key', {
+        string(credentialsId: keyId, variable: 'TESTING_API_KEY')
+    }) {
+        withOptionalBinding(authId, 'Basic authentication', {
+            usernamePassword(credentialsId: authId,
+                usernameVariable: 'TESTING_API_USER', passwordVariable: 'TESTING_API_PASSWORD')
+        }) {
+            body()
+        }
+    }
+}
+
+def withOptionalBinding(String credentialId, String label, Closure bindingFactory, Closure body) {
+    if (!credentialId) {
+        body()
+        return
+    }
+    boolean bodyStarted = false
+    try {
+        withCredentials([bindingFactory()]) {
+            bodyStarted = true
+            body()
+        }
+    } catch (org.jenkinsci.plugins.credentialsbinding.impl.CredentialNotFoundException missing) {
+        // Never retry execution, including when a nested step throws this same exception.
+        if (bodyStarted) throw missing
+        echo "[TESTING API] Optional ${label} credential is unavailable; continuing without that binding."
+        body()
+    }
+}
+
+return this
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\execution\optionalTestingApiCredentials.test.groovy
+============================================================
+// Offline execution checks for the real helper, with Jenkins binding steps stubbed.
+// Run with: groovy configLayer/execution/optionalTestingApiCredentials.test.groovy
+import org.codehaus.groovy.control.SourceUnit
+
+def loader = new GroovyClassLoader(getClass().classLoader)
+loader.parseClass('''package org.jenkinsci.plugins.credentialsbinding.impl
+class CredentialNotFoundException extends IOException {
+    CredentialNotFoundException(String message) { super(message) }
+}
+''')
+def missingClass = loader.loadClass('org.jenkinsci.plugins.credentialsbinding.impl.CredentialNotFoundException')
+def missing = { missingClass.getConstructor(String).newInstance('synthetic missing credential') }
+def helperFile = new File('configLayer/execution/optionalTestingApiCredentials.groovy')
+
+def run = { Set available, Map options = [:], String failure = null, boolean bindingFailure = false ->
+    def environment = [:]
+    def seen = []
+    def attempts = []
+    def messages = []
+    def binding = new Binding()
+    binding.setVariable('string', { Map spec -> spec + [kind: 'text'] })
+    binding.setVariable('usernamePassword', { Map spec -> spec + [kind: 'auth'] })
+    binding.setVariable('echo', { String message -> messages << message })
+    binding.setVariable('withCredentials', { List specs, Closure body ->
+        def snapshot = new LinkedHashMap(environment)
+        specs.each { spec ->
+            attempts << spec.credentialsId
+            if (bindingFailure) throw new IOException('unrelated binding infrastructure failure')
+            if (!available.contains(spec.credentialsId)) throw missing()
+            if (spec.kind == 'text') environment[spec.variable] = 'synthetic-key'
+            else {
+                environment[spec.usernameVariable] = 'synthetic-user'
+                environment[spec.passwordVariable] = 'synthetic-password'
+            }
+        }
+        try { body() }
+        finally { environment.clear(); environment.putAll(snapshot) }
+    })
+    def helper = new GroovyShell(loader, binding).evaluate(helperFile)
+    Throwable thrown = null
+    try {
+        helper.call(options) {
+            seen << new LinkedHashMap(environment)
+            if (failure == 'missing') throw missing()
+            if (failure == 'test') throw new IllegalStateException('synthetic test failure')
+        }
+    } catch (Throwable error) { thrown = error }
+    [seen: seen, attempts: attempts, messages: messages, environment: environment, thrown: thrown]
+}
+
+def both = ['testing-api-key', 'testing-api-auth'] as Set
+def bound = run(both)
+assert bound.thrown == null
+assert bound.seen == [[TESTING_API_KEY: 'synthetic-key', TESTING_API_USER: 'synthetic-user', TESTING_API_PASSWORD: 'synthetic-password']]
+assert bound.environment.isEmpty()
+assert bound.messages.isEmpty()
+
+def absent = run([] as Set)
+assert absent.thrown == null
+assert absent.seen == [[:]]
+assert absent.messages.size() == 2
+
+def keyOnly = run(['testing-api-key'] as Set)
+assert keyOnly.thrown == null
+assert keyOnly.seen == [[TESTING_API_KEY: 'synthetic-key']]
+
+def authOnly = run(['testing-api-auth'] as Set)
+assert authOnly.thrown == null
+assert authOnly.seen == [[TESTING_API_USER: 'synthetic-user', TESTING_API_PASSWORD: 'synthetic-password']]
+
+def disabled = run([] as Set, [keyCredentialId: ' ', authCredentialId: ''])
+assert disabled.thrown == null
+assert disabled.attempts.isEmpty()
+assert disabled.seen == [[:]]
+
+def custom = run(['shared-key', 'shared-auth'] as Set, [keyCredentialId: 'shared-key', authCredentialId: 'shared-auth'])
+assert custom.thrown == null
+assert custom.seen == bound.seen
+
+// Errors after test execution starts must propagate without replay, with every availability combination.
+[[] as Set, ['testing-api-key'] as Set, ['testing-api-auth'] as Set, both].each { available ->
+    ['test', 'missing'].each { failure ->
+        def result = run(available, [:], failure)
+        assert result.thrown != null
+        assert result.seen.size() == 1 : 'A failed execution must never run again'
+        assert result.environment.isEmpty()
+    }
+}
+def broken = run(both, [:], null, true)
+assert broken.thrown instanceof IOException
+assert broken.seen.isEmpty()
+
+// Parse the real Groovy sources without executing a Jenkins build.
+['JenkinsfileCommonTests'].each { name ->
+    SourceUnit.create(name, new File(name).text).parse()
+}
+println 'Optional testing API bindings: present/missing/partial/blank/custom credentials and no-replay failure cases passed; the common Jenkinsfile parses.'
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\execution\playwrightArtifacts.ts
+============================================================
+import type { PlaywrightWorkerOptions } from '@playwright/test';
+
+const videoModes = ['off', 'on', 'retain-on-failure', 'on-first-retry'] as const;
+type VideoMode = (typeof videoModes)[number];
+
+/** Retries per failed test, from RETRIES (default 0: a retried purchase can pay twice). */
+export function parseRetries(value: string | undefined = process.env.RETRIES): number {
+  if (!value?.trim()) {
+    return 0;
+  }
+  const count = Number(value);
+  if (!Number.isInteger(count) || count < 0) {
+    throw new Error(`RETRIES must be a whole number (0 or more), got "${value}"`);
+  }
+  return count;
+}
+
+/**
+ * Video recording, from VIDEO_MODE: off (default), on, retain-on-failure or on-first-retry.
+ * Only the test's own page/context is recorded; contexts made with browser.newContext() are not
+ * (the agent portal sign-in uses one on purpose, so credentials never end up in a video).
+ */
+export function videoOption(retries: number): PlaywrightWorkerOptions['video'] {
+  const mode = (process.env.VIDEO_MODE?.trim() || 'off') as VideoMode;
+  if (!videoModes.includes(mode)) {
+    throw new Error(`VIDEO_MODE must be one of ${videoModes.join(', ')}, got "${mode}"`);
+  }
+  if (mode === 'on-first-retry' && retries < 1) {
+    console.warn(
+      'VIDEO_MODE=on-first-retry records nothing while RETRIES=0 - set RETRIES=1 or more.'
+    );
+  }
+  // The default video size is 800x450; match the desktop viewport so the text stays readable.
+  return { mode, size: { width: 1280, height: 720 } };
+}
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\execution\projectsRegistry.ts
+============================================================
+export interface ProjectConfig {
+  testDir: string;
+  excelFile: string;
+  outputFolder: string;
+}
+
+export const projects: Record<string, ProjectConfig> = {
+  allianzOnlineMotor: {
+    testDir: './automationLayer/athena/carInsurance/az_motor/tests',
+    excelFile: './automationLayer/athena/carInsurance/az_motor/data/AllianzOnlineMotor_NB_DJ.xlsx',
+    outputFolder: './automationLayer/athena/carInsurance/az_motor/data',
+  },
+  allianzOnlineHome: {
+    testDir: './automationLayer/athena/homeInsurance/az_home/tests',
+    excelFile:
+      './automationLayer/athena/homeInsurance/az_home/data/AllianzOnlineHome_DirectJourney.xlsx',
+    outputFolder: './automationLayer/athena/homeInsurance/az_home/data',
+  },
+  britannia: {
+    testDir: './automationLayer/athena/carInsurance/britannia/tests',
+    excelFile: './automationLayer/athena/carInsurance/britannia/data/Britannia_NB_DJ.xlsx',
+    outputFolder: './automationLayer/athena/carInsurance/britannia/data',
+  },
+  britannia_Declines: {
+    testDir: './automationLayer/athena/carInsurance/britannia/tests/Declines',
+    excelFile: './automationLayer/athena/carInsurance/britannia/data/DeclineRulesData.xlsx',
+    outputFolder: './automationLayer/athena/carInsurance/britannia/data',
+  },
+  ferry: {
+    testDir: './automationLayer/ferry/tests',
+    excelFile: './automationLayer/ferry/data/Ferry_NB_DJ.xlsx',
+    outputFolder: './automationLayer/ferry/data',
+  },
+  PCW_Goco: {
+    testDir: './automationLayer/PCW/Goco/tests',
+    excelFile: './automationLayer/PCW/Goco/data/Goco_NB.xlsx',
+    outputFolder: './automationLayer/PCW/Goco/data',
+  },
+  PCW_CTM: {
+    testDir: './automationLayer/PCW/CTM/tests',
+    excelFile: './automationLayer/PCW/CTM/data/CTM_NB.xlsx',
+    outputFolder: './automationLayer/PCW/CTM/data',
+  },
+  PCW_CNF: {
+    testDir: './automationLayer/PCW/Confused/tests',
+    excelFile: './automationLayer/PCW/Confused/data/Britannia_ConfusedNew_UI_TestData.xlsx',
+    outputFolder: './automationLayer/PCW/Confused/data',
+  },
+};
+
+export function getProjectConfig(name: string | undefined): ProjectConfig {
+  if (!name || !projects[name]) {
+    throw new Error(`PROJECT must be one of: ${Object.keys(projects).join(', ')}. Got: ${name}`);
+  }
+  return projects[name];
+}
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\execution\reportPaths.json
+============================================================
+{
+    "json": "results.json",
+    "junit": "results.xml",
+    "playwrightHtml": "playwright-report",
+    "allureResults": "allure-results",
+    "allureReport": "allure-report",
+    "testResults": "test-results",
+    "commonJob": "common-job",
+    "evidenceFactoryOutput": "evidence-reports"
+}
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\execution\timeouts.ts
+============================================================
+/**
+ * The suite's timeouts, in one place. The Playwright configs use these as the global defaults, and
+ * a step that needs longer than the default states how many times longer, so it stays tied to the
+ * global value:
+ *
+ *   await locator.waitFor({ state: 'visible', timeout: 2 * ACTION_TIMEOUT });
+ *
+ * Do not pass a timeout that is shorter than or equal to the global one: leave it out. Only a call
+ * that checks whether an optional element appears (and carries on without it) sets a short one.
+ */
+
+/** Click, fill, waitFor and the other locator actions. */
+export const ACTION_TIMEOUT = 30_000;
+
+/** goto, waitForURL and the other navigations. */
+export const NAVIGATION_TIMEOUT = 2 * ACTION_TIMEOUT;
+
+/** expect(...) assertions (Playwright's own default is 5 seconds). */
+export const EXPECT_TIMEOUT = 15_000;
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\execution\validateReportPaths.cjs
+============================================================
+const fs = require('node:fs');
+const path = require('node:path');
+
+const reportPaths = require('./reportPaths.json');
+
+const OUTPUT_KEY = 'evidenceFactoryOutput';
+
+const APPROVED_NATIVE_REPORT_PATHS = Object.freeze({
+    json: 'results.json',
+    junit: 'results.xml',
+    playwrightHtml: 'playwright-report',
+    allureResults: 'allure-results',
+    allureReport: 'allure-report',
+    testResults: 'test-results',
+    commonJob: 'common-job',
+});
+
+const NATIVE_REPORT_FILE_KEYS = [
+    'json',
+    'junit',
+];
+
+const LEGACY_REPORT_PATHS = {
+    customTestReports: 'custom-test-reports',
+};
+
+/**
+ * Validates the configuration against approved native report locations.
+ * The allowlist is a cleanup safety restriction, not a report configuration.
+ */
+function validateApprovedReportPaths(configuration) {
+    if (
+        !configuration ||
+        typeof configuration !== 'object' ||
+        Array.isArray(configuration)
+    ) {
+        throw new Error(
+            'Invalid report path configuration: expected an object.',
+        );
+    }
+
+    const approvedKeys = [
+        ...Object.keys(APPROVED_NATIVE_REPORT_PATHS),
+        OUTPUT_KEY,
+    ];
+
+    for (const key of approvedKeys) {
+        if (!Object.prototype.hasOwnProperty.call(configuration, key)) {
+            throw new Error(
+                `Invalid report path configuration: missing '${key}'.`,
+            );
+        }
+    }
+
+    for (const key of Object.keys(configuration)) {
+        if (!approvedKeys.includes(key)) {
+            throw new Error(
+                `Invalid report path configuration: unknown '${key}'.`,
+            );
+        }
+    }
+
+    for (const [key, approvedPath] of Object.entries(
+        APPROVED_NATIVE_REPORT_PATHS,
+    )) {
+        if (configuration[key] !== approvedPath) {
+            throw new Error(
+                `Invalid report path configuration: '${key}' must use ` +
+                `the approved native report location '${approvedPath}'.\n` +
+                `Configured location: ${configuration[key]}`,
+            );
+        }
+    }
+}
+
+/**
+ * Resolves existing symbolic links, including those in parent directories.
+ */
+function resolvePhysicalPath(value) {
+    const absolutePath = path.resolve(value);
+
+    try {
+        fs.lstatSync(absolutePath);
+    } catch (error) {
+        if (error.code !== 'ENOENT') {
+            throw error;
+        }
+
+        const parent = path.dirname(absolutePath);
+
+        if (parent === absolutePath) {
+            throw error;
+        }
+
+        return path.join(
+            resolvePhysicalPath(parent),
+            path.basename(absolutePath),
+        );
+    }
+
+    return fs.realpathSync(absolutePath);
+}
+
+/**
+ * Normalizes paths for conservative comparison across execution platforms.
+ */
+function normalizePath(value) {
+    return path.resolve(value).toLowerCase();
+}
+
+/**
+ * Checks whether a path is equal to or contained within another path.
+ */
+function isSameOrChild(candidate, parent) {
+    const difference = path.relative(parent, candidate);
+
+    return difference === '' ||
+        (
+            difference !== '..' &&
+            !difference.startsWith(`..${path.sep}`) &&
+            !path.isAbsolute(difference)
+        );
+}
+
+/**
+ * Rejects symbolic links and invalid filesystem types in report paths.
+ */
+function validateExistingPath(key, value, repositoryRoot) {
+    const components = value.split('/');
+    let currentPath = repositoryRoot;
+
+    for (let index = 0; index < components.length; index++) {
+        currentPath = path.join(currentPath, components[index]);
+
+        let stats;
+
+        try {
+            stats = fs.lstatSync(currentPath);
+        } catch (error) {
+            if (error.code === 'ENOENT') {
+                return;
+            }
+
+            throw error;
+        }
+
+        if (stats.isSymbolicLink()) {
+            throw new Error(
+                `Invalid report path configuration: '${key}' must not ` +
+                `contain symbolic links: ${currentPath}`,
+            );
+        }
+
+        const isFinalComponent = index === components.length - 1;
+        const expectsFile = isFinalComponent &&
+            NATIVE_REPORT_FILE_KEYS.includes(key);
+
+        if (expectsFile ? !stats.isFile() : !stats.isDirectory()) {
+            throw new Error(
+                `Invalid report path configuration: '${key}' must ` +
+                `refer to a ${expectsFile ? 'file' : 'directory'}: ` +
+                `${currentPath}`,
+            );
+        }
+
+        if (expectsFile && stats.nlink > 1) {
+            throw new Error(
+                `Invalid report path configuration: '${key}' must not ` +
+                `refer to a hard-linked file: ${currentPath}`,
+            );
+        }
+    }
+}
+
+/**
+ * Validates a configured report path.
+ */
+function resolveReportPath(key, value, repositoryRoot) {
+    if (typeof value !== 'string' || !value.trim()) {
+        throw new Error(
+            `Invalid report path configuration: '${key}' must not be empty.`,
+        );
+    }
+
+    if (value !== value.trim() || value.includes('\\')) {
+        throw new Error(
+            `Invalid report path configuration: '${key}' must use ` +
+            `forward slashes and must not contain surrounding whitespace.`,
+        );
+    }
+
+    const configuredPath = value;
+
+    if (
+        path.posix.isAbsolute(configuredPath) ||
+        path.win32.isAbsolute(configuredPath) ||
+        /^[a-zA-Z]:/.test(configuredPath)
+    ) {
+        throw new Error(
+            `Invalid report path configuration: '${key}' must be relative.`,
+        );
+    }
+
+    if (configuredPath.split('/').includes('..')) {
+        throw new Error(
+            `Invalid report path configuration: '${key}' must not ` +
+            `contain parent directory traversal: ${value}`,
+        );
+    }
+
+    for (const component of configuredPath.split('/')) {
+        if (
+            !component ||
+            component === '.' ||
+            /[<>:"|?*]/.test(component) ||
+            Array.from(component).some((character) => character.charCodeAt(0) < 32) ||
+            /[. ]$/.test(component) ||
+            /^(CON|PRN|AUX|NUL|COM[1-9Â¹Â²Â³]|LPT[1-9Â¹Â²Â³])(?:\.|$)/i.test(component)
+        ) {
+            throw new Error(
+                `Invalid report path configuration: '${key}' contains ` +
+                `an unsupported path component: ${component}`,
+            );
+        }
+    }
+
+    const absolutePath = path.resolve(repositoryRoot, configuredPath);
+    const normalizedRoot = normalizePath(repositoryRoot);
+    const normalizedPath = normalizePath(absolutePath);
+
+    if (
+        normalizedPath === normalizedRoot ||
+        !isSameOrChild(normalizedPath, normalizedRoot)
+    ) {
+        throw new Error(
+            `Invalid report path configuration: '${key}' must remain ` +
+            `inside the repository: ${value}`,
+        );
+    }
+
+    validateExistingPath(key, configuredPath, repositoryRoot);
+
+    const physicalRoot = normalizePath(
+        resolvePhysicalPath(repositoryRoot),
+    );
+
+    let physicalPath;
+
+    try {
+        physicalPath = normalizePath(
+            resolvePhysicalPath(absolutePath),
+        );
+    } catch (error) {
+        throw new Error(
+            `Invalid report path configuration: '${key}' cannot be ` +
+            `resolved safely: ${value}\n${error.message}`,
+            { cause: error },
+        );
+    }
+
+    if (
+        physicalPath === physicalRoot ||
+        !isSameOrChild(physicalPath, physicalRoot)
+    ) {
+        throw new Error(
+            `Invalid report path configuration: '${key}' resolves ` +
+            `outside the repository: ${value}`,
+        );
+    }
+
+    return {
+        configured: normalizedPath,
+        physical: physicalPath,
+    };
+}
+
+/**
+ * Checks whether two report paths overlap.
+ */
+function pathsConflict(first, second) {
+    return (
+        isSameOrChild(first.configured, second.configured) ||
+        isSameOrChild(second.configured, first.configured) ||
+        isSameOrChild(first.physical, second.physical) ||
+        isSameOrChild(second.physical, first.physical)
+    );
+}
+
+/**
+ * Ensures EvidenceFactory output is independent of native report paths.
+ * Must run before report cleanup or test execution.
+ */
+function validateReportPaths(
+    configuration = reportPaths,
+    repositoryRoot = path.resolve(__dirname, '../..'),
+) {
+    validateApprovedReportPaths(configuration);
+
+    const physicalRoot = resolvePhysicalPath(repositoryRoot);
+
+    const workingDirectory = resolvePhysicalPath(process.cwd());
+
+    if (path.relative(physicalRoot, workingDirectory) !== '') {
+        throw new Error(
+            `Report path validation must run from the repository root.\n` +
+            `Repository root: ${repositoryRoot}\n` +
+            `Working directory: ${process.cwd()}`,
+        );
+    }
+
+    const output = resolveReportPath(
+        OUTPUT_KEY,
+        configuration[OUTPUT_KEY],
+        repositoryRoot,
+    );
+
+    const protectedPaths = {
+        ...configuration,
+        ...LEGACY_REPORT_PATHS,
+    };
+
+    const nativePaths = [];
+
+    for (const [key, value] of Object.entries(protectedPaths)) {
+        if (key === OUTPUT_KEY) continue;
+
+        const native = resolveReportPath(
+            key,
+            value,
+            repositoryRoot,
+        );
+
+        if (pathsConflict(output, native)) {
+            throw new Error(
+                `Invalid report path configuration: ` +
+                `'${OUTPUT_KEY}' conflicts with '${key}'.\n` +
+                `EvidenceFactory output: ${configuration[OUTPUT_KEY]}\n` +
+                `Native report path: ${value}\n` +
+                `EvidenceFactory output must be independent of ` +
+                `all native report locations.`,
+            );
+        }
+
+        for (const previous of nativePaths) {
+            if (pathsConflict(native, previous.resolved)) {
+                throw new Error(
+                    `Invalid report path configuration: ` +
+                    `'${key}' conflicts with '${previous.key}'.\n` +
+                    `Report path: ${value}\n` +
+                    `Conflicting report path: ${previous.value}`,
+                );
+            }
+        }
+
+        nativePaths.push({
+            key,
+            value,
+            resolved: native,
+        });
+    }
+}
+
+module.exports = { validateReportPaths };
+
+if (require.main === module) {
+    try {
+        validateReportPaths();
+        console.log('Report path configuration validated successfully.');
+    } catch (error) {
+        console.error(error.message);
+        process.exitCode = 1;
+    }
+}
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\execution\commonJob\README.md
+============================================================
+# Common Jenkins test job helpers
+
+Used by [JenkinsfileCommonTests](../../../JenkinsfileCommonTests). The other root pipelines
+(`JenkinsfileQualityGate`, `JenkinsfileTestsWithReport`) do not use these helpers; see
+[Quality checks](../../../docs/QUALITY_GATES.md). Setup guide:
+[Jenkins common test job](../../../docs/Jenkins-common-test-job.md).
+
+- `runner.cjs`: validates parameters, maps targets and credentials, writes a run plan, invokes
+  Playwright through argument arrays, and evaluates results. Parameters are never shell commands.
+- `reporter.cjs`: records discovered tests separately from executed results. Scenario counts
+  exclude setup dependencies. It detects inventory changes between discovery and execution.
+- `*.test.cjs`: parameter/argument/result tests and a real browser-free Playwright reporter
+  integration test with deliberately failing synthetic scenarios.
+- `reports.test.cjs`: production reporter selection and output settings in an isolated temporary
+  workspace; verifies JUnit, HTML, raw Allure/attachments and summary output after test failures.
+
+Run `npm.cmd run test:jenkins` from the repository root. No browser, credentials, Docker, or
+Jenkins instance is required. These tests do not validate Jenkins declarative syntax or installed
+plugins; quality checks remain separate local commands.
+
+Insurance execution selects `reportingLayer/brand-allure-reporter.ts`, matching the
+brand config. It keeps generated navigation identities distinct by spec; Athena
+execution retains the standard Allure reporter. Discovery remains report-free except for inventory.
+
+The Jenkinsfile tracks preparation with build-local Groovy state, not a Declarative environment
+flag. Its `[REPORTS]` diagnostics distinguish disabled publishers, missing files and publisher
+errors. JUnit/HTML/Allure attempts are independent; Allure publication is enabled by default
+and requires the existing Jenkins plugin/tool. Local checks do not execute these Jenkins steps.
+
+`TEST_SUITE` selects `tests` (default), `navigation` or `all` by folder. Targets use `athena-`
+and `insurance-` prefixes and determine profile/credential IDs. Environments are explicitly
+`dev` or `test`; removed UI parameters no longer control credentials, sharding or campaigns.
+`suiteSelection.test.cjs` checks the form contract and real list-only discovery for both LV
+brands and Audi, including setup dependencies and the union of both suite folders.
+
+The helper's `prepare` command removes only the fixed generated output paths in the implementation,
+then writes `common-job/plan.json`. Use it in the Jenkins checkout, not as a general-purpose local
+test runner. No parameter controls cleanup paths. Discovery does not execute setup or bind credentials.
+
+The execution pipelines also load `../optionalTestingApiCredentials.groovy`, shared with the
+brand and legacy browser jobs. API key and optional Basic auth are bound only during execution;
+missing entries do not block other tests. See [credential setup](../../../docs/Jenkins-testing-api-credentials.md).
+Its adjacent `.test.groovy` executes missing/partial/blank binding and no-replay failure cases
+with stubbed Jenkins steps; run it with Groovy separately from the Node test command.
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\execution\commonJob\reporter.cjs
+============================================================
+const fs = require('node:fs');
+const path = require('node:path');
+const reportPaths = require('../reportPaths.json');
+
+class CommonJobReporter {
+  onBegin(_config, suite) {
+    this.suite = suite;
+    this.errors = [];
+    fs.mkdirSync(reportPaths.commonJob, { recursive: true });
+    const tests = suite.allTests().map((test) => ({
+      id: test.id,
+      project: test.parent.project()?.name || '',
+      title: test.titlePath(),
+      file: test.location.file
+        .replaceAll('\\', '/')
+        .replace(process.cwd().replaceAll('\\', '/') + '/', ''),
+      line: test.location.line,
+      setup: (test.parent.project()?.name || '').endsWith('-setup'),
+    }));
+    if (process.env.COMMON_JOB_PHASE === 'list') {
+      fs.writeFileSync(path.join(reportPaths.commonJob, 'inventory.json'), JSON.stringify({ tests }, null, 2));
+    } else if (fs.existsSync(path.join(reportPaths.commonJob, 'inventory.json'))) {
+      const planned = JSON.parse(fs.readFileSync(path.join(reportPaths.commonJob, 'inventory.json'), 'utf8'))
+        .tests.map((test) => test.id)
+        .sort();
+      const actual = tests.map((test) => test.id).sort();
+      if (JSON.stringify(planned) !== JSON.stringify(actual))
+        this.errors.push('Selected test inventory changed between discovery and execution.');
+    }
+  }
+
+  onError(error) {
+    this.errors ??= [];
+    this.errors.push(error.message || String(error));
+  }
+
+  onEnd(result) {
+    if (process.env.COMMON_JOB_PHASE === 'list') return;
+    const summary = {
+      status: ['passed', 'failed'].includes(result.status) ? 'finished' : result.status,
+      runnerStatus: result.status,
+      runtimeErrors: this.errors || [],
+      selectedTests: 0,
+      passed: 0,
+      failed: 0,
+      flaky: 0,
+      skipped: 0,
+      setupFailed: false,
+      setupTests: 0,
+      tests: [],
+    };
+    for (const test of this.suite?.allTests() || []) {
+      const project = test.parent.project()?.name || '';
+      const setup = project.endsWith('-setup');
+      const outcome = test.outcome();
+      const lastStatus = test.results.at(-1)?.status || 'not-run';
+      const failed = outcome === 'unexpected';
+      summary.tests.push({
+        id: test.id,
+        project,
+        title: test.titlePath(),
+        setup,
+        outcome,
+        lastStatus,
+        attempts: test.results.length,
+        expectedStatus: test.expectedStatus,
+      });
+      if (setup) {
+        summary.setupTests++;
+        summary.setupFailed ||= failed || lastStatus === 'not-run' || lastStatus === 'skipped';
+        continue;
+      }
+      summary.selectedTests++;
+      if (failed) summary.failed++;
+      else if (outcome === 'flaky') summary.flaky++;
+      else if (lastStatus === 'skipped' || lastStatus === 'not-run') summary.skipped++;
+      else summary.passed++;
+    }
+    fs.mkdirSync(reportPaths.commonJob, { recursive: true });
+    fs.writeFileSync(path.join(reportPaths.commonJob, 'results-summary.json'), JSON.stringify(summary, null, 2));
+  }
+}
+
+module.exports = CommonJobReporter;
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\execution\commonJob\reporter.test.cjs
+============================================================
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { evaluate } = require('./runner.cjs');
+const reportPaths = require('../reportPaths.json');
+
+// Real reporter lifecycle, with synthetic browser-free scenarios; no insurance tests execute.
+test('reporter inventories tests and distinguishes scenario failures from setup failure', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'common-jenkins-reporter-'));
+  try {
+    const api = JSON.stringify(require.resolve('@playwright/test'));
+    fs.writeFileSync(
+      path.join(dir, 'playwright.config.cjs'),
+      `module.exports = {
+      testDir: '.', testMatch: '*.spec.js', workers: 1, fullyParallel: true,
+      projects: [{name:'brand-setup', testMatch:'setup.spec.js'},
+        {name:'brand', testMatch:'scenarios.spec.js', dependencies:['brand-setup']}]
+    };`
+    );
+    fs.writeFileSync(
+      path.join(dir, 'setup.spec.js'),
+      `const {test,expect}=require(${api});
+      test('prepare',()=>{expect(process.env.FAIL_SETUP).not.toBe('true')});`
+    );
+    fs.writeFileSync(
+      path.join(dir, 'scenarios.spec.js'),
+      `const {test,expect}=require(${api});
+      test('pass',()=>{expect(2+2).toBe(4)});
+      test('fail',()=>{expect(1).toBe(2)});
+      test.skip('skipped',()=>{});`
+    );
+    const invoke = (phase, failSetup = false, shard = '1/1') =>
+      spawnSync(
+        process.execPath,
+        [
+          require.resolve('@playwright/test/cli'),
+          'test',
+          '-c',
+          'playwright.config.cjs',
+          '--project=brand',
+          `--shard=${shard}`,
+          `--reporter=${path.join(__dirname, 'reporter.cjs')}`,
+          ...(phase === 'list' ? ['--list'] : []),
+        ],
+        {
+          cwd: dir,
+          encoding: 'utf8',
+          env: {
+            ...process.env,
+            COMMON_JOB_PHASE: phase,
+            FAIL_SETUP: String(failSetup),
+          },
+        }
+      );
+    const discovery = invoke('list');
+    assert.equal(discovery.status, 0, discovery.stderr + discovery.stdout);
+    const inventory = JSON.parse(fs.readFileSync(path.join(dir, reportPaths.commonJob, 'inventory.json')));
+    assert.equal(inventory.tests.length, 4);
+    assert.equal(inventory.tests.filter((t) => t.setup).length, 1);
+    assert.ok(!fs.existsSync(path.join(dir, reportPaths.commonJob, 'results-summary.json')));
+    const execution = invoke('execute');
+    assert.equal(execution.status, 1);
+    let summary = JSON.parse(fs.readFileSync(path.join(dir, reportPaths.commonJob, 'results-summary.json')));
+    assert.equal(summary.selectedTests, 3);
+    assert.equal(summary.passed, 1);
+    assert.equal(summary.failed, 1);
+    assert.equal(summary.skipped, 1);
+    assert.equal(summary.setupFailed, false);
+    assert.equal(evaluate(summary, execution.status), 2);
+    const brokenSetup = invoke('execute', true);
+    assert.equal(brokenSetup.status, 1);
+    summary = JSON.parse(fs.readFileSync(path.join(dir, reportPaths.commonJob, 'results-summary.json')));
+    assert.equal(summary.setupFailed, true);
+    assert.equal(summary.passed, 0);
+    assert.equal(summary.skipped, 3);
+    assert.equal(evaluate(summary, brokenSetup.status), 1);
+    assert.deepEqual(
+      JSON.parse(fs.readFileSync(path.join(dir, reportPaths.commonJob, 'inventory.json'))),
+      inventory
+    );
+    const shardDiscovery = invoke('list', false, '1/2');
+    assert.equal(shardDiscovery.status, 0, shardDiscovery.stdout + shardDiscovery.stderr);
+    const shardInventory = JSON.parse(fs.readFileSync(path.join(dir, reportPaths.commonJob, 'inventory.json')));
+    const scenarios = shardInventory.tests.filter((t) => !t.setup);
+    assert.ok(scenarios.length > 0 && scenarios.length < 3);
+    invoke('execute', false, '1/2');
+    summary = JSON.parse(fs.readFileSync(path.join(dir, reportPaths.commonJob, 'results-summary.json')));
+    assert.equal(summary.selectedTests, scenarios.length);
+    assert.deepEqual(summary.runtimeErrors, []);
+  } finally {
+    // This newly-created test-only directory is never a workspace or a parameter-supplied path.
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\execution\commonJob\reports.test.cjs
+============================================================
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { argsFor, envFor } = require('./runner.cjs');
+const reportPaths = require('../reportPaths.json');
+
+// Real production reporter selection and output settings; only browser-free synthetic tests run.
+test('failed execution still writes JSON, JUnit, Playwright HTML, Allure and archived-summary inputs', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'common-jenkins-reports-'));
+  const root = path.resolve(__dirname, '../../..');
+  const p = {
+    framework: 'insurance',
+    brand: 'brand',
+    config: path.join(dir, 'playwright.config.cjs'),
+    workers: '1',
+    retries: '0',
+    environment: 'unit',
+    video: 'off',
+    suite: 'tests',
+  };
+  try {
+    fs.writeFileSync(
+      p.config,
+      `module.exports = {
+      testDir: '.', testMatch: 'scenarios.spec.js', projects: [{name:'brand'}], timeout: 10000
+    };`
+    );
+    fs.writeFileSync(
+      path.join(dir, 'scenarios.spec.js'),
+      `
+      const {test,expect}=require(${JSON.stringify(require.resolve('@playwright/test'))});
+      test('pass',()=>{expect(2+2).toBe(4)});
+      test('fail',async()=>{
+        await test.info().attach('diagnostic',{body:Buffer.from('synthetic failure detail'),contentType:'text/plain'});
+        expect(1).toBe(2);
+      });
+    `
+    );
+    const invoke = (list) => {
+      // Reporters are relative to the real checkout in production; make them absolute for this
+      // isolated temporary workspace without changing the production reporter selection.
+      const args = argsFor(p, list).map((arg) => {
+        if (!arg.startsWith('--reporter=')) return arg;
+        return (
+          '--reporter=' +
+          arg
+            .slice('--reporter='.length)
+            .split(',')
+            .map((name) => {
+              if (name === 'allure-playwright') return require.resolve(name);
+              return name.startsWith('./') ? path.resolve(root, name) : name;
+            })
+            .join(',')
+        );
+      });
+      return spawnSync(process.execPath, [require.resolve('@playwright/test/cli'), ...args], {
+        cwd: dir,
+        encoding: 'utf8',
+        timeout: 90000,
+        env: envFor(p, process.env, list),
+      });
+    };
+    const discovery = invoke(true);
+    assert.equal(discovery.status, 0, discovery.stdout + discovery.stderr);
+    assert.ok(!fs.existsSync(path.join(dir, reportPaths.json)));
+    assert.ok(!fs.existsSync(path.join(dir, reportPaths.junit)));
+    const run = invoke(false);
+    assert.equal(run.status, 1, run.stdout + run.stderr);
+    const json = JSON.parse(
+      fs.readFileSync(path.join(dir, reportPaths.json), 'utf8')
+    );
+    assert.ok(Array.isArray(json.suites));
+    assert.equal(json.stats.expected, 1);
+    assert.equal(json.stats.unexpected, 1);
+    assert.ok(json.stats.startTime);
+    assert.ok(Number.isFinite(json.stats.duration));
+    const xml = fs.readFileSync(path.join(dir, reportPaths.junit), 'utf8');
+    assert.match(xml, /<testcase[^>]*name="pass"/);
+    assert.match(xml, /<failure/);
+    assert.ok(fs.statSync(path.join(dir, reportPaths.playwrightHtml, 'index.html')).size > 0);
+    const allure = fs.readdirSync(path.join(dir, reportPaths.allureResults));
+    const statuses = allure
+      .filter((name) => name.endsWith('-result.json'))
+      .map(
+        (name) => JSON.parse(fs.readFileSync(path.join(dir, reportPaths.allureResults, name), 'utf8')).status
+      );
+    assert.deepEqual(statuses.sort(), ['failed', 'passed']);
+    assert.ok(allure.some((name) => name.includes('attachment')));
+    const summary = JSON.parse(
+      fs.readFileSync(path.join(dir, reportPaths.commonJob, 'results-summary.json'), 'utf8')
+    );
+    assert.equal(summary.passed, 1);
+    assert.equal(summary.failed, 1);
+    assert.ok(fs.existsSync(path.join(dir, 'custom-test-reports')));
+  } finally {
+    // Verify this is the freshly-created test directory before recursive cleanup on Windows too.
+    assert.equal(path.dirname(path.resolve(dir)), path.resolve(os.tmpdir()));
+    assert.ok(path.basename(dir).startsWith('common-jenkins-reports-'));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\execution\commonJob\runner.cjs
+============================================================
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const reportPaths = require('../reportPaths.json');
+const { validateReportPaths } = require('../validateReportPaths.cjs');
+
+const targets = {
+  'athena-ferry': { profile: 'ferry', project: 'ferry', folder: 'ferry' },
+  'athena-allianz-motor': {
+    profile: 'lv',
+    project: 'allianzOnlineMotor',
+    folder: 'allianzOnline',
+    brand: 'allianz',
+  },
+  'athena-allianz-home': {
+    profile: 'lv',
+    project: 'allianzOnlineHome',
+    folder: 'allianzOnline',
+    brand: 'allianz',
+  },
+  'athena-britannia': {
+    profile: 'lv',
+    project: 'britannia',
+    folder: 'britannia',
+    brand: 'britannia',
+  },
+  'insurance-allianz': { profile: 'lv', brand: 'allianz', folder: 'allianzOnline' },
+  'insurance-britannia': { profile: 'lv', brand: 'britannia', folder: 'britannia' },
+  ...Object.fromEntries(
+    ['audi', 'cupra', 'seat', 'skoda', 'vw'].map((brand) => [
+      `insurance-${brand}`,
+      { profile: 'ferry', brand, folder: 'ferry' },
+    ])
+  ),
+};
+
+function insist(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+function plan(input, exists = fs.existsSync) {
+  const target = targets[input.TARGET];
+  insist(target, 'Select a supported TARGET. Hexa is excluded until its wrapper is corrected.');
+  const profile = target.profile;
+  if (input.COMMON_JOB_PROFILE)
+    insist(
+      input.COMMON_JOB_PROFILE === profile,
+      'TARGET does not match this server/folder COMMON_JOB_PROFILE.'
+    );
+  const environment = input.TEST_ENV;
+  insist(['dev', 'test'].includes(environment), 'TEST_ENV must be dev or test.');
+  const suite = input.TEST_SUITE || 'tests';
+  insist(
+    ['tests', 'navigation', 'all'].includes(suite),
+    'TEST_SUITE must be tests, navigation, or all.'
+  );
+  insist(
+    !target.project || suite !== 'navigation',
+    'Athena targets have no automatedNavigation suite; select tests or all.'
+  );
+  const environmentFile = `configLayer/environments/${target.folder}/.env.${environment}`;
+  insist(
+    exists(environmentFile),
+    `Missing ${environmentFile}; this target/environment is unavailable.`
+  );
+  insist(['List tests', 'Execute tests'].includes(input.RUN_MODE), 'Select a supported RUN_MODE.');
+  const workers = input.WORKERS || '1';
+  insist(/^[1-9]\d*%?$/.test(workers), 'WORKERS must be positive: e.g. 1, 4, or 50%.');
+  const retries = input.RETRIES || '0';
+  insist(['0', '1', '2'].includes(retries), 'RETRIES must be 0, 1, or 2.');
+  const video = input.VIDEO_MODE || 'off';
+  insist(
+    ['off', 'on', 'retain-on-failure', 'on-first-retry'].includes(video),
+    'Invalid VIDEO_MODE.'
+  );
+  insist(video !== 'on-first-retry' || retries !== '0', 'on-first-retry video needs RETRIES >= 1.');
+  const timeout = input.RUN_TIMEOUT_MINUTES || '180';
+  insist(
+    /^\d+$/.test(timeout) && Number(timeout) > 0 && Number(timeout) <= 1440,
+    'RUN_TIMEOUT_MINUTES must be 1..1440.'
+  );
+  const auth = input.AUTH_MODE || 'default';
+  insist(
+    ['default', 'skip', 'sapiens', 'allianz', 'sapiensKeycloak'].includes(auth),
+    'Invalid AUTH_MODE.'
+  );
+  const testPath = (input.TEST_PATH || '').trim().replaceAll('\\', '/');
+  insist(
+    !testPath ||
+    (!testPath.startsWith('-') &&
+      !path.posix.isAbsolute(testPath) &&
+      !/^[A-Za-z]:/.test(testPath) &&
+      !testPath.split('/').includes('..')),
+    'TEST_PATH must be a relative folder/file path without .. or leading options.'
+  );
+  for (const key of ['TEST_FILTER', 'EXCLUDE_FILTER']) {
+    try {
+      new RegExp(input[key] || '');
+    } catch {
+      throw new Error(`${key} must be a valid regular expression.`);
+    }
+  }
+  return {
+    target: input.TARGET,
+    profile,
+    environment,
+    environmentFile,
+    framework: target.project ? 'athena' : 'insurance',
+    config: target.project ? 'playwright.config.ts' : 'playwright.brands.config.ts',
+    project: target.project || '',
+    brand: target.brand || '',
+    mode: input.RUN_MODE,
+    workers,
+    suite,
+    retries,
+    video,
+    timeout: Number(timeout),
+    auth: auth === 'default' ? (target.project ? 'skip' : '') : auth,
+    testPath,
+    grep: input.TEST_FILTER || '',
+    grepInvert: input.EXCLUDE_FILTER || '',
+    commit: input.GIT_COMMIT || '',
+    job: input.JOB_NAME || '',
+    build: input.BUILD_NUMBER || '',
+    buildUrl: input.BUILD_URL || '',
+    gmailPrefix: profile === 'ferry' ? 'ferry-gmail' : 'falcon-gmail',
+    portalCredential: profile === 'ferry' ? 'ferry-agent-portal' : `${target.brand}-support-portal`,
+    bindPortal: !target.project || (auth !== 'skip' && auth !== 'default'),
+  };
+}
+
+function argsFor(p, list) {
+  const args = [
+    'test',
+    '-c',
+    p.config,
+    `--project=${p.framework === 'athena' ? 'chromium' : p.brand}`,
+    `--workers=${p.workers}`,
+    `--retries=${p.retries}`,
+  ];
+  if (p.grep) args.push(`--grep=${p.grep}`);
+  if (p.grepInvert) args.push(`--grep-invert=${p.grepInvert}`);
+  const audit = './configLayer/execution/commonJob/reporter.cjs';
+  const allure =
+    p.framework === 'insurance' ? './reportingLayer/reporters/brand-allure-reporter.ts' : 'allure-playwright';
+  args.push(
+    `--reporter=${list ? `list,${audit}` : `list,html,json,junit,${allure},./reportingLayer/custom-html-reporter.js,${audit}`}`
+  );
+  if (list) args.push('--list');
+  // Playwright treats file filters as regexes: escape user paths so +, [, etc. stay literal.
+  if (p.testPath) args.push('--', p.testPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return args;
+}
+
+function envFor(p, source, list) {
+  const env = {
+    ...source,
+    CI: 'true',
+    ENV: p.environment,
+    WORKERS: p.workers,
+    VIDEO_MODE: p.video,
+    RETRIES: p.retries,
+    KEEP_BROWSER_OPEN: 'false',
+    INCLUDE_DEMOS: 'false',
+    TEST_SUITE: p.suite,
+    PWDEBUG: '',
+    COMMON_JOB_PHASE: list ? 'list' : 'execute',
+    PLAYWRIGHT_JSON_OUTPUT_FILE: list
+      ? source.PLAYWRIGHT_JSON_OUTPUT_FILE || reportPaths.json
+      : reportPaths.json,
+    PLAYWRIGHT_JUNIT_OUTPUT_FILE: reportPaths.junit,
+    PLAYWRIGHT_HTML_OUTPUT_DIR: reportPaths.playwrightHtml,
+    PLAYWRIGHT_HTML_OPEN: 'never',
+  };
+  // Avoid inheriting a previous target's default-config or authentication settings.
+  delete env.PROJECT;
+  delete env.AGENT_PORTAL_AUTH;
+  delete env.INCLUDE_NAVIGATION;
+  if (p.project) env.PROJECT = p.project;
+  if (p.auth) env.AGENT_PORTAL_AUTH = p.auth;
+  if (p.framework === 'insurance' && source.AGENT_PORTAL_EMAIL) {
+    env.SUPPORT_PORTAL_USERNAME = source.AGENT_PORTAL_EMAIL;
+    env.SUPPORT_PORTAL_PASSWORD = source.AGENT_PORTAL_PASSWORD;
+  }
+  return env;
+}
+
+function evaluate(summary, exitCode) {
+  if (
+    !summary ||
+    summary.status !== 'finished' ||
+    summary.runtimeErrors.length ||
+    summary.setupFailed ||
+    !summary.selectedTests
+  )
+    return 1;
+  if (summary.failed) return 2;
+  if (exitCode !== 0) return 1;
+  if (summary.passed + summary.flaky === 0) return 1;
+  return summary.skipped || summary.flaky ? 2 : 0;
+}
+
+function main(command) {
+  validateReportPaths();
+
+  if (command === 'prepare') {
+    const p = plan(process.env);
+    // Only generated outputs, relative to the Jenkins checkout; no parameter controls deletion.
+    for (const output of [
+      reportPaths.commonJob,
+      reportPaths.json,
+      reportPaths.junit,
+      reportPaths.playwrightHtml,
+      reportPaths.testResults,
+      reportPaths.allureResults,
+      'custom-test-reports',
+    ]) {
+      fs.rmSync(path.resolve(output), { recursive: true, force: true });
+    }
+    fs.mkdirSync(reportPaths.commonJob);
+    fs.writeFileSync(path.join(reportPaths.commonJob, 'plan.json'), JSON.stringify(p, null, 2));
+    console.log(`${p.target} | ${p.environment} | ${p.suite} | ${p.mode}`);
+    return 0;
+  }
+  const p = JSON.parse(fs.readFileSync(path.join(reportPaths.commonJob, 'plan.json'), 'utf8'));
+  if (command === 'list' || command === 'execute') {
+    const list = command === 'list';
+    const result = spawnSync(
+      process.execPath,
+      [require.resolve('@playwright/test/cli'), ...argsFor(p, list)],
+      {
+        env: envFor(p, process.env, list),
+        stdio: 'inherit',
+      }
+    );
+    if (result.error) throw result.error;
+    const code = result.status ?? 1;
+    if (!list) fs.writeFileSync(path.join(reportPaths.commonJob, 'exit-code.txt'), String(code));
+    if (list && code === 0) {
+      const inventory = JSON.parse(fs.readFileSync(path.join(reportPaths.commonJob, 'inventory.json'), 'utf8'));
+      insist(
+        inventory.tests.some((t) => !t.setup),
+        'No scenario tests selected (setup-only or empty selection). Adjust suite/path/filters.'
+      );
+    }
+    return code;
+  }
+  if (command === 'evaluate') {
+    const file = path.join(reportPaths.commonJob, 'results-summary.json');
+    const summary = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+    const exitCode = Number(fs.readFileSync(path.join(reportPaths.commonJob, 'exit-code.txt'), 'utf8'));
+    const result = evaluate(summary, exitCode);
+    console.log(
+      JSON.stringify({ result: ['SUCCESS', 'FAILURE', 'UNSTABLE'][result], ...summary }, null, 2)
+    );
+    return result;
+  }
+  throw new Error(`Unknown command ${command}`);
+}
+
+module.exports = { targets, plan, argsFor, envFor, evaluate };
+if (require.main === module) {
+  try {
+    process.exitCode = main(process.argv[2]);
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\execution\commonJob\runner.test.cjs
+============================================================
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { plan, argsFor, envFor, evaluate, targets } = require('./runner.cjs');
+
+const input = {
+  TARGET: 'athena-ferry',
+  TEST_ENV: 'dev',
+  TEST_SUITE: 'tests',
+  RUN_MODE: 'List tests',
+  WORKERS: '1',
+  RETRIES: '0',
+  AUTH_MODE: 'default',
+  VIDEO_MODE: 'off',
+};
+const available = () => true;
+const make = (changes = {}) => plan({ ...input, ...changes }, available);
+const summary = {
+  status: 'finished',
+  runtimeErrors: [],
+  setupFailed: false,
+  selectedTests: 2,
+  passed: 2,
+  failed: 0,
+  flaky: 0,
+  skipped: 0,
+};
+
+test('Athena Ferry derives its profile and defaults to startup skip without portal credentials', () => {
+  const p = make();
+  assert.equal(p.environment, 'dev');
+  assert.equal(p.project, 'ferry');
+  assert.equal(p.auth, 'skip');
+  assert.equal(p.bindPortal, false);
+  assert.equal(p.gmailPrefix, 'ferry-gmail');
+});
+
+test('LV current Motor maps to its shared environment folder and existing credentials', () => {
+  const p = make({ TARGET: 'athena-allianz-motor', TEST_ENV: 'test' });
+  assert.equal(p.environmentFile, 'configLayer/environments/allianzOnline/.env.test');
+  assert.equal(p.project, 'allianzOnlineMotor');
+  assert.equal(p.gmailPrefix, 'falcon-gmail');
+  assert.equal(p.portalCredential, 'allianz-support-portal');
+});
+
+test('all proposed Ferry marques map to Ferry, not to individual environment folders', () => {
+  for (const brand of ['audi', 'cupra', 'seat', 'skoda', 'vw']) {
+    const p = make({ TARGET: `insurance-${brand}` });
+    assert.equal(p.environmentFile, 'configLayer/environments/ferry/.env.dev');
+    assert.equal(p.bindPortal, true);
+    assert.equal(p.auth, '');
+  }
+});
+
+test('target determines the profile and optional fixed server restrictions are enforced', () => {
+  assert.equal(make({ TARGET: 'insurance-allianz', TEST_ENV: 'test' }).profile, 'lv');
+  assert.throws(() => make({ COMMON_JOB_PROFILE: 'lv' }), /COMMON_JOB_PROFILE/);
+  assert.throws(() => make({ TARGET: 'athena-britannia_Hexa' }), /Hexa/);
+});
+
+test('missing environments fail before discovery or execution', () => {
+  assert.throws(() => plan(input, () => false), /Missing.*\.env.dev/);
+});
+
+test('removed credential overrides cannot change target-derived credentials', () => {
+  const p = make({
+    TEST_ENV: 'test',
+    GMAIL_CREDENTIAL_PREFIX: 'team-gmail',
+    PORTAL_CREDENTIAL_ID: 'team-portal',
+    AUTH_MODE: 'sapiens',
+  });
+  assert.equal(p.environment, 'test');
+  assert.equal(p.gmailPrefix, 'ferry-gmail');
+  assert.equal(p.portalCredential, 'ferry-agent-portal');
+  assert.equal(p.bindPortal, true);
+});
+
+test('rejects invalid environments, suites, workers, timeouts, modes, and regular expressions', () => {
+  for (const changes of [
+    { TEST_ENV: '' },
+    { TEST_ENV: undefined },
+    { TEST_ENV: 'default' },
+    { TEST_ENV: 'uat' },
+    { TEST_ENV: 'nft' },
+    { TEST_SUITE: 'invalid' },
+    { TEST_SUITE: 'navigation' },
+    { WORKERS: '0' },
+    { WORKERS: 'one' },
+    { RUN_TIMEOUT_MINUTES: '0' },
+    { RUN_TIMEOUT_MINUTES: '1441' },
+    { RUN_MODE: 'anything' },
+    { TEST_FILTER: '[' },
+    { EXCLUDE_FILTER: '(' },
+    { VIDEO_MODE: 'invalid' },
+    { VIDEO_MODE: 'on-first-retry', RETRIES: '0' },
+    { RETRIES: '9' },
+  ])
+    assert.throws(() => make(changes));
+});
+
+test('paths cannot inject options or escape the selection root', () => {
+  for (const testPath of ['--config=other', '../outside', '/absolute', 'C:\\outside']) {
+    assert.throws(() => make({ TEST_PATH: testPath }), /TEST_PATH/);
+  }
+});
+
+test('path metacharacters are escaped while title regex remains one literal argument', () => {
+  const p = make({
+    TEST_PATH: 'tests/DA+Annual/[case].spec.ts',
+    TEST_FILTER: 'title $(echo bad);.*',
+    EXCLUDE_FILTER: '@Skip',
+  });
+  const args = argsFor(p, true);
+  assert.ok(args.includes('--grep=title $(echo bad);.*'));
+  assert.ok(args.includes('--grep-invert=@Skip'));
+  assert.ok(!args.some((arg) => arg.startsWith('--shard')));
+  assert.equal(args.at(-2), '--');
+  assert.equal(args.at(-1), 'tests/DA\\+Annual/\\[case\\]\\.spec\\.ts');
+  assert.ok(args.includes('--list'));
+  assert.ok(!argsFor(p, false).includes('--list'));
+});
+
+test('discovery and execution use the same project and filters', () => {
+  const p = make({ TARGET: 'insurance-audi', TEST_FILTER: '@Smoke' });
+  const clean = (args) => args.filter((a) => a !== '--list' && !a.startsWith('--reporter='));
+  assert.deepEqual(clean(argsFor(p, true)), clean(argsFor(p, false)));
+  assert.ok(argsFor(p, false).includes('--project=audi'));
+  assert.ok(argsFor(make(), false).includes('--project=chromium'));
+  assert.ok(argsFor(p, false).some((arg) => arg.includes('brand-allure-reporter.ts')));
+  assert.ok(argsFor(make(), false).some((arg) => arg.includes(',allure-playwright,')));
+  assert.ok(!argsFor(p, true).some((arg) => arg.includes('allure')));
+});
+
+test('runner clears inherited framework/auth settings and forces CI browser behavior', () => {
+  const env = envFor(
+    make({ TARGET: 'insurance-audi' }),
+    {
+      PROJECT: 'wrong',
+      AGENT_PORTAL_AUTH: 'allianz',
+      KEEP_BROWSER_OPEN: 'true',
+      PWDEBUG: '1',
+      INCLUDE_DEMOS: 'true',
+      INCLUDE_NAVIGATION: 'true',
+      TEST_SUITE: 'all',
+      AGENT_PORTAL_EMAIL: 'synthetic-user',
+      AGENT_PORTAL_PASSWORD: 'synthetic-password',
+    },
+    true
+  );
+  assert.equal(env.PROJECT, undefined);
+  assert.equal(env.AGENT_PORTAL_AUTH, undefined);
+  assert.equal(env.CI, 'true');
+  assert.equal(env.KEEP_BROWSER_OPEN, 'false');
+  assert.equal(env.PWDEBUG, '');
+  assert.equal(env.INCLUDE_DEMOS, 'false');
+  assert.equal(env.TEST_SUITE, 'tests');
+  assert.equal(env.INCLUDE_NAVIGATION, undefined);
+  assert.equal(
+    envFor(make({ TARGET: 'insurance-audi', TEST_SUITE: 'navigation' }), {}, false).TEST_SUITE,
+    'navigation'
+  );
+  assert.equal(env.SUPPORT_PORTAL_USERNAME, 'synthetic-user');
+  assert.equal(env.SUPPORT_PORTAL_PASSWORD, 'synthetic-password');
+  assert.equal(env.COMMON_JOB_PHASE, 'list');
+});
+
+test('parameter plan records choices but never copies secrets', () => {
+  const p = make({
+    GMAIL_CLIENT_SECRET: 'do-not-record',
+    AGENT_PORTAL_PASSWORD: 'do-not-record',
+    CAMPAIGN_NAME: 'baseline',
+  });
+  assert.equal(p.campaign, undefined);
+  assert.equal(p.shard, undefined);
+  assert.ok(!JSON.stringify(p).includes('do-not-record'));
+  assert.equal(Object.keys(targets).length, 11);
+});
+
+test('result evaluation distinguishes clean runs, test failures, and incomplete runs', () => {
+  assert.equal(evaluate(summary, 0), 0);
+  assert.equal(evaluate({ ...summary, failed: 1, passed: 1 }, 1), 2);
+  assert.equal(evaluate({ ...summary, flaky: 1, passed: 1 }, 0), 2);
+  assert.equal(evaluate({ ...summary, skipped: 1, passed: 1 }, 0), 2);
+  assert.equal(evaluate({ ...summary, setupFailed: true }, 1), 1);
+  assert.equal(evaluate({ ...summary, runtimeErrors: ['Setup error'] }, 1), 1);
+  assert.equal(evaluate({ ...summary, selectedTests: 0 }, 0), 1);
+  assert.equal(evaluate({ ...summary, passed: 0, skipped: 2 }, 0), 1);
+  assert.equal(evaluate({ ...summary, status: 'timedout' }, 1), 1);
+  assert.equal(evaluate(summary, 1), 1);
+  assert.equal(evaluate(null, 1), 1);
+});
+
+test('testing API credentials are optional for planning and remain runtime-only when supplied', () => {
+  for (const options of [
+    {},
+    { TARGET: 'insurance-allianz', TEST_ENV: 'test' },
+    { TARGET: 'insurance-britannia', TEST_ENV: 'test' },
+  ]) {
+    const p = make(options);
+    assert.equal(envFor(p, {}, false).TESTING_API_KEY, undefined);
+    const secrets = {
+      TESTING_API_KEY: 'synthetic-api-key',
+      TESTING_API_USER: 'synthetic-api-user',
+      TESTING_API_PASSWORD: 'synthetic-api-password',
+    };
+    const prepared = make({ ...options, ...secrets });
+    const runtime = envFor(prepared, secrets, false);
+    for (const [key, value] of Object.entries(secrets)) {
+      assert.equal(runtime[key], value);
+      assert.ok(!JSON.stringify(prepared).includes(value));
+    }
+  }
+});
+
+
+============================================================
+FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\execution\commonJob\suiteSelection.test.cjs
+============================================================
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { plan, envFor, targets } = require('./runner.cjs');
+
+test('Jenkins form exposes the streamlined parameters and target names', () => {
+  const source = fs.readFileSync(
+    path.resolve(__dirname, '../../../JenkinsfileCommonTests'),
+    'utf8'
+  );
+  const parameters = [...source.matchAll(/(?:choice|booleanParam|string)\(name: '([^']+)'/g)].map(
+    (match) => match[1]
+  );
+  assert.deepEqual(parameters, [
+    'TEST_SUITE',
+    'TARGET',
+    'TEST_ENV',
+    'RUN_MODE',
+    'TEST_PATH',
+    'TEST_FILTER',
+    'EXCLUDE_FILTER',
+    'WORKERS',
+    'RETRIES',
+    'AUTH_MODE',
+    'VIDEO_MODE',
+    'RUN_TIMEOUT_MINUTES',
+    'PUBLISH_HTML_REPORT',
+    'GENERATE_ALLURE_REPORT',
+    'RECIPIENT_EMAILS',
+  ]);
+  assert.match(source, /name: 'TEST_SUITE', choices: \['tests', 'navigation', 'all'\]/);
+  assert.match(source, /name: 'TEST_ENV', choices: \['dev', 'test'\]/);
+  assert.match(source, /name: 'GENERATE_ALLURE_REPORT', defaultValue: true/);
+  for (const target of Object.keys(targets)) assert.ok(source.includes(`'${target}'`));
+  assert.ok(!source.includes('params.TESTING_API_'));
+  assert.match(source, /testingApi\.call \{/);
+});
+
+test('real Insurance discovery selects only the requested folders and all is their union', () => {
+  const root = path.resolve(__dirname, '../../..');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'common-job-suite-'));
+  const inventories = {};
+  try {
+    for (const suite of ['tests', 'navigation', 'all']) {
+      const output = path.join(dir, `${suite}.json`);
+      const p = plan({
+        TARGET: 'insurance-audi',
+        TEST_ENV: 'test',
+        RUN_MODE: 'List tests',
+        TEST_SUITE: suite,
+      });
+      const env = envFor(
+        p,
+        {
+          ...process.env,
+          INCLUDE_NAVIGATION: 'true',
+          PLAYWRIGHT_JSON_OUTPUT_FILE: output,
+        },
+        true
+      );
+      const result = spawnSync(
+        process.execPath,
+        [
+          require.resolve('@playwright/test/cli'),
+          'test',
+          '-c',
+          'playwright.brands.config.ts',
+          '--list',
+          '--reporter=json',
+          '--project=allianz',
+          '--project=britannia',
+          '--project=audi',
+        ],
+        { cwd: root, encoding: 'utf8', timeout: 90_000, env }
+      );
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+      const report = JSON.parse(fs.readFileSync(output, 'utf8'));
+      assert.deepEqual(report.errors, []);
+      const selected = new Set();
+      const projects = new Set();
+      const setups = new Set();
+      function collect(node, file = node.file) {
+        for (const spec of node.specs ?? []) {
+          for (const entry of spec.tests) {
+            if (entry.projectName.endsWith('-setup')) {
+              setups.add(entry.projectName);
+              continue;
+            }
+            projects.add(entry.projectName);
+            if (suite !== 'all')
+              assert.ok(
+                file.includes(suite === 'tests' ? '/automatedTests/' : '/automatedNavigation/'),
+                file
+              );
+            selected.add(`${entry.projectName}:${file}:${spec.title}`);
+          }
+        }
+        for (const child of node.suites ?? []) collect(child, file);
+      }
+      report.suites.forEach((node) => collect(node));
+      assert.deepEqual([...projects].sort(), ['allianz', 'audi', 'britannia']);
+      assert.deepEqual([...setups].sort(), ['allianz-setup', 'britannia-setup', 'ferry-setup']);
+      inventories[suite] = selected;
+    }
+    assert.deepEqual(
+      [...inventories.all].sort(),
+      [...new Set([...inventories.tests, ...inventories.navigation])].sort()
+    );
+  } finally {
+    assert.equal(path.dirname(path.resolve(dir)), path.resolve(os.tmpdir()));
+    assert.ok(path.basename(dir).startsWith('common-job-suite-'));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+========== EXECUTION REFERENCES ==========
+
+global-setup.ts:6:import { getProjectConfig } from './configLayer/execution/projectsRegistry';
+global-setup.ts:13:  const project = process.env.PROJECT;
+global-setup.ts:14:  const { excelFile, outputFolder } = getProjectConfig(project);
+JenkinsfileCommonTests:205:                            "EVIDENCEFACTORY_PROJECT=${plan.project ?: plan.brand}",
+JenkinsfileTestsWithReport:142:                                    PROJECT=${PROJECT_NAME} \
+JenkinsfileTestsWithReport:226:                            "EVIDENCEFACTORY_PROJECT=${params.PROJECT_NAME}",
+package.json:7:    "test:unit": "playwright test -c automationLayer/insurance/unitTests/playwright.config.ts",
+package.json:8:    "test:reporting": "playwright test -c reportingLayer/unitTests/playwright.config.ts && node --test reportingLayer/custom-html-reporter.test.mjs",
+package.json:11:    "test:ferry:dev": "cross-env PROJECT=ferry ENV=dev AGENT_PORTAL_AUTH=skip playwright test",
+package.json:12:    "test:ferry:test": "cross-env PROJECT=ferry ENV=test AGENT_PORTAL_AUTH=skip playwright test",
+package.json:13:    "test:britannia:test": "cross-env PROJECT=britannia ENV=test AGENT_PORTAL_AUTH=skip playwright test",
+package.json:14:    "test:britannia:uat": "cross-env PROJECT=britannia ENV=uat AGENT_PORTAL_AUTH=skip playwright test",
+package.json:15:    "test:britannia:nft": "cross-env PROJECT=britannia ENV=nft AGENT_PORTAL_AUTH=skip playwright test",
+package.json:16:    "test:allianzOnlineMotor:test": "cross-env PROJECT=allianzOnlineMotor ENV=test AGENT_PORTAL_AUTH=skip playwright test",
+package.json:17:    "test:allianzOnlineHome:test": "cross-env PROJECT=allianzOnlineHome ENV=test AGENT_PORTAL_AUTH=skip playwright test",
+package.json:19:    "brands:allianz:test": "cross-env ENV=test playwright test -c playwright.brands.config.ts --project=allianz",
+package.json:20:    "brands:britannia:test": "cross-env ENV=test playwright test -c playwright.brands.config.ts --project=britannia",
+package.json:21:    "brands:audi:test": "cross-env ENV=test playwright test -c playwright.brands.config.ts --project=audi",
+package.json:22:    "brands:cupra:test": "cross-env ENV=test playwright test -c playwright.brands.config.ts --project=cupra",
+package.json:23:    "brands:seat:test": "cross-env ENV=test playwright test -c playwright.brands.config.ts --project=seat",
+package.json:24:    "brands:skoda:test": "cross-env ENV=test playwright test -c playwright.brands.config.ts --project=skoda",
+package.json:25:    "brands:vw:test": "cross-env ENV=test playwright test -c playwright.brands.config.ts --project=vw",
+playwright.brands.config.ts:19: *   npx cross-env ENV=test playwright test -c playwright.brands.config.ts --project=allianz
+playwright.brands.config.ts:20: *   npx cross-env ENV=test playwright test -c playwright.brands.config.ts --project=britannia --grep @DeploymentSmokeTest
+playwright.brands.config.ts:22: * The legacy per-brand configs (playwright.config.ts with PROJECT=...) are unaffected.
+playwright.britanniaDJDeclines.config.ts:1:process.env.PROJECT = 'britannia_Declines';
+playwright.config.base.ts:3:import { getProjectConfig } from './configLayer/execution/projectsRegistry';
+playwright.config.base.ts:20:  const { testDir } = getProjectConfig(project);
+playwright.config.ts:5:// VS Code extension uses the brand-specific playwright.<brand>.config.ts files instead of this
+playwright.config.ts:9:export default process.env.PROJECT
+playwright.config.ts:10:  ? createConfig(process.env.PROJECT)
+playwright.PCW_CNF.config.ts:1:process.env.PROJECT = 'PCW_CNF';
+playwright.PCW_CTM.config.ts:1:process.env.PROJECT = 'PCW_CTM';
+playwright.PCW_Goco.config.ts:1:process.env.PROJECT = 'PCW_Goco';
+configLayer\execution\loadEnvironment.ts:8:  process.env.PROJECT = project;
+configLayer\execution\projectsRegistry.ts:51:export function getProjectConfig(name: string | undefined): ProjectConfig {
+configLayer\execution\commonJob\reporter.test.cjs:43:          '--project=brand',
+configLayer\execution\commonJob\runner.cjs:110:    config: target.project ? 'playwright.config.ts' : 'playwright.brands.config.ts',
+configLayer\execution\commonJob\runner.cjs:138:    `--project=${p.framework === 'athena' ? 'chromium' : p.brand}`,
+configLayer\execution\commonJob\runner.test.cjs:126:  assert.ok(argsFor(p, false).includes('--project=audi'));
+configLayer\execution\commonJob\runner.test.cjs:127:  assert.ok(argsFor(make(), false).includes('--project=chromium'));
+configLayer\execution\commonJob\suiteSelection.test.cjs:70:          'playwright.brands.config.ts',
+configLayer\execution\commonJob\suiteSelection.test.cjs:73:          '--project=allianz',
+configLayer\execution\commonJob\suiteSelection.test.cjs:74:          '--project=britannia',
+configLayer\execution\commonJob\suiteSelection.test.cjs:75:          '--project=audi',
+
+========== END OF CODE REVIEW ==========
+
+
