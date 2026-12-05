@@ -59,3 +59,31 @@ C:\USERS\TP70707\ONEDRIVE - ALLIANZ\MY DOCUMENTS\AUTOMATION\ATHENA_AUTOMATION\IN
             suiteSelection.test.cjs
             
 PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> 
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> cmd /c "dir /B /A-D"
+.dependency-cruiser.cjs
+.gitignore
+.prettierrc.json
+eslint.config.js
+global-setup.ts
+JenkinsfileCommonTests
+JenkinsfileQualityGate
+JenkinsfileTestsWithReport
+package-lock.json
+package.json
+playwright.allianzOnlineHome.config.ts
+playwright.allianzOnlineMotor.config.ts
+playwright.brands.config.ts
+playwright.britannia.config.ts
+playwright.britanniaDJDeclines.config.ts
+playwright.config.base.ts
+playwright.config.ts
+playwright.ferry.config.ts
+playwright.PCW_CNF.config.ts
+playwright.PCW_CTM.config.ts
+playwright.PCW_Goco.config.ts
+proxySetup.ps1
+readme.md
+results.json
+results.xml
+tsconfig.json
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> 
