@@ -1,0 +1,635 @@
+Folder PATH listing for volume Windows
+Volume serial number is 6E09-9B97
+C:\USERS\TP70707\ONEDRIVE - ALLIANZ\MY DOCUMENTS\AUTOMATION\ATHENA_AUTOMATION\INTEGRATION-TESTS\AUTOMATIONLAYER\INSURANCE
+|   AGENTS.md
+|   allBrands.ts
+|   brand.setup.ts
+|   README.md
+|   tsconfig.json
+|   
++---docs
+|   |   checkDocs.js
+|   |   README.md
+|   |   
+|   \---architecture
+|           AgentPortal.md
+|           Architecture.md
+|           HowTo.md
+|           JourneyEngine.md
+|           MotorE2ECoverage.md
+|           MotorTestApi.md
+|           PolicyPresets.md
+|           PurchaseApis.md
+|           TestData.md
+|           
++---ferry
+|   |   fixtures.ts
+|   |   motor.ts
+|   |   README.md
+|   |   
+|   +---automatedNavigation
+|   |   |   reachEveryPage.ts
+|   |   |   README.md
+|   |   |   servicingNavigation.ts
+|   |   |   
+|   |   +---agentPortal
+|   |   |   |   README.md
+|   |   |   |   
+|   |   |   \---motor
+|   |   |       |   README.md
+|   |   |       |   
+|   |   |       +---mta
+|   |   |       |   +---annual
+|   |   |       |   |       AddDriver.spec.ts
+|   |   |       |   |       ChangeAddress.spec.ts
+|   |   |       |   |       ChangeNumberPlate.spec.ts
+|   |   |       |   |       EditDriver.spec.ts
+|   |   |       |   |       EditOptionalExtras.spec.ts
+|   |   |       |   |       EditPolicyholder.spec.ts
+|   |   |       |   |       RemoveDriver.spec.ts
+|   |   |       |   |       
+|   |   |       |   +---driveAway
+|   |   |       |   |       AddDriver.spec.ts
+|   |   |       |   |       ChangeAddress.spec.ts
+|   |   |       |   |       ChangeNumberPlate.spec.ts
+|   |   |       |   |       EditDriver.spec.ts
+|   |   |       |   |       EditPolicyholder.spec.ts
+|   |   |       |   |       RemoveDriver.spec.ts
+|   |   |       |   |       
+|   |   |       |   \---driveAwayPlusAnnual
+|   |   |       |           AddDriver.spec.ts
+|   |   |       |           ChangeAddress.spec.ts
+|   |   |       |           ChangeNumberPlate.spec.ts
+|   |   |       |           EditDriver.spec.ts
+|   |   |       |           EditOptionalExtras.spec.ts
+|   |   |       |           EditPolicyholder.spec.ts
+|   |   |       |           RemoveDriver.spec.ts
+|   |   |       |           
+|   |   |       +---mtc
+|   |   |       |   +---annual
+|   |   |       |   |       CancelPolicy.spec.ts
+|   |   |       |   |       
+|   |   |       |   +---driveAway
+|   |   |       |   |       CancelPolicy.spec.ts
+|   |   |       |   |       
+|   |   |       |   \---driveAwayPlusAnnual
+|   |   |       |           CancelPolicy.spec.ts
+|   |   |       |           
+|   |   |       +---nb
+|   |   |       |       Annual.spec.ts
+|   |   |       |       DriveAway.spec.ts
+|   |   |       |       DriveAwayPlusAnnual.spec.ts
+|   |   |       |       README.md
+|   |   |       |       
+|   |   |       \---payments
+|   |   |           +---annual
+|   |   |           |       ManualRefund.spec.ts
+|   |   |           |       
+|   |   |           \---driveAwayPlusAnnual
+|   |   |                   ManualRefund.spec.ts
+|   |   |                   
+|   |   \---customerPortal
+|   |       |   README.md
+|   |       |   
+|   |       \---motor
+|   |           |   README.md
+|   |           |   
+|   |           +---mta
+|   |           |   +---annual
+|   |           |   |       AddDriver.spec.ts
+|   |           |   |       AddTwoDrivers.spec.ts
+|   |           |   |       ChangeAddress.spec.ts
+|   |           |   |       ChangeContact.spec.ts
+|   |           |   |       ChangeCoverExtras.spec.ts
+|   |           |   |       ChangeEmail.spec.ts
+|   |           |   |       ChangeNumberPlate.spec.ts
+|   |           |   |       DriverConvictions.spec.ts
+|   |           |   |       EditCar.spec.ts
+|   |           |   |       EditDriver.spec.ts
+|   |           |   |       EditOptionalExtras.spec.ts
+|   |           |   |       EditPolicyholder.spec.ts
+|   |           |   |       PolicyholderConvictions.spec.ts
+|   |           |   |       RemoveDriver.spec.ts
+|   |           |   |       ReplaceCar.spec.ts
+|   |           |   |       
+|   |           |   \---driveAwayPlusAnnual
+|   |           |           AddDriver.spec.ts
+|   |           |           AddTwoDrivers.spec.ts
+|   |           |           ChangeAddress.spec.ts
+|   |           |           ChangeContact.spec.ts
+|   |           |           ChangeCoverExtras.spec.ts
+|   |           |           ChangeEmail.spec.ts
+|   |           |           ChangeNumberPlate.spec.ts
+|   |           |           DriverConvictions.spec.ts
+|   |           |           EditCar.spec.ts
+|   |           |           EditDriver.spec.ts
+|   |           |           EditOptionalExtras.spec.ts
+|   |           |           EditPolicyholder.spec.ts
+|   |           |           PolicyholderConvictions.spec.ts
+|   |           |           RemoveDriver.spec.ts
+|   |           |           ReplaceCar.spec.ts
+|   |           |           
+|   |           +---mtc
+|   |           |   +---annual
+|   |           |   |       CancelPolicy.spec.ts
+|   |           |   |       UnderwritingDecline.spec.ts
+|   |           |   |       
+|   |           |   \---driveAwayPlusAnnual
+|   |           |           CancelPolicy.spec.ts
+|   |           |           UnderwritingDecline.spec.ts
+|   |           |           
+|   |           +---nb
+|   |           |       Annual.spec.ts
+|   |           |       DriveAway.spec.ts
+|   |           |       DriveAwayPlusAnnual.spec.ts
+|   |           |       README.md
+|   |           |       
+|   |           \---payments
+|   |               +---annual
+|   |               |       ChangePaymentDay.spec.ts
+|   |               |       DisableAutoRenewal.spec.ts
+|   |               |       
+|   |               \---driveAwayPlusAnnual
+|   |                       ChangePaymentDay.spec.ts
+|   |                       DisableAutoRenewal.spec.ts
+|   |                       
+|   +---automatedTests
+|   |   |   README.md
+|   |   |   
+|   |   +---agentPortal
+|   |   |       OpenWithLogin.spec.ts
+|   |   |       README.md
+|   |   |       
+|   |   \---motor
+|   |       \---smoke
+|   |               AnnualPolicy.spec.ts
+|   |               DAOnlyPolicy.spec.ts
+|   |               DAPlusAnnualPolicy.spec.ts
+|   |               
+|   +---brands
+|   |       index.ts
+|   |       README.md
+|   |       types.ts
+|   |       
+|   +---businessDomain
+|   |       catalog.ts
+|   |       fromExcel.ts
+|   |       policy.ts
+|   |       README.md
+|   |       servicing.ts
+|   |       testCase.ts
+|   |       
+|   \---navigation
+|       |   README.md
+|       |   
+|       +---journeyEntries
+|       |   |   README.md
+|       |   |   
+|       |   \---motor
+|       |       |   agentCustomer.ts
+|       |       |   prepareRenewal.ts
+|       |       |   servicing.ts
+|       |       |   
+|       |       +---mta
+|       |       |       agentPortal.ts
+|       |       |       customerPortal.ts
+|       |       |       
+|       |       +---mtc
+|       |       |       agentPortal.ts
+|       |       |       customerPortal.ts
+|       |       |       
+|       |       +---nb
+|       |       |       agent.ts
+|       |       |       direct.ts
+|       |       |       
+|       |       \---renewal
+|       |               agentPortal.ts
+|       |               
+|       \---journeys
+|           |   index.ts
+|           |   journeys.ts
+|           |   README.md
+|           |   
+|           \---motor
+|               |   servicing.ts
+|               |   shared.ts
+|               |   
+|               +---mta
+|               |   |   accountChanges.ts
+|               |   |   addDriver.ts
+|               |   |   changeAddress.ts
+|               |   |   changeCoverExtras.ts
+|               |   |   changeNumberPlate.ts
+|               |   |   convictions.ts
+|               |   |   declines.ts
+|               |   |   editCar.ts
+|               |   |   editDriver.ts
+|               |   |   editOptionalExtras.ts
+|               |   |   editPolicyholder.ts
+|               |   |   removeDriver.ts
+|               |   |   replaceCar.ts
+|               |   |   
+|               |   \---agent
+|               |           addDriver.ts
+|               |           changeAddress.ts
+|               |           changeNumberPlate.ts
+|               |           declines.ts
+|               |           editDriver.ts
+|               |           editOptionalExtras.ts
+|               |           editPolicyholder.ts
+|               |           manualRefund.ts
+|               |           removeDriver.ts
+|               |           replaceCar.ts
+|               |           
+|               +---mtc
+|               |   |   cancelPolicy.ts
+|               |   |   
+|               |   \---agent
+|               |           cancelPolicy.ts
+|               |           
+|               +---nb
+|               |       additionalDrivers.ts
+|               |       afterSale.ts
+|               |       annual.ts
+|               |       carAndPolicyholder.ts
+|               |       driveAway.ts
+|               |       driveAwayPlusAnnual.ts
+|               |       purchase.ts
+|               |       quoteAndPayment.ts
+|               |       shared.ts
+|               |       
+|               \---renewal
+|                   \---agent
+|                           editRenewalNumberPlate.ts
+|                           
++---lv
+|   |   fixtures.ts
+|   |   home.ts
+|   |   motor.ts
+|   |   README.md
+|   |   
+|   +---automatedNavigation
+|   |   |   mtaNavigationInputs.ts
+|   |   |   reachEveryPage.ts
+|   |   |   README.md
+|   |   |   servicingNavigation.ts
+|   |   |   
+|   |   +---agentPortal
+|   |   |   |   README.md
+|   |   |   |   
+|   |   |   \---motor
+|   |   |       |   README.md
+|   |   |       |   
+|   |   |       \---mta
+|   |   |               AddDriver.spec.ts
+|   |   |               ChangeCar.spec.ts
+|   |   |               README.md
+|   |   |               
+|   |   \---customerPortal
+|   |       |   README.md
+|   |       |   
+|   |       +---home
+|   |       |   |   README.md
+|   |       |   |   
+|   |       |   \---nb
+|   |       |       |   Direct.spec.ts
+|   |       |       |   README.md
+|   |       |       |   
+|   |       |       \---PCW_TestHarness
+|   |       |               Confused.spec.ts
+|   |       |               CTM.spec.ts
+|   |       |               GoCompare.spec.ts
+|   |       |               MSM.spec.ts
+|   |       |               README.md
+|   |       |               
+|   |       \---motor
+|   |           |   README.md
+|   |           |   
+|   |           +---mta
+|   |           |       AddDriver.spec.ts
+|   |           |       AddTwoDrivers.spec.ts
+|   |           |       ChangeAddress.spec.ts
+|   |           |       ChangeCar.spec.ts
+|   |           |       ChangeNumberPlate.spec.ts
+|   |           |       DriverConvictions.spec.ts
+|   |           |       EditCar.spec.ts
+|   |           |       EditCover.spec.ts
+|   |           |       EditDriver.spec.ts
+|   |           |       EditOptionalExtras.spec.ts
+|   |           |       EditPolicyholder.spec.ts
+|   |           |       PolicyholderConvictions.spec.ts
+|   |           |       README.md
+|   |           |       RemoveDriver.spec.ts
+|   |           |       
+|   |           +---mtc
+|   |           |       CancelBeforeStart.spec.ts
+|   |           |       CancelRunningPolicy.spec.ts
+|   |           |       README.md
+|   |           |       
+|   |           +---nb
+|   |           |   |   Direct.spec.ts
+|   |           |   |   README.md
+|   |           |   |   
+|   |           |   +---PCW_3rdParty
+|   |           |   |       GoCompare.spec.ts
+|   |           |   |       README.md
+|   |           |   |       
+|   |           |   +---PCW_Api
+|   |           |   |       README.md
+|   |           |   |       
+|   |           |   \---PCW_TestHarness
+|   |           |           Confused.spec.ts
+|   |           |           CTM.spec.ts
+|   |           |           GoCompare.spec.ts
+|   |           |           MSM.spec.ts
+|   |           |           README.md
+|   |           |           
+|   |           \---payments
+|   |                   PayOffBalance.spec.ts
+|   |                   README.md
+|   |                   
+|   +---automatedTests
+|   |   |   backdate.ts
+|   |   |   README.md
+|   |   |   
+|   |   +---agentPortal
+|   |   |       OpenWithLogin.spec.ts
+|   |   |       README.md
+|   |   |       
+|   |   +---checks
+|   |   |   |   README.md
+|   |   |   |   
+|   |   |   +---payment
+|   |   |   |       checkPayment.ts
+|   |   |   |       
+|   |   |   +---policy
+|   |   |   |       checkSavedPolicy.ts
+|   |   |   |       
+|   |   |   \---price
+|   |   |           checkPriceConsistency.ts
+|   |   |           
+|   |   +---home
+|   |   |   \---smoke
+|   |   |           Direct_IssuingPolicy_Annual.spec.ts
+|   |   |           PCW_PolicyPurchased.spec.ts
+|   |   |           
+|   |   +---motor
+|   |   |   +---regression
+|   |   |   |       E2E_Scenarios.spec.ts
+|   |   |   |       Price_Consistency.spec.ts
+|   |   |   |       
+|   |   |   \---smoke
+|   |   |           AthenaSmoke_NewBusiness.spec.ts
+|   |   |           DeploymentSmoke.spec.ts
+|   |   |           
+|   |   \---readers
+|   |           policySummary.ts
+|   |           README.md
+|   |           
+|   +---brands
+|   |       allianz.ts
+|   |       britannia.ts
+|   |       index.ts
+|   |       README.md
+|   |       types.ts
+|   |       
+|   +---businessDomain
+|   |   |   mta.ts
+|   |   |   README.md
+|   |   |   servicing.ts
+|   |   |   
+|   |   +---home
+|   |   |       catalog.ts
+|   |   |       fromExcel.ts
+|   |   |       policy.ts
+|   |   |       
+|   |   +---motor
+|   |   |       cancellation.ts
+|   |   |       catalog.ts
+|   |   |       changes.ts
+|   |   |       fromExcel.ts
+|   |   |       goCompare.ts
+|   |   |       goComparePartnerEmail.ts
+|   |   |       policy.ts
+|   |   |       renewal.ts
+|   |   |       vehicleLookup.ts
+|   |   |       
+|   |   \---testData
+|   |       |   paymentTestData.ts
+|   |       |   README.md
+|   |       |   testCases.ts
+|   |       |   
+|   |       \---aggregators
+|   |           +---home
+|   |           |   +---comparethemarket
+|   |           |   |       ctmh_bc_request.xml
+|   |           |   |       
+|   |           |   +---confused
+|   |           |   |       cnf_request.json
+|   |           |   |       
+|   |           |   +---gocompare
+|   |           |   |       gc_request.xml
+|   |           |   |       
+|   |           |   \---msm
+|   |           |           msmhome_request.xml
+|   |           |           
+|   |           \---motor
+|   |               +---comparethemarket
+|   |               |       03_CTM.xml
+|   |               |       06_CTM.xml
+|   |               |       17_CTM.xml
+|   |               |       22_CTM.xml
+|   |               |       25_CTM.xml
+|   |               |       31_CTM.xml
+|   |               |       32_CTM.xml
+|   |               |       ctmRequest.xml
+|   |               |       
+|   |               +---confused
+|   |               |       01_CNF.json
+|   |               |       02_CNF.json
+|   |               |       04_CNF.json
+|   |               |       09_CNF.json
+|   |               |       23_CNF.json
+|   |               |       24_CNF.json
+|   |               |       cnfRequest.json
+|   |               |       
+|   |               +---gocompare
+|   |               |       13_GC.xml
+|   |               |       
+|   |               \---moneysupermarket
+|   |                       15_MSM.xml
+|   |                       msmBasicRequest.xml
+|   |                       
+|   \---navigation
+|       |   README.md
+|       |   
+|       +---journeyEntries
+|       |   |   aggregatorRequests.ts
+|       |   |   pcwHarness.ts
+|       |   |   README.md
+|       |   |   
+|       |   +---home
+|       |   |   \---nb
+|       |   |           direct.ts
+|       |   |           pcw.ts
+|       |   |           
+|       |   \---motor
+|       |       |   payments.ts
+|       |       |   prepareRenewal.ts
+|       |       |   servicing.ts
+|       |       |   
+|       |       +---mta
+|       |       |       agentPortal.ts
+|       |       |       customerPortal.ts
+|       |       |       
+|       |       +---mtc
+|       |       |       customerPortal.ts
+|       |       |       
+|       |       \---nb
+|       |               direct.ts
+|       |               goCompareThirdParty.ts
+|       |               pcw.ts
+|       |               
+|       \---journeys
+|           |   checkout.ts
+|           |   journeys.ts
+|           |   mtaActions.ts
+|           |   README.md
+|           |   
+|           +---home
+|           |   |   index.ts
+|           |   |   
+|           |   \---nb
+|           |           purchase.ts
+|           |           
+|           \---motor
+|               |   index.ts
+|               |   payments.ts
+|               |   servicing.ts
+|               |   
+|               +---mta
+|               |   |   changeAddress.ts
+|               |   |   changeCar.ts
+|               |   |   editCar.ts
+|               |   |   editCover.ts
+|               |   |   editOptionalExtras.ts
+|               |   |   editPolicyholder.ts
+|               |   |   paymentNavigation.ts
+|               |   |   removeDriver.ts
+|               |   |   
+|               |   \---agent
+|               |           changeCar.ts
+|               |           
+|               +---mtc
+|               |       cancelPolicy.ts
+|               |       
+|               \---nb
+|                       goCompareThirdParty.ts
+|                       purchase.ts
+|                       
++---shared
+|   |   agentPortal.ts
+|   |   fixtures.ts
+|   |   README.md
+|   |   
+|   +---auth
+|   |   |   README.md
+|   |   |   
+|   |   \---agentPortal
+|   |           access.ts
+|   |           login.ts
+|   |           portalOpen.ts
+|   |           session.ts
+|   |           
+|   +---automatedNavigation
+|   |       coverage.ts
+|   |       reachEveryPage.ts
+|   |       README.md
+|   |       
+|   +---brands
+|   |       BrandConfig.ts
+|   |       README.md
+|   |       
+|   +---businessDomain
+|   |       channels.ts
+|   |       directDebit.ts
+|   |       excel.ts
+|   |       policyRef.ts
+|   |       README.md
+|   |       testCaseSource.ts
+|   |       withChanges.ts
+|   |       
+|   +---data
+|   |       JsonTestCases.ts
+|   |       README.md
+|   |       
+|   +---framework
+|   |       journey.ts
+|   |       README.md
+|   |       
+|   +---navigation
+|   |   |   README.md
+|   |   |   
+|   |   +---journeyEntries
+|   |   |   |   README.md
+|   |   |   |   
+|   |   |   \---agent
+|   |   |           portal.ts
+|   |   |           
+|   |   \---journeys
+|   |           definitions.ts
+|   |           purchase.ts
+|   |           README.md
+|   |           
+|   \---utils
+|           failureDiagnostics.ts
+|           README.md
+|           
+\---unitTests
+        allureNavigationIdentity.test.ts
+        balancePayment.test.ts
+        cookieBanner.test.ts
+        customerSearch.test.ts
+        customerServicing.test.ts
+        dataSources.test.ts
+        ferryAgentPayment.test.ts
+        ferryQuoteDialogs.test.ts
+        ferrySharedPages.test.ts
+        financialPriceReaders.test.ts
+        goCompareThirdParty.test.ts
+        journey.test.ts
+        legacyLocatorStub.ts
+        lvSharedPages.test.ts
+        motorApi.test.ts
+        mtaNavigationInputs.test.ts
+        navigationCoverage.test.ts
+        navigationIndex.test.ts
+        navigationInputs.test.ts
+        navigationInventory.ts
+        paymentAndFormRegression.test.ts
+        pcwHarness.test.ts
+        playwright.config.ts
+        policyMapping.test.ts
+        policyReference.test.ts
+        portalCompatibility.test.ts
+        portalDiscovery.test.ts
+        purchaseApis.test.ts
+        README.md
+        renewal.test.ts
+        sampleHomeRow.json
+        sampleMotorRow.json
+        savedPolicyChecks.test.ts
+        servicingNavigation.test.ts
+        servicingNavigationRegression.test.ts
+        servicingPageContracts.test.ts
+        servicingPaymentBranches.test.ts
+        servicingTransitions.test.ts
+        sharedCheckoutPages.test.ts
+        sharedHomeAccountPages.test.ts
+        sharedLegacyPages.test.ts
+        sharedVehiclePages.test.ts
+        tsconfig.json
+        withChanges.test.ts
+        workerDependencies.test.ts
+        workerFixture.test.ts
+        
