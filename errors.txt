@@ -1,89 +1,55 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> tree configLayer /F /A
-Folder PATH listing for volume Windows
-Volume serial number is 6E09-9B97
-C:\USERS\TP70707\ONEDRIVE - ALLIANZ\MY DOCUMENTS\AUTOMATION\ATHENA_AUTOMATION\INTEGRATION-TESTS\CONFIGLAYER
-+---environments
-|   +---allianzOnline
-|   |       .env.local.example
-|   |       .env.local.test
-|   |       .env.localhost
-|   |       .env.test
-|   |       
-|   +---britannia
-|   |       .env.local.example
-|   |       .env.local.test
-|   |       .env.localhost
-|   |       .env.nft
-|   |       .env.test
-|   |       .env.uat
-|   |       
-|   +---britannia_Declines
-|   |       .env.local.example
-|   |       .env.nft
-|   |       .env.test
-|   |       .env.uat
-|   |       
-|   +---ferry
-|   |       .env.dev
-|   |       .env.local.example
-|   |       .env.localhost
-|   |       .env.test
-|   |       
-|   \---PCW
-|       +---CNF
-|       |       .env.test
-|       |       
-|       +---CTM
-|       |       .env.test
-|       |       
-|       \---Goco
-|               .env.test
-|               
-\---execution
-    |   loadEnvironment.ts
-    |   optionalTestingApiCredentials.groovy
-    |   optionalTestingApiCredentials.test.groovy
-    |   playwrightArtifacts.ts
-    |   projectsRegistry.ts
-    |   reportPaths.json
-    |   timeouts.ts
-    |   validateReportPaths.cjs
-    |   
-    \---commonJob
-            README.md
-            reporter.cjs
-            reporter.test.cjs
-            reports.test.cjs
-            runner.cjs
-            runner.test.cjs
-            suiteSelection.test.cjs
-            
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> 
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> cmd /c "dir /B /A-D"
-.dependency-cruiser.cjs
-.gitignore
-.prettierrc.json
-eslint.config.js
-global-setup.ts
-JenkinsfileCommonTests
-JenkinsfileQualityGate
-JenkinsfileTestsWithReport
-package-lock.json
-package.json
-playwright.allianzOnlineHome.config.ts
-playwright.allianzOnlineMotor.config.ts
-playwright.brands.config.ts
-playwright.britannia.config.ts
-playwright.britanniaDJDeclines.config.ts
-playwright.config.base.ts
-playwright.config.ts
-playwright.ferry.config.ts
-playwright.PCW_CNF.config.ts
-playwright.PCW_CTM.config.ts
-playwright.PCW_Goco.config.ts
-proxySetup.ps1
-readme.md
-results.json
-results.xml
-tsconfig.json
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> 
+$files = @(
+    "package.json",
+    "tsconfig.json",
+    "global-setup.ts",
+    "JenkinsfileCommonTests",
+    "JenkinsfileQualityGate",
+    "JenkinsfileTestsWithReport",
+    ".dependency-cruiser.cjs",
+    "eslint.config.js",
+    "readme.md"
+)
+
+$files += Get-ChildItem -Path . -Filter "playwright*.ts" -File |
+    Select-Object -ExpandProperty FullName
+
+$files += Get-ChildItem -Path "configLayer/execution" -Recurse -File |
+    Select-Object -ExpandProperty FullName
+
+$files += Get-ChildItem -Path "configLayer/framework-config" -Recurse -File -ErrorAction SilentlyContinue |
+    Select-Object -ExpandProperty FullName
+
+& {
+    Write-Output "========== FRAMEWORK CODE REVIEW =========="
+    Write-Output "Generated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+
+    Write-Output "`n========== CONFIG LAYER TREE =========="
+    tree configLayer /F /A
+
+    Write-Output "`n========== ROOT FILES =========="
+    cmd /c "dir /B /A-D"
+
+    foreach ($file in $files) {
+        Write-Output "`n"
+        Write-Output "============================================================"
+        Write-Output "FILE: $file"
+        Write-Output "============================================================"
+
+        if (Test-Path -LiteralPath $file -PathType Leaf) {
+            Get-Content -LiteralPath $file
+        } else {
+            Write-Output "FILE NOT FOUND"
+        }
+    }
+
+    Write-Output "`n========== EXECUTION REFERENCES =========="
+
+    git grep -n -E 'playwright\..*config\.ts|PROJECT=|process\.env\.PROJECT|getProjectConfig' -- . ':!*.env*' ':!package-lock.json' ':!code_review.txt'
+
+    Write-Output "`n========== END OF CODE REVIEW =========="
+
+} | Out-File -FilePath "code_review.txt" -Encoding utf8
+
+Write-Host "Code review file generated successfully." -ForegroundColor Green
+
+Get-Item "code_review.txt" | Select-Object Name, Length, FullName
