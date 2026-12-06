@@ -1,46 +1,47 @@
-$outputFile = "jenkins_reporting_review.txt"
-
-$files = @(
-    "package.json"
-    "playwright.config.ts"
-    "playwright.config.base.ts"
-    "playwright.brands.config.ts"
-    "global-setup.ts"
-    "configLayer/execution/playwrightArtifacts.ts"
-    "configLayer/execution/reportPaths.json"
-    "configLayer/execution/validateReportPaths.cjs"
-)
-
-$files += @(
-    Get-ChildItem -Path . -File -Filter "Jenkinsfile*" |
-        ForEach-Object { $_.FullName }
-)
-
-if (Test-Path "configLayer/execution/commonJob") {
-    $files += @(
-        Get-ChildItem `
-            -Path "configLayer/execution/commonJob" `
-            -Recurse -File |
-            ForEach-Object { $_.FullName }
-    )
-}
+$outputFile = "exact_installed_dependencies.txt"
 
 & {
-    "========== JENKINS AND REPORTING REVIEW =========="
+    "========== EXACT INSTALLED DEPENDENCIES =========="
     Get-Date
 
-    foreach ($file in $files) {
-        ""
-        "================================================"
-        "FILE: $file"
-        "================================================"
+    "========== RUNTIME VERSIONS =========="
+    "Node.js:"
+    node --version
 
-        if (Test-Path -LiteralPath $file -PathType Leaf) {
-            Get-Content -LiteralPath $file
-        } else {
-            "FILE NOT FOUND: $file"
-        }
+    "npm:"
+    npm --version
+
+    "PowerShell:"
+    $PSVersionTable.PSVersion
+
+    "========== DIRECT INSTALLED DEPENDENCIES =========="
+    npm ls --depth=0 2>&1
+
+    "========== DIRECT DEPENDENCIES - JSON =========="
+    npm ls --depth=0 --json 2>&1
+
+    "========== COMPLETE DEPENDENCY TREE =========="
+    npm ls --all --json 2>&1
+
+    "========== PACKAGE.JSON =========="
+    Get-Content -LiteralPath "package.json"
+
+    "========== PACKAGE-LOCK.JSON =========="
+    if (Test-Path "package-lock.json") {
+        Get-Content -LiteralPath "package-lock.json"
     }
+    else {
+        "PACKAGE-LOCK.JSON NOT FOUND"
+    }
+
+    "========== GLOBAL INSTALLED PACKAGES =========="
+    npm ls -g --depth=0 2>&1
+
+    "========== PLAYWRIGHT VERSION =========="
+    node -p "require('@playwright/test/package.json').version"
+
+    "========== TYPESCRIPT VERSION =========="
+    node -p "require('typescript/package.json').version"
 
     "========== END OF REVIEW =========="
 
