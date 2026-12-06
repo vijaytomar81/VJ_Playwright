@@ -1,34 +1,50 @@
-$outputFile = "installed_packages_review.txt"
+$outputFile = "jenkins_reporting_review.txt"
+
+$files = @(
+    "package.json"
+    "playwright.config.ts"
+    "playwright.config.base.ts"
+    "playwright.brands.config.ts"
+    "global-setup.ts"
+    "configLayer/execution/playwrightArtifacts.ts"
+    "configLayer/execution/reportPaths.json"
+    "configLayer/execution/validateReportPaths.cjs"
+)
+
+$files += @(
+    Get-ChildItem -Path . -File -Filter "Jenkinsfile*" |
+        ForEach-Object { $_.FullName }
+)
+
+if (Test-Path "configLayer/execution/commonJob") {
+    $files += @(
+        Get-ChildItem `
+            -Path "configLayer/execution/commonJob" `
+            -Recurse -File |
+            ForEach-Object { $_.FullName }
+    )
+}
 
 & {
-    "========== SYSTEM INFORMATION =========="
+    "========== JENKINS AND REPORTING REVIEW =========="
     Get-Date
-    node --version
-    npm --version
-    $PSVersionTable.PSVersion
 
-    "========== PACKAGE.JSON =========="
-    Get-Content package.json
+    foreach ($file in $files) {
+        ""
+        "================================================"
+        "FILE: $file"
+        "================================================"
 
-    "========== INSTALLED DIRECT PACKAGES =========="
-    npm ls --depth=0 2>&1
-
-    "========== INSTALLED PACKAGE VERSIONS =========="
-    npm ls --all --json 2>&1
-
-    "========== PACKAGE LOCK =========="
-    if (Test-Path package-lock.json) {
-        Get-Content package-lock.json
-    } else {
-        "package-lock.json not found"
+        if (Test-Path -LiteralPath $file -PathType Leaf) {
+            Get-Content -LiteralPath $file
+        } else {
+            "FILE NOT FOUND: $file"
+        }
     }
-
-    "========== GLOBAL PACKAGES =========="
-    npm ls -g --depth=0 2>&1
 
     "========== END OF REVIEW =========="
 
-} | Out-File -FilePath $outputFile -Encoding utf8 -Width 4096
+} | Out-File -LiteralPath $outputFile -Encoding utf8 -Width 4096
 
 Get-Item $outputFile |
     Select-Object Name, Length, LastWriteTime
