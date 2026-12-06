@@ -1,120 +1,34 @@
-
-$files = @(
-    # OC-002: Insurance data compatibility
-    "automationLayer/insurance/shared/data/JsonTestCases.ts"
-    "automationLayer/insurance/shared/businessDomain/testCaseSource.ts"
-    "automationLayer/insurance/shared/businessDomain/excel.ts"
-
-    "automationLayer/insurance/lv/businessDomain/motor/policy.ts"
-    "automationLayer/insurance/lv/businessDomain/motor/fromExcel.ts"
-    "automationLayer/insurance/lv/businessDomain/motor/catalog.ts"
-
-    "automationLayer/insurance/lv/businessDomain/home/policy.ts"
-    "automationLayer/insurance/lv/businessDomain/home/fromExcel.ts"
-    "automationLayer/insurance/lv/businessDomain/home/catalog.ts"
-
-    "automationLayer/insurance/ferry/businessDomain/policy.ts"
-    "automationLayer/insurance/ferry/businessDomain/fromExcel.ts"
-    "automationLayer/insurance/ferry/businessDomain/catalog.ts"
-
-    "automationLayer/insurance/unitTests/dataSources.test.ts"
-    "automationLayer/insurance/unitTests/policyMapping.test.ts"
-    "automationLayer/insurance/docs/architecture/TestData.md"
-    "automationLayer/insurance/docs/architecture/PolicyPresets.md"
-
-    # OC-003: Execution context
-    "package.json"
-    "tsconfig.json"
-    "playwright.config.ts"
-    "playwright.config.base.ts"
-    "playwright.brands.config.ts"
-    "global-setup.ts"
-
-    "configLayer/execution/projectsRegistry.ts"
-    "configLayer/execution/loadEnvironment.ts"
-
-    "automationLayer/insurance/allBrands.ts"
-    "automationLayer/insurance/brand.setup.ts"
-    "automationLayer/insurance/shared/brands/BrandConfig.ts"
-    "automationLayer/insurance/shared/fixtures.ts"
-    "automationLayer/insurance/lv/fixtures.ts"
-    "automationLayer/insurance/ferry/fixtures.ts"
-
-    "automationLayer/insurance/lv/brands/index.ts"
-    "automationLayer/insurance/lv/brands/allianz.ts"
-    "automationLayer/insurance/lv/brands/britannia.ts"
-    "automationLayer/insurance/ferry/brands/index.ts"
-    "automationLayer/insurance/shared/businessDomain/channels.ts"
-
-    "configLayer/execution/commonJob/runner.cjs"
-    "JenkinsfileCommonTests"
-
-    # OC-006: Traditional Data Layer
-    "dataLayer/dataGenerator/excelToJson.ts"
-)
-
-$outputFile = "project_baseline_review.txt"
+$outputFile = "installed_packages_review.txt"
 
 & {
-    "PROJECT BASELINE SOURCE REVIEW"
-    "Generated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
-    "Scope: OC-002, OC-003, OC-006"
+    "========== SYSTEM INFORMATION =========="
+    Get-Date
+    node --version
+    npm --version
+    $PSVersionTable.PSVersion
 
-    ""
-    "========== DATA LAYER DIRECTORY STRUCTURE =========="
-    tree dataLayer /F /A
+    "========== PACKAGE.JSON =========="
+    Get-Content package.json
 
-    foreach ($file in $files) {
-        ""
-        "============================================================"
-        "FILE: $file"
-        "============================================================"
+    "========== INSTALLED DIRECT PACKAGES =========="
+    npm ls --depth=0 2>&1
 
-        if (Test-Path -LiteralPath $file -PathType Leaf) {
-            Get-Content -LiteralPath $file
-        }
-        else {
-            "FILE NOT FOUND: $file"
-        }
+    "========== INSTALLED PACKAGE VERSIONS =========="
+    npm ls --all --json 2>&1
+
+    "========== PACKAGE LOCK =========="
+    if (Test-Path package-lock.json) {
+        Get-Content package-lock.json
+    } else {
+        "package-lock.json not found"
     }
 
-    ""
-    "========== EXECUTION METADATA REFERENCES =========="
+    "========== GLOBAL PACKAGES =========="
+    npm ls -g --depth=0 2>&1
 
-    $matches = Get-ChildItem `
-        -Path dataLayer,automationLayer `
-        -Recurse -File -Filter *.ts |
-        Select-String -Pattern 'execution[\s_-]*(flag|count)|run[\s_-]*(flag|count)|execute[\s_-]*(flag|count)|test\.repeatEach|repeatEach'
-
-    if ($matches) {
-        $matches |
-            Select-Object Path,LineNumber,Line |
-            Format-List |
-            Out-String -Width 4096
-    }
-    else {
-        "No matching execution metadata references found."
-    }
-
-    ""
-    "========== SOURCE COLLECTION SUMMARY =========="
-
-    $missingFiles = @(
-        $files | Where-Object {
-            -not (Test-Path -LiteralPath $_ -PathType Leaf)
-        }
-    )
-
-    "Requested files: $($files.Count)"
-    "Available files: $($files.Count - $missingFiles.Count)"
-    "Missing files: $($missingFiles.Count)"
-
-    $missingFiles
-
-    ""
     "========== END OF REVIEW =========="
 
-} | Out-File -LiteralPath $outputFile -Encoding utf8 -Width 4096
+} | Out-File -FilePath $outputFile -Encoding utf8 -Width 4096
 
-Get-Item -LiteralPath $outputFile |
-    Select-Object Name,Length,LastWriteTime
+Get-Item $outputFile |
+    Select-Object Name, Length, LastWriteTime
