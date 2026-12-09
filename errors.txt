@@ -1,10 +1,7 @@
-Get-ChildItem -Path ".\reportingLater" -Recurse -File |
-Where-Object {
-    $_.Extension -in @(".ts", ".js", ".json", ".yaml", ".yml", ".md", ".txt")
-} |
-ForEach-Object {
-    "`n=================================================="
-    "FILE: $($_.FullName)"
-    "==================================================`n"
-    Get-Content -LiteralPath $_.FullName -Raw
-} | Out-File -FilePath ".\reporting_code.txt" -Encoding utf8
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> git branch --show-current
+evidenceFactory_SchemaImprovement
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> git log -1 --oneline
+4419b25 (HEAD -> evidenceFactory_SchemaImprovement, origin/feauture/CNF_AddReporting, origin/evidenceFactory_SchemaImprovement) Merge branch 'feature/FER-8475' into 'develop'
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> git stash list
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> 
+
