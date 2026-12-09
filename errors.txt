@@ -1,51 +1,9 @@
-$outputFile = "exact_installed_dependencies.txt"
-
-& {
-    "========== EXACT INSTALLED DEPENDENCIES =========="
-    Get-Date
-
-    "========== RUNTIME VERSIONS =========="
-    "Node.js:"
-    node --version
-
-    "npm:"
-    npm --version
-
-    "PowerShell:"
-    $PSVersionTable.PSVersion
-
-    "========== DIRECT INSTALLED DEPENDENCIES =========="
-    npm ls --depth=0 2>&1
-
-    "========== DIRECT DEPENDENCIES - JSON =========="
-    npm ls --depth=0 --json 2>&1
-
-    "========== COMPLETE DEPENDENCY TREE =========="
-    npm ls --all --json 2>&1
-
-    "========== PACKAGE.JSON =========="
-    Get-Content -LiteralPath "package.json"
-
-    "========== PACKAGE-LOCK.JSON =========="
-    if (Test-Path "package-lock.json") {
-        Get-Content -LiteralPath "package-lock.json"
-    }
-    else {
-        "PACKAGE-LOCK.JSON NOT FOUND"
-    }
-
-    "========== GLOBAL INSTALLED PACKAGES =========="
-    npm ls -g --depth=0 2>&1
-
-    "========== PLAYWRIGHT VERSION =========="
-    node -p "require('@playwright/test/package.json').version"
-
-    "========== TYPESCRIPT VERSION =========="
-    node -p "require('typescript/package.json').version"
-
-    "========== END OF REVIEW =========="
-
-} | Out-File -LiteralPath $outputFile -Encoding utf8 -Width 4096
-
-Get-Item $outputFile |
-    Select-Object Name, Length, LastWriteTime
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\VJ_Playwright> git pull --ff-only < /dev/null
+At line:1 char:20
++ git pull --ff-only < /dev/null
++                    ~
+The '<' operator is reserved for future use.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : RedirectionNotSupported
+ 
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\VJ_Playwright>
