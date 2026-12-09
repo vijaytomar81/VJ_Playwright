@@ -1,36 +1,37 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> git status
-On branch evidenceFactory_SchemaImprovement
-Your branch is up to date with 'origin/evidenceFactory_SchemaImprovement'.
+1) [reporting-unit] › reportingLayer/unitTests/excelGenerator.test.ts:195:7 › generateEvidenceExcel cell length protection › writes hyperlink fields with the configured link text and a forward-slash target 
 
-nothing to commit, working tree clean
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> git fetch origin
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> git branch excelReportFix origin/develop
-branch 'excelReportFix' set up to track 'origin/develop'.
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> git push -u origin excelReportFix
-Total 0 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
-remote: warning: core.fsyncObjectFiles is deprecated; use core.fsync instead
-remote: warning: core.fsyncObjectFiles is deprecated; use core.fsync instead
-remote: 
-remote: To create a merge request for excelReportFix, visit:
-remote:   https://gitlab-lv-dev.athenapaas.com/athenapaas/integration-tests/-/merge_requests/new?merge_request%5Bsource_branch%5D=excelReportFix
-remote: 
-remote: warning: core.fsyncObjectFiles is deprecated; use core.fsync instead
-To https://gitlab-lv-dev.athenapaas.com/athenapaas/integration-tests.git
- * [new branch]      excelReportFix -> excelReportFix
-branch 'excelReportFix' set up to track 'origin/excelReportFix'.
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> git branch -vv
-  develop                           da42f71 [origin/develop: behind 68] Merge branch 'feature/Declines' into 'develop'
-* evidenceFactory_SchemaImprovement 4419b25 [origin/evidenceFactory_SchemaImprovement] Merge branch 'feature/FER-8475' into 'develop'
-  evidence_factory                  b4d17f9 [origin/evidence_factory: behind 12] Update evidence factory and resolve dependency issues
-  evidence_factory_fix              83bdc9a [origin/evidence_factory_fix] Merge remote-tracking branch 'origin/develop' into evidence_factory_fix Pull from Develop branch
-  evidence_factory_revert           61b1e1b [origin/evidence_factory_revert] Revert "Merge branch 'evidence_factory' into 'develop'"
-  excelReportFix                    858c3d6 [origin/excelReportFix] Merge branch 'MSM_code' into 'develop'
-  master                            a2bea2c [origin/master] Merge branch 'develop' into 'master'
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> git branch --show-current
-evidenceFactory_SchemaImprovement
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> git status
-On branch evidenceFactory_SchemaImprovement
-Your branch is up to date with 'origin/evidenceFactory_SchemaImprovement'.
 
-nothing to commit, working tree clean
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> 
+
+    TypeError: Cannot read properties of null (reading 'text')
+
+
+
+      201 |     };
+
+      202 |
+
+    > 203 |     expect(link.text).toBe('View Screenshot');
+
+          |                 ^
+
+      204 |     expect(link.hyperlink).toBe('C:/reports/shot.png');
+
+      205 |   });
+
+      206 | });
+
+        at /var/jenkins_home/workspace/ntegrationTestsQualityGate_MR-44/reportingLayer/unitTests/excelGenerator.test.ts:203:17
+
+
+
+    Error Context: test-results/reporting-unit/excelGenerator-generateEvi-2ed6d--and-a-forward-slash-target-reporting-unit/error-context.md
+
+
+
+  1 failed
+
+    [reporting-unit] › reportingLayer/unitTests/excelGenerator.test.ts:195:7 › generateEvidenceExcel cell length protection › writes hyperlink fields with the configured link text and a forward-slash target 
+
+  26 passed (2.4s)
+
+script returned exit code 1
