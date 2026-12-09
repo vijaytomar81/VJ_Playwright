@@ -1,5 +1,6 @@
 import type {
     BusinessConfiguration,
+    BrandHierarchy,
     Channel,
 } from '@framework-config';
 
@@ -7,12 +8,39 @@ import type {
 
 export type DataContext = BusinessConfiguration;
 
+export type DataGenerationContext =
+    Omit<DataContext, 'channel'> & {
+        channel?: Channel;
+    };
+
+export interface DataGenerationOptions {
+    outputDirectory?: string;
+}
+
 // Data source configuration
 
 export interface DataSource {
     workbookPath: string;
     testDataSheet: string;
+    outputDirectory?: string;
 }
+
+export interface ConfiguredDataSource extends DataSource {
+    outputDirectory: string;
+}
+
+type Hierarchy = typeof BrandHierarchy;
+
+export type DataSourceConfiguration = {
+    [B in keyof Hierarchy]?: {
+        [P in keyof Hierarchy[B]]?: {
+            [C in Extract<
+                Hierarchy[B][P],
+                readonly Channel[]
+            >[number]]?: ConfiguredDataSource;
+        };
+    };
+};
 
 // Excel data
 
@@ -77,7 +105,18 @@ export interface ValidationIssue {
     testCaseId?: string;
 }
 
+export type ChannelTestData =
+    Partial<Record<Channel, TestData>>;
+
+export type DataGenerationStatus =
+    | 'SUCCESS'
+    | 'PARTIAL_SUCCESS'
+    | 'FAILED';
+
 export interface DataLayerResult {
-    data: TestData;
+    status: DataGenerationStatus;
+    data: ChannelTestData;
     errors: ValidationIssue[];
+    dataFiles: Partial<Record<Channel, string>>;
+    errorFile?: string;
 }

@@ -1,133 +1,88 @@
 import {
     Brands,
-    BrandHierarchy,
-    productsFor,
-    channelsFor,
-    isValidCombination,
+    Products,
+    Channels,
 } from '../../configLayer/framework-config';
 
 import type {
-    Brand,
-    Product,
-    Channel,
-} from '../../configLayer/framework-config';
-
-import type {
-    DataContext,
-    DataSource,
+    DataSourceConfiguration,
 } from '../types/dataLayer.types';
 
-// ==================================================
-// Configuration type derived from framework hierarchy
-// ==================================================
+// Common error output directory
 
-type Hierarchy = typeof BrandHierarchy;
+export const errorOutputDirectory =
+    './dataLayer/generatedData/errors';
 
-type DataSourceConfiguration = {
-    [B in keyof Hierarchy]?: {
-        [P in keyof Hierarchy[B]]?: {
-            [C in Extract<
-                Hierarchy[B][P],
-                readonly Channel[]
-            >[number]]?: DataSource;
-        };
-    };
-};
-
-// ==================================================
-// Brand-specific Products
-// ==================================================
-
-const AZOProducts = productsFor(Brands.AZO);
-const BRIProducts = productsFor(Brands.BRI);
-const FERRYProducts = productsFor(Brands.FERRY);
-
-// ==================================================
-// Brand and Product-specific Channels
-// ==================================================
-
-const AZOMotorChannels = channelsFor(
-    Brands.AZO,
-    AZOProducts.MOTOR,
-);
-
-const AZOHomeChannels = channelsFor(
-    Brands.AZO,
-    AZOProducts.HOME,
-);
-
-const BRIMotorChannels = channelsFor(
-    Brands.BRI,
-    BRIProducts.MOTOR,
-);
-
-const FERRYMotorChannels = channelsFor(
-    Brands.FERRY,
-    FERRYProducts.MOTOR,
-);
-
-// ==================================================
-// Excel Data Source Configuration
-// ==================================================
+// Brand-Product-Channel configuration
 
 export const DataSourceConfig: DataSourceConfiguration = {
 
     // AZO
     [Brands.AZO]: {
 
-        [AZOProducts.MOTOR]: {
+        [Products.MOTOR]: {
 
-            [AZOMotorChannels.DJ]: {
+            [Channels.DJ]: {
                 workbookPath: './testData/OnlineMotor.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/AZO/Motor/DJ',
             },
 
-            [AZOMotorChannels.CNF]: {
+            [Channels.CNF]: {
                 workbookPath: './testData/OnlineMotor.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/AZO/Motor/CNF',
             },
 
-            [AZOMotorChannels.CTM]: {
+            [Channels.CTM]: {
                 workbookPath: './testData/OnlineMotor.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/AZO/Motor/CTM',
             },
 
-            [AZOMotorChannels.GOCO]: {
+            [Channels.GOCO]: {
                 workbookPath: './testData/OnlineMotor.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/AZO/Motor/GoCo',
             },
 
-            [AZOMotorChannels.MSM]: {
+            [Channels.MSM]: {
                 workbookPath: './testData/OnlineMotor.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/AZO/Motor/MSM',
             },
         },
 
-        [AZOProducts.HOME]: {
+        [Products.HOME]: {
 
-            [AZOHomeChannels.DJ]: {
+            [Channels.DJ]: {
                 workbookPath: './testData/OnlineHome.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/AZO/Home/DJ',
             },
 
-            [AZOHomeChannels.CNF]: {
+            [Channels.CNF]: {
                 workbookPath: './testData/OnlineHome.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/AZO/Home/CNF',
             },
 
-            [AZOHomeChannels.CTM]: {
+            [Channels.CTM]: {
                 workbookPath: './testData/OnlineHome.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/AZO/Home/CTM',
             },
 
-            [AZOHomeChannels.GOCO]: {
+            [Channels.GOCO]: {
                 workbookPath: './testData/OnlineHome.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/AZO/Home/GoCo',
             },
 
-            [AZOHomeChannels.MSM]: {
+            [Channels.MSM]: {
                 workbookPath: './testData/OnlineHome.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/AZO/Home/MSM',
             },
         },
     },
@@ -135,31 +90,36 @@ export const DataSourceConfig: DataSourceConfiguration = {
     // BRI
     [Brands.BRI]: {
 
-        [BRIProducts.MOTOR]: {
+        [Products.MOTOR]: {
 
-            [BRIMotorChannels.DJ]: {
+            [Channels.DJ]: {
                 workbookPath: './testData/BRIMotor.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/BRI/Motor/DJ',
             },
 
-            [BRIMotorChannels.CNF]: {
+            [Channels.CNF]: {
                 workbookPath: './testData/BRIMotor.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/BRI/Motor/CNF',
             },
 
-            [BRIMotorChannels.CTM]: {
+            [Channels.CTM]: {
                 workbookPath: './testData/BRIMotor.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/BRI/Motor/CTM',
             },
 
-            [BRIMotorChannels.GOCO]: {
+            [Channels.GOCO]: {
                 workbookPath: './testData/BRIMotor.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/BRI/Motor/GoCo',
             },
 
-            [BRIMotorChannels.MSM]: {
+            [Channels.MSM]: {
                 workbookPath: './testData/BRIMotor.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/BRI/Motor/MSM',
             },
         },
     },
@@ -167,57 +127,37 @@ export const DataSourceConfig: DataSourceConfiguration = {
     // FERRY
     [Brands.FERRY]: {
 
-        [FERRYProducts.MOTOR]: {
+        [Products.MOTOR]: {
 
-            [FERRYMotorChannels.VW]: {
+            [Channels.VW]: {
                 workbookPath: './testData/FerryMotor.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/FERRY/Motor/VW',
             },
 
-            [FERRYMotorChannels.AUDI]: {
+            [Channels.AUDI]: {
                 workbookPath: './testData/FerryMotor.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/FERRY/Motor/AUDI',
             },
 
-            [FERRYMotorChannels.SKODA]: {
+            [Channels.SKODA]: {
                 workbookPath: './testData/FerryMotor.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/FERRY/Motor/SKODA',
             },
 
-            [FERRYMotorChannels.SEAT]: {
+            [Channels.SEAT]: {
                 workbookPath: './testData/FerryMotor.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/FERRY/Motor/SEAT',
             },
 
-            [FERRYMotorChannels.CUPRA]: {
+            [Channels.CUPRA]: {
                 workbookPath: './testData/FerryMotor.xlsx',
                 testDataSheet: 'TestData',
+                outputDirectory: './dataLayer/generatedData/FERRY/Motor/CUPRA',
             },
         },
     },
 };
-
-// ==================================================
-// Retrieve Excel Data Source
-// ==================================================
-
-export function getDataSource(
-    context: DataContext,
-): DataSource | undefined {
-
-    const { brand, product, channel } = context;
-
-    if (!isValidCombination(brand, product, channel)) {
-        return undefined;
-    }
-
-    const config: Partial<
-        Record<Brand,
-            Partial<Record<Product,
-                Partial<Record<Channel, DataSource>>
-            >>
-        >
-    > = DataSourceConfig;
-
-    return config[brand]?.[product]?.[channel];
-}
