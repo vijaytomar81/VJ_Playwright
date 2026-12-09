@@ -1,9 +1,10 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\VJ_Playwright> git pull --ff-only < /dev/null
-At line:1 char:20
-+ git pull --ff-only < /dev/null
-+                    ~
-The '<' operator is reserved for future use.
-    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
-    + FullyQualifiedErrorId : RedirectionNotSupported
- 
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\VJ_Playwright>
+Get-ChildItem -Path ".\reportingLater" -Recurse -File |
+Where-Object {
+    $_.Extension -in @(".ts", ".js", ".json", ".yaml", ".yml", ".md", ".txt")
+} |
+ForEach-Object {
+    "`n=================================================="
+    "FILE: $($_.FullName)"
+    "==================================================`n"
+    Get-Content -LiteralPath $_.FullName -Raw
+} | Out-File -FilePath ".\reporting_code.txt" -Encoding utf8
